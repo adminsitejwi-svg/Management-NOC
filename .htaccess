@@ -1,0 +1,3 @@
+# Project ini dibuka lewat http://127.0.0.1:8010, bukan lewat Apache.
+# Blokir akses Apache supaya .env dan kode sumber tidak bisa diunduh.
+Require all denied

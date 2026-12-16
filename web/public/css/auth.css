@@ -1,0 +1,213 @@
+/* Halaman akun. Ukuran, warna, dan susunan kartu mengikuti https://dev.jwi.id/login */
+@font-face {
+    font-family: Inter; font-weight: 100 900; font-display: swap;
+    src: url(../fonts/inter-latin.woff2) format("woff2");
+}
+/* Variabel warna didaftarkan supaya bisa beranimasi. Pergantian mode cukup dianimasikan di :root,
+   jadi semua bagian berubah serempak. Browser lama langsung berganti tanpa animasi. */
+@property --kartu { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --kiri { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --kiri-judul { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --kiri-teks { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --kiri-bayang { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --kanan { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --judul { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --teks { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --redup { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --kolom { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --garis { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --aksen { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --aksen-sorot { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --galat { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --pesan { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --pesan-garis { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --geser { syntax: "<percentage>"; inherits: true; initial-value: 100%; }
+:root { transition: --kartu .6s ease, --kiri .6s ease, --kiri-judul .6s ease, --kiri-teks .6s ease, --kiri-bayang .6s ease, --kanan .6s ease, --judul .6s ease, --teks .6s ease, --redup .6s ease, --kolom .6s ease, --garis .6s ease, --aksen .6s ease, --aksen-sorot .6s ease, --galat .6s ease, --pesan .6s ease, --pesan-garis .6s ease, --geser .7s cubic-bezier(.65, 0, .35, 1); }
+
+/* Mode light: panel form (kanan) putih, panel identitas (kiri) tembus pandang.
+   Mode dark: putihnya berpindah ke kiri, panel form menjadi gelap tembus pandang. */
+:root {
+    --geser: 100%; --kartu: rgb(19 35 82 / .45);
+    --kiri: rgb(19 35 82 / .45); --kiri-judul: #fff; --kiri-teks: #e3ebf9; --kiri-bayang: #17265e;
+    --kanan: #fff; --judul: #14213d; --teks: #3b4661; --redup: #5c677d;
+    --kolom: #fff; --garis: #8a96ab; --aksen: #1f5fc9; --aksen-sorot: #143f88; --galat: #b3261e;
+    --pesan: #eef3fd; --pesan-garis: #8ea0d6;
+    color-scheme: light;
+}
+:root[data-tema="gelap"] {
+    --geser: 0%; --kartu: rgb(16 30 70 / .7);
+    --kiri: #fff; --kiri-judul: #14213d; --kiri-teks: #3b4661; --kiri-bayang: rgb(255 255 255 / 0);
+    --kanan: rgb(16 30 70 / .7); --judul: #fff; --teks: #e3ebf9; --redup: #c6d3ea;
+    --kolom: #0f2142; --garis: #5674ab; --aksen: #a3c3ff; --aksen-sorot: #fff; --galat: #ffbdb6;
+    --pesan: #1b3560; --pesan-garis: #5674ab;
+    color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0; min-height: 100vh; min-height: 100dvh; padding: 16px;
+    display: grid; grid-template-columns: minmax(0, 1fr); place-items: center;
+    background: #24377f url(../img/gelombang.svg) center / cover fixed; color: var(--teks);
+    font: 14px/1.5 Inter, "Segoe UI", system-ui, sans-serif;
+}
+#aurora { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; }
+
+/* Tautan tanpa garis bawah; dibedakan dari teks biasa lewat warna dan ketebalan. */
+a { color: var(--aksen); font-weight: 600; text-decoration: none; }
+a:hover { color: var(--aksen-sorot); }
+:focus-visible { outline: 3px solid var(--aksen); outline-offset: 2px; }
+p { margin: 0 0 16px; }
+
+.bingkai { position: relative; width: 100%; max-width: 1060px; }
+.kartu {
+    display: grid; grid-template-columns: 1fr 1fr; min-height: 620px;
+    border-radius: 22px; overflow: hidden;
+    box-shadow: 0 0 0 1px rgb(255 255 255 / .28), 0 24px 60px rgb(13 22 62 / .45);
+}
+
+/* Bidang putih yang bergeser: di kanan saat light, di kiri saat dark. */
+.kartu { position: relative; background: var(--kartu); }
+.kartu::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 50%; background: #fff; transform: translateX(var(--geser)); }
+.kartu > * { position: relative; }
+
+/* ----- Panel kiri: identitas. Tembus pandang supaya aurora terlihat. ----- */
+.sampul {
+    display: flex; flex-direction: column; align-items: flex-start; padding: 54px 52px 52px; color: var(--kiri-teks);
+    text-shadow: 0 1px 14px var(--kiri-bayang);
+}
+.kecil { margin: 0; font-size: 11px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; }
+.garis { width: 46px; height: 3px; margin-top: 66px; border-radius: 3px; background: #4f8df7; }
+.nama { margin: 28px 0 0; color: var(--kiri-judul); font-size: 44px; font-weight: 800; line-height: 1.12; letter-spacing: -.02em; }
+.ringkas { max-width: 370px; margin: 36px 0 32px; font-size: 14.5px; line-height: 1.75; }
+.sampul .kaki { margin-top: auto; font-size: 10px; letter-spacing: .16em; }
+
+/* ----- Panel kanan: form ----- */
+.panel { display: flex; min-width: 0; padding: 48px 80px 36px; }
+.isi { width: 100%; min-width: 0; max-width: 366px; margin: auto; }
+.pembuka { margin: 0; color: var(--aksen); font-size: 11px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+h1 { margin: 10px 0 0; color: var(--judul); font-size: 27px; font-weight: 800; line-height: 1.3; letter-spacing: -.02em; }
+.penjelasan { margin: 12px 0 0; color: var(--redup); font-size: 13px; line-height: 1.6; }
+.isi form { margin-top: 32px; }
+
+.isian { margin-bottom: 22px; }
+.isian label { display: block; margin-bottom: 8px; color: var(--judul); font-size: 12.5px; font-weight: 700; }
+.kotak { display: flex; align-items: center; height: 48px; border: 1px solid var(--garis); border-radius: 9px; background: var(--kolom); overflow: hidden; transition: border-color .15s, box-shadow .15s; }
+.kotak:focus-within { border-color: #4f8df7; box-shadow: 0 0 0 4px rgb(79 141 247 / .28); }
+.kotak input, .kotak select { flex: 1; min-width: 0; height: 100%; padding: 0 15px; border: 0; outline: 0; background: transparent; color: var(--judul); font: inherit; font-size: 13.5px; }
+.kotak select { background: var(--kolom); }
+.kotak input::placeholder { color: var(--redup); opacity: 1; }
+.kotak input:-webkit-autofill { -webkit-text-fill-color: var(--judul); box-shadow: 0 0 0 100px var(--kolom) inset; }
+.isian-galat .kotak { border-color: var(--galat); }
+.galat { margin: 6px 0 0; color: var(--galat); font-size: 13px; }
+
+.mata { flex: none; display: grid; place-items: center; width: 48px; height: 100%; padding: 0; border: 0; background: none; color: var(--redup); cursor: pointer; }
+.mata:hover { color: var(--aksen); }
+.mata:focus-visible { outline-offset: -5px; border-radius: 12px; }
+.mata svg { width: 20px; height: 20px; }
+/* Mata dicoret = tersembunyi, mata terbuka = terlihat. */
+.mata[aria-pressed="false"] .mata-buka, .mata[aria-pressed="true"] .mata-tutup { display: none; }
+/* Edge punya ikon mata bawaan; sembunyikan supaya tidak dobel. */
+input::-ms-reveal { display: none; }
+
+.baris { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 12px; margin: -10px 0 12px; font-size: 13px; }
+.baris a { padding: 12px 0; }
+/* Ingat saya dan Daftar selalu sebaris, juga di HP kecil. */
+.baris-masuk { flex-wrap: nowrap; white-space: nowrap; }
+@media (max-width: 479px) {
+    .baris-masuk { gap: 8px; font-size: clamp(10.2px, 3vw, 13px); }
+    .baris-masuk .centang { gap: 6px; }
+}
+.centang { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; }
+.centang input { width: 17px; height: 17px; margin: 0; accent-color: #2267d4; }
+
+.tombol {
+    display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; height: 48px; padding: 0 16px;
+    border: 0; border-radius: 9px; background: #2267d4; color: #fff; font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer;
+    box-shadow: 0 10px 22px rgb(34 103 212 / .25); transition: background-color .15s, transform .15s;
+}
+.tombol:hover { background: #1d5bbd; transform: translateY(-1px); }
+.tombol:active { transform: translateY(1px); }
+.tombol:disabled { opacity: .65; cursor: wait; }
+.tombol svg { width: 18px; height: 18px; }
+.isi form + form { margin-top: 8px; }
+.tombol-teks { display: block; min-height: 44px; margin: 0 auto; padding: 0 12px; border: 0; background: none; color: var(--aksen); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.pindah { margin: 12px 0 0; text-align: center; font-size: 13px; }
+.pindah a { display: inline-block; padding: 12px 2px; }
+
+/* Form kode verifikasi */
+.kotak .kode { font-size: 22px; font-weight: 700; letter-spacing: .3em; font-variant-numeric: tabular-nums; }
+.hitung { margin: -8px 0 18px; font-size: 13px; }
+.hitung b { color: var(--judul); font-variant-numeric: tabular-nums; }
+.penjelasan strong { color: var(--judul); overflow-wrap: anywhere; }
+.baris-kode { margin: 10px 0 0; }
+.isi .baris-kode form { margin: 0; }
+.baris-kode .tombol-teks { padding: 0; }
+[hidden] { display: none !important; }
+
+.aman { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 18px 0 0; color: var(--redup); font-size: 11px; }
+.aman::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #10b981; }
+.hak { margin: 28px 0 0; text-align: center; color: var(--redup); font-size: 10px; }
+
+.pesan { margin: 20px 0 0; padding: 11px 14px; border: 1px solid var(--pesan-garis); border-radius: 9px; background: var(--pesan); font-size: 13px; }
+.pesan-gagal { border-color: var(--galat); color: var(--galat); }
+code { overflow-wrap: anywhere; }
+
+/* Form daftar punya lima isian; dirapatkan supaya kartunya tetap muat di layar laptop. */
+.isi form.rapat { margin-top: 20px; }
+.rapat .isian { margin-bottom: 13px; }
+.rapat .isian label { margin-bottom: 5px; }
+.rapat .kotak { height: 44px; }
+
+/* Tombol light/dark: di pojok layar bila ada ruang di luar kartu, selain itu di pojok kartu. */
+.ganti-tema { position: fixed; right: 18px; bottom: 18px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: #2267d4; color: #fff; box-shadow: 0 4px 14px rgb(5 12 32 / .35); cursor: pointer; }
+.ganti-tema:hover { background: #1d5bbd; }
+.ganti-tema:focus-visible { outline-color: #fff; box-shadow: 0 0 0 6px #14213d; }
+.ganti-tema svg { grid-area: 1 / 1; width: 20px; height: 20px; transition: transform .6s ease, opacity .4s ease; }
+:root[data-tema="gelap"] .ikon-bulan, :root:not([data-tema="gelap"]) .ikon-matahari { opacity: 0; transform: rotate(180deg) scale(.4); }
+/* Tombol bahasa di kiri tombol mode: bendera bahasa yang sedang dipakai. */
+.ganti-bahasa { position: fixed; right: 72px; bottom: 18px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 4px 14px rgb(5 12 40 / .35); cursor: pointer; }
+.ganti-bahasa:hover { background: #e3ebf9; }
+.ganti-bahasa:focus-visible { outline-color: #fff; box-shadow: 0 0 0 6px #14213d; }
+.ganti-bahasa svg { width: 24px; height: 16px; border-radius: 2px; }
+@media (max-width: 1199px) { .ganti-bahasa { position: absolute; top: 14px; right: 66px; bottom: auto; } }
+@media (max-width: 1199px) { .ganti-tema { position: absolute; top: 14px; right: 14px; bottom: auto; } }
+
+/* Kartu naik, lalu isinya muncul berurutan. */
+@keyframes kartu-masuk { from { opacity: 0; transform: translateY(30px) scale(.98); } }
+@keyframes isi-masuk { from { opacity: 0; transform: translateY(12px); } }
+.kartu { animation: kartu-masuk .6s cubic-bezier(.22, 1, .36, 1) backwards; }
+.sampul > *, .isi > * { animation: isi-masuk .5s cubic-bezier(.22, 1, .36, 1) .3s backwards; }
+:is(.sampul, .isi) > :nth-child(2) { animation-delay: .37s; }
+:is(.sampul, .isi) > :nth-child(3) { animation-delay: .44s; }
+:is(.sampul, .isi) > :nth-child(4) { animation-delay: .51s; }
+:is(.sampul, .isi) > :nth-child(n + 5) { animation-delay: .58s; }
+@media (prefers-reduced-motion: reduce) { :root, .ganti-tema svg { transition: none; } .kartu, .sampul > *, .isi > * { animation: none; } }
+
+@media (max-width: 900px) {
+    .bingkai { max-width: 560px; }
+    .kartu { grid-template-columns: minmax(0, 1fr); min-height: 0; background: none; }
+    /* Satu kolom: tinggi kedua panel berbeda, jadi putihnya memudar berpindah, bukan bergeser. */
+    .kartu::before { display: none; }
+    .sampul { background: var(--kiri); }
+    .panel { background: var(--kanan); }
+    .sampul { padding: 30px 28px; }
+    .garis { margin-top: 24px; }
+    .nama { margin-top: 16px; font-size: 32px; }
+    .ringkas { margin: 14px 0 0; }
+    .sampul .kaki { display: none; }
+    .panel { padding: 34px 28px 26px; }
+    .isi { max-width: none; }
+    /* 16px mencegah iPhone memperbesar halaman saat kolom disentuh. */
+    .kotak input, .kotak select { font-size: 16px; }
+}
+@media (max-width: 480px) {
+    .nama br { display: none; }
+    .nama { font-size: 26px; }
+    h1 { font-size: 24px; }
+}
+@media (max-width: 360px) {
+    body { padding: 10px; }
+    .sampul, .panel { padding-inline: 20px; }
+    .kecil { letter-spacing: .12em; }
+}

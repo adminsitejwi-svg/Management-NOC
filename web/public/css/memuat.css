@@ -1,0 +1,27 @@
+/* Layar memuat saat halaman di-reload, berpindah, atau form dikirim. Elemennya dibuat oleh js/memuat.js. */
+.memuat {
+    position: fixed; inset: 0; z-index: 1000;
+    width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0;
+    display: grid; place-items: center;
+    background: rgb(23 38 94 / .28);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    transition: opacity .4s ease;
+}
+.memuat-selesai { opacity: 0; pointer-events: none; }
+
+.memuat-isi {
+    display: flex; align-items: center; gap: 14px; padding: 16px 24px;
+    border-radius: 28px; background: #fff; color: #1b2342;
+    font: 600 16px/1.5 "Segoe UI", system-ui, sans-serif;
+}
+.memuat-isi::before {
+    content: ""; width: 24px; height: 24px;
+    border: 3px solid #c9d3f0; border-top-color: #1f3278; border-radius: 50%;
+    animation: memuat-putar .9s linear infinite;
+}
+@keyframes memuat-putar { to { transform: rotate(1turn); } }
+
+@media (prefers-reduced-motion: reduce) {
+    .memuat { transition: none; }
+    .memuat-isi::before { animation-duration: 4s; }
+}

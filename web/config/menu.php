@@ -1,0 +1,62 @@
+<?php
+
+/*
+ * Isi sidebar. Menu tanpa 'route' membuka halaman "Segera hadir"; setelah halamannya jadi,
+ * cukup tambahkan 'route' => 'nama.route'. Alamat halaman diambil dari 'nama', kecuali ada 'slug'.
+ * Label "Coming soon" di samping nama menu hilang setelah ditambah 'jadi' => true.
+ * 'polos' => true: tanpa latar biru saat halamannya dibuka, hanya efek saat ditekan.
+ * 'admin' => true: hanya untuk Administrator dan tidak bisa dibagikan lewat Hak Akses.
+ * Halaman baru otomatis muncul di Hak Akses; sampai dicentang, hanya Administrator yang bisa membukanya.
+ * Hak akses disimpan memakai slug, jadi jangan mengganti 'nama' tanpa menambahkan 'slug' lama.
+ * 'anak' membuat sub menu yang bisa dibuka-tutup.
+ */
+return [
+    'Main Menu' => [
+        ['nama' => 'Dashboard', 'ikon' => 'dasbor', 'route' => 'dashboard'],
+        ['nama' => 'Network Monitoring', 'ikon' => 'denyut'],
+        ['nama' => 'Network Topology', 'ikon' => 'bola'],
+        ['nama' => 'Infrastructure', 'ikon' => 'server'],
+        ['nama' => 'Traffic Analytics', 'ikon' => 'grafik'],
+        ['nama' => 'SLA Management', 'ikon' => 'perisai'],
+    ],
+    'Operations' => [
+        ['nama' => 'Incident Management', 'ikon' => 'segitiga'],
+        ['nama' => 'Problem & Action Tracking', 'ikon' => 'papan'],
+        ['nama' => 'Trouble Ticket', 'ikon' => 'tiket'],
+        ['nama' => 'Maintenance Schedule', 'ikon' => 'kalender-jam'],
+        ['nama' => 'Change Management', 'ikon' => 'riwayat'],
+        [
+            'nama' => 'Downtime All Customer', 'ikon' => 'jam', 'baru' => true,
+            'anak' => [
+                ['nama' => 'Retail', 'slug' => 'downtime-all-customer-retail', 'keterangan' => 'Rekap downtime pelanggan retail: durasi gangguan, jumlah terdampak, penyebab, dan laporan insiden.'],
+                ['nama' => 'Corporate', 'slug' => 'downtime-all-customer-corporate', 'keterangan' => 'Rekap downtime pelanggan corporate: durasi gangguan, jumlah terdampak, penyebab, dan laporan insiden.'],
+            ],
+        ],
+    ],
+    'Task Management' => [
+        ['nama' => 'To-Do List', 'ikon' => 'daftar'],
+    ],
+    'Report Management' => [
+        ['nama' => 'Daily Report', 'ikon' => 'dokumen'],
+        ['nama' => 'Weekly Report', 'ikon' => 'kalender'],
+        ['nama' => 'Monthly Report', 'ikon' => 'kalender'],
+    ],
+    'Master Data' => [
+        ['nama' => 'Data Teknis', 'ikon' => 'database'],
+        ['nama' => 'Data Pelanggan', 'ikon' => 'orang'],
+        ['nama' => 'Data Toko', 'ikon' => 'toko', 'anak' => [
+            ['nama' => 'Alfamidi', 'logo' => 'img/alfamidi.png'],
+            ['nama' => 'Lawson', 'logo' => 'img/lawson.png'],
+        ]],
+    ],
+    'Management' => [
+        ['nama' => 'Team Performance', 'ikon' => 'orang'],
+        ['nama' => 'Knowledge Base', 'ikon' => 'buku'],
+        ['nama' => 'System Settings', 'ikon' => 'gigi'],
+    ],
+    'Information' => [
+        ['nama' => 'Users', 'ikon' => 'orang', 'route' => 'pengguna', 'jadi' => true],
+        ['nama' => 'Access Rights', 'ikon' => 'kunci', 'route' => 'hak-akses', 'jadi' => true, 'admin' => true],
+        ['nama' => 'Account Settings', 'ikon' => 'orang-atur', 'route' => 'profil', 'jadi' => true, 'polos' => true],
+    ],
+];

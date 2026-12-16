@@ -1,0 +1,51 @@
+/* Halaman Account Settings */
+.profil { display: grid; grid-template-columns: 300px minmax(0, 1fr); align-items: start; gap: 24px; max-width: 1160px; padding: 32px var(--jarak) 48px; }
+.profil-judul { grid-column: 1 / -1; }
+.profil-judul h1 { font-size: 24px; }
+.profil-judul p { margin-top: 4px; }
+.profil-isi { display: grid; gap: 24px; min-width: 0; }
+.profil-kartu { min-width: 0; padding: 24px; border: 1px solid var(--garis); border-radius: 12px; background: var(--melayang); }
+.profil-kartu > h2 { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; font-size: 17px; }
+.profil-kartu > h2 svg { width: 20px; height: 20px; color: var(--utama-teks); }
+
+.profil-saya { text-align: center; overflow-wrap: anywhere; }
+.profil-saya .avatar { width: 96px; height: 96px; margin: 8px auto 16px; }
+.profil-saya .avatar i { right: 6px; bottom: 6px; width: 18px; height: 18px; border-color: var(--melayang); }
+.profil-saya > h2 { display: block; margin-bottom: 2px; font-size: 19px; }
+.profil-label { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 12px; }
+.profil-label svg { width: 12px; height: 12px; }
+.profil-aksi { display: grid; gap: 10px; margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--garis); }
+
+.profil-kolom { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 20px; margin: 0 0 22px; }
+.profil dl { margin-bottom: 0; }
+.profil dt { margin-bottom: 6px; font-size: 13px; font-weight: 600; }
+.profil dd { min-height: 44px; margin: 0; padding: 10px 14px; border-radius: 8px; background: var(--isi); color: var(--redup); overflow-wrap: anywhere; }
+#ganti-sandi { scroll-margin-top: 90px; }
+
+.isian label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 600; }
+.isian .kotak { display: flex; align-items: center; height: 44px; padding: 0; border: 1px solid var(--garis); border-radius: 8px; background: var(--latar); overflow: hidden; }
+.isian .kotak:focus-within { border-color: var(--utama); box-shadow: 0 0 0 3px color-mix(in srgb, var(--utama) 25%, transparent); }
+.isian .kotak input { flex: 1; min-width: 0; height: 100%; padding: 0 14px; border: 0; outline: 0; background: none; color: var(--tinta); font: inherit; font-size: 14px; }
+.isian .kotak input::placeholder { color: var(--samar); opacity: 1; }
+.isian .kotak input:-webkit-autofill { -webkit-text-fill-color: var(--tinta); box-shadow: 0 0 0 100px var(--latar) inset; }
+.isian .kotak input::-ms-reveal { display: none; }
+.isian-galat .kotak { border-color: var(--bahaya); }
+.isian .galat { margin: 6px 0 0; color: var(--bahaya); font-size: 13px; }
+.mata { display: grid; flex: none; place-items: center; width: 44px; height: 100%; padding: 0; border: 0; background: none; color: var(--redup); cursor: pointer; }
+.mata:focus-visible { outline-offset: -4px; }
+.mata svg { width: 18px; height: 18px; }
+.mata[aria-pressed="false"] .mata-buka, .mata[aria-pressed="true"] .mata-tutup { display: none; }
+
+@media (max-width: 1199px) {
+    .profil { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 599px) {
+    .profil { gap: 16px; padding-top: 24px; }
+    .profil-isi { gap: 16px; }
+    .profil-kartu { padding: 20px 16px; }
+    .profil-kolom { grid-template-columns: minmax(0, 1fr); }
+    .profil-kartu > .tombol { width: 100%; }
+    .profil .tombol { min-height: 44px; }
+    /* Di bawah 16px, iPhone memperbesar halaman saat isian disentuh. */
+    .isian .kotak input { font-size: 16px; }
+}

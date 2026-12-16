@@ -1,0 +1,55 @@
+@props(['nama'])
+<svg {{ $attributes }} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    @switch($nama)
+        @case('mata') <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/> @break
+        @case('mata-tutup') <path d="M9.9 5.2A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3 3.8M6.2 6.2A16.5 16.5 0 0 0 2 12s3.6 7 10 7a10 10 0 0 0 5.8-1.8M9.9 9.9a3 3 0 0 0 4.2 4.2M3 3l18 18"/> @break
+        @case('panah') <path d="M5 12h14M13 6l6 6-6 6"/> @break
+        @case('bulan') <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"/> @break
+        @case('matahari') <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/> @break
+        @case('menu') <path d="M4 6h16M4 12h16M4 18h16"/> @break
+        @case('silang') <path d="m6 6 12 12M18 6 6 18"/> @break
+        @case('server') <rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/> @break
+        @case('tambah') <path d="M12 5v14M5 12h14"/> @break
+        @case('dasbor') <rect x="4" y="4" width="6" height="7" rx="1"/><rect x="14" y="4" width="6" height="4" rx="1"/><rect x="4" y="15" width="6" height="5" rx="1"/><rect x="14" y="12" width="6" height="8" rx="1"/> @break
+        @case('denyut') <rect x="3" y="4" width="18" height="16" rx="2"/><path d="M6 12h3l2-4 3 8 2-4h2"/> @break
+        @case('bola') <circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5.5 5 12.5 0 18M12 3c-5 5.5-5 12.5 0 18"/> @break
+        @case('grafik') <path d="M4 20h16M6 16v-3M11 16v-6M16 16v-4M4 9l5-4 4 2 7-4"/> @break
+        @case('perisai') <path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6ZM9 12l2 2 4-4"/> @break
+        @case('segitiga') <path d="M12 4 3 20h18ZM12 10v4M12 17h.01"/> @break
+        @case('papan') <rect x="5" y="5" width="14" height="16" rx="2"/><path d="M9 3h6v4H9ZM9 12h6M9 16h4"/> @break
+        @case('tiket') <path d="M3 7h18v3.5a1.5 1.5 0 0 0 0 3V17H3v-3.5a1.5 1.5 0 0 0 0-3ZM14 7v10"/> @break
+        @case('kalender') <rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M8 3v4M16 3v4M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01"/> @break
+        @case('kalender-jam') <path d="M11 21H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4M4 10h16M8 3v4M16 3v4"/><circle cx="17" cy="17" r="4"/><path d="M17 15.5V17l1 1"/> @break
+        @case('riwayat') <path d="M4 5v5h5M4.5 10A8 8 0 1 1 4 13M12 8v5l3 2"/> @break
+        @case('jam') <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/> @break
+        @case('daftar') <path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17M11 6.5h10M11 12.5h10M11 18.5h10"/> @break
+        @case('dokumen') <path d="M6 3h9l4 4v14H6ZM9 11h7M9 15h7"/> @break
+        @case('database') <ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3 3 7 3s7-1.3 7-3"/> @break
+        @case('orang') <circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.5 2.5-6 6-6s6 2.5 6 6M15.5 4.8a3.5 3.5 0 0 1 0 6.4M17.5 14.5c2.2.8 3.5 2.9 3.5 5.5"/> @break
+        @case('toko') <path d="M4 10v10h16V10M3 9l2-5h14l2 5a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0ZM9 20v-5h6v5"/> @break
+        @case('buku') <path d="M12 6c-2-1.5-5-2-9-2v14c4 0 7 .5 9 2 2-1.5 5-2 9-2V4c-4 0-7 .5-9 2ZM12 6v14"/> @break
+        @case('gigi') <path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.5"/><circle cx="9" cy="17" r="2.5"/> @break
+        @case('cari') <circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/> @break
+        @case('lonceng') <path d="M6 17V11a6 6 0 0 1 12 0v6l2 1H4ZM10 21h4M12 3v2"/> @break
+        @case('palet') <path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 1.5-2.2-.6-1.6.3-2.8 2-2.8H18a3 3 0 0 0 3-3c0-5.5-4-10-9-10Z"/><path d="M7.5 12h.01M9.5 7.5h.01M14.5 7.5h.01M17 11h.01"/> @break
+        @case('titik') <path d="M5 12h.01M12 12h.01M19 12h.01"/> @break
+        @case('bawah') <path d="m7 10 5 5 5-5"/> @break
+        @case('kanan') <path d="m10 7 5 5-5 5"/> @break
+        @case('kiri') <path d="m14 7-5 5 5 5"/> @break
+        @case('keluar') <path d="M14 4h5v16h-5M4 12h10M10 8l4 4-4 4"/> @break
+        @case('centang') <path d="m5 12.5 4.5 4.5L19 7.5"/> @break
+        @case('jeda') <path d="M9 6v12M15 6v12"/> @break
+        @case('ubah') <path d="m4 20 1-4L16 5l3 3L8 19Z"/> @break
+        @case('segar') <path d="M20 5v5h-5M4 19v-5h5M19.5 10A8 8 0 0 0 6 6.5M4.5 14A8 8 0 0 0 18 17.5"/> @break
+        @case('layar') <rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/> @break
+        @case('jaringan') <rect x="9" y="3" width="6" height="5" rx="1"/><rect x="3" y="16" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/><path d="M12 8v4M6 16v-4h12v4"/> @break
+        @case('lipat') <rect x="4" y="5" width="16" height="14" rx="2"/><path d="M9 5v14M15 10l-2 2 2 2"/> @break
+        @case('orang-atur') <circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.5 2.5-6 6-6 1 0 1.8.2 2.6.5"/><circle cx="17" cy="17" r="2"/><path d="M17 13v1.5M17 19.5V21M13 17h1.5M19.5 17H21"/> @break
+        @case('kunci') <rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4M12 15v2"/> @break
+        @case('sampah') <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/> @break
+        @case('kartu') <rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.4-1.4 1.5-2 3-2s2.6.6 3 2M15 10h3M15 14h3"/> @break
+        @case('permata') <path d="M7 4h10l4 5-9 11L3 9ZM3 9h18M9 9l3 11 3-11-3-5Z"/> @break
+        @case('keluar-tab') <path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/> @break
+        @case('info') <circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/> @break
+    @endswitch
+</svg>

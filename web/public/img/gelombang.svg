@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 600" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <filter id="kabur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="34"/></filter>
+    <filter id="halus" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="16"/></filter>
+    <linearGradient id="dasar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f67a8"/><stop offset="1" stop-color="#1b2c6b"/></linearGradient>
+    <linearGradient id="bawah" x1="0" y1="0" x2="0" y2="1"><stop offset=".45" stop-color="#1b2c6b" stop-opacity="0"/><stop offset=".85" stop-color="#1b2c6b" stop-opacity=".92"/></linearGradient>
+  </defs>
+  <rect width="700" height="600" fill="url(#dasar)"/>
+  <path d="M-60 470C60 470 90 120 250 60S400 190 450 260 600 150 780 130V-60H-60Z" fill="#4c96cf" filter="url(#kabur)"/>
+  <path d="M-60 420C70 400 110 70 260 30S420 150 470 210 620 140 780 110" fill="none" stroke="#fbe2bb" stroke-width="88" stroke-linecap="round" filter="url(#kabur)"/>
+  <path d="M-60 250C40 240 70 60 190 -60H-60Z" fill="#2b5fa3" filter="url(#kabur)"/>
+  <path d="M330 -60C380 60 430 130 500 130S650 70 780 30V-60Z" fill="#2a5a9f" filter="url(#kabur)"/>
+  <path d="M60 640C110 420 170 170 265 160S390 330 430 640Z" fill="#1f3580" filter="url(#halus)"/>
+  <rect width="700" height="600" fill="url(#bawah)"/>
+</svg>

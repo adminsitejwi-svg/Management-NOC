@@ -1,0 +1,30 @@
+/* Halaman Pengguna */
+.pengguna { padding: 32px var(--jarak) 48px; }
+.pengguna-judul { display: flex; align-items: center; gap: 14px; margin-bottom: 24px; }
+.pengguna-judul h1 { font-size: 24px; }
+.pengguna-kartu { min-width: 0; padding: 20px; border: 1px solid var(--garis); border-radius: 12px; background: var(--melayang); }
+.pengguna-atur { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 16px; }
+.pengguna-atur .pilih { min-width: 84px; margin-right: auto; }
+.pengguna-atur .cari-tabel, .pengguna-atur .pilih { height: 38px; }
+
+.pengguna th:first-child, .pengguna td:first-child { width: 56px; }
+.pengguna th button { display: inline-flex; align-items: center; gap: 4px; height: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.pengguna th button svg { width: 14px; height: 14px; opacity: 0; transition: transform .2s, opacity .2s; }
+.pengguna th button:is(:hover, :focus-visible) svg { opacity: .5; }
+.pengguna th[aria-sort] svg { opacity: 1; }
+.pengguna th[aria-sort="ascending"] svg { transform: rotate(180deg); }
+.pengguna .nama { color: var(--tinta); font-weight: 600; }
+.pengguna td .tombol { min-height: 34px; padding: 0 12px; font-size: 13px; }
+.pengguna .kosong { text-align: center; }
+.pengguna .tabel-kaki { margin-top: 12px; border-radius: 10px; }
+
+@media (max-width: 599px) {
+    .pengguna { padding-top: 24px; }
+    .pengguna-kartu { padding: 16px; }
+    .pengguna-atur .cari-tabel { flex: 1 0 100%; order: 3; height: 44px; }
+    .pengguna-atur .cari-tabel input { font-size: 16px; }
+    .pengguna-atur .pilih, .pengguna-atur .tombol, .pengguna td .tombol { height: 44px; }
+    .pengguna .tabel-kaki { padding: 12px 16px; }
+    .pengguna .tabel-kaki span { flex: 1 0 100%; }
+    .pengguna .tabel-kaki [data-halaman="-1"] { margin-left: 0; margin-right: auto; }
+}

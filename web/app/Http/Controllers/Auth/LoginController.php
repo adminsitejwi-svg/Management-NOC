@@ -1,0 +1,60 @@
+<?php
+
+namespace App\Http\Controllers\Auth;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+use Illuminate\View\View;
+
+class LoginController extends Controller
+{
+    private const MAKS_PERCOBAAN = 5;
+
+    public function create(): View
+    {
+        return view('auth.login');
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $request->merge(['email' => Str::lower($request->string('email')->trim())]);
+
+        $data = $request->validate([
+            'email' => ['required', 'email'],
+            'password' => ['required', 'string'],
+        ]);
+
+        $kunci = 'login:'.$data['email'].'|'.$request->ip();
+
+        if (RateLimiter::tooManyAttempts($kunci, self::MAKS_PERCOBAAN)) {
+            $detik = RateLimiter::availableIn($kunci);
+            throw ValidationException::withMessages([
+                'email' => __('Terlalu banyak percobaan. Coba lagi dalam :n detik.', ['n' => $detik]),
+            ]);
+        }
+
+        if (! Auth::attempt($data, $request->boolean('remember'))) {
+            RateLimiter::hit($kunci);
+            throw ValidationException::withMessages(['email' => __('Email atau kata sandi salah.')]);
+        }
+
+        RateLimiter::clear($kunci);
+        $request->session()->regenerate();
+
+        return redirect()->intended($request->user()->halamanAwal())->with('sukses', __('Anda berhasil masuk.'));
+    }
+
+    public function destroy(Request $request): RedirectResponse
+    {
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return to_route('login')->with('sukses', __('Anda sudah keluar.'));
+    }
+}

@@ -1,0 +1,1 @@
+<span class="avatar"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#79aff5"/><path d="M6 34c1-8 7-11 14-11s13 3 14 11a20 20 0 0 1-28 0Z" fill="#1f3f6d"/><circle cx="20" cy="15.5" r="7.5" fill="#fff"/></svg><i></i></span>
