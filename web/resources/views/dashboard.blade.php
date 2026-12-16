@@ -16,7 +16,7 @@
         'proses' => ['Dikerjakan', 'lencana-biru', 'segar'],
         'selesai' => ['Selesai', 'lencana-baik', 'centang'],
     ];
-    $menu = fn (string $slug) => route('segera-hadir', $slug);
+    $menu = fn (string $slug) => $slug === 'pemantauan-jaringan' ? route('pemantauan') : route('segera-hadir', $slug);
     $totalTiket = array_sum($statusTiket);
     $totalPenyebab = array_sum(array_column($penyebab, 'jumlah'));
 @endphp
@@ -74,7 +74,7 @@
                 </div>
                 <div class="spanduk-isi">
                     @foreach ([
-                        ['Pantau seluruh jaringan dari satu layar.', 'Uptime, trafik, dan gangguan pelanggan terkumpul di satu dashboard.', 'Network Monitoring', 'network-monitoring'],
+                        ['Pantau seluruh jaringan dari satu layar.', 'Uptime, trafik, dan gangguan pelanggan terkumpul di satu dashboard.', 'Network Monitoring', 'pemantauan-jaringan'],
                         ['Tangani gangguan sampai selesai.', 'Catat insiden, bagikan tugas, dan ikuti setiap tiket hingga ditutup.', 'Trouble Ticket', 'trouble-ticket'],
                         ['Laporan siap setiap hari.', 'Laporan harian, mingguan, dan bulanan tersusun di satu tempat.', 'Daily Report', 'daily-report'],
                     ] as [$judul, $teks, $tombol, $slug])

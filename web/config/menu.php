@@ -13,7 +13,8 @@
 return [
     'Main Menu' => [
         ['nama' => 'Dashboard', 'ikon' => 'dasbor', 'route' => 'dashboard'],
-        ['nama' => 'Network Monitoring', 'ikon' => 'denyut'],
+        // Slug baru: centang lama dibuat sewaktu halamannya masih "Coming soon". Isinya data jaringan & pelanggan, jadi dibuka lagi lewat Hak Akses.
+        ['nama' => 'Network Monitoring', 'ikon' => 'denyut', 'route' => 'pemantauan', 'jadi' => true, 'slug' => 'pemantauan-jaringan'],
         ['nama' => 'Network Topology', 'ikon' => 'bola'],
         ['nama' => 'Infrastructure', 'ikon' => 'server'],
         ['nama' => 'Traffic Analytics', 'ikon' => 'grafik'],

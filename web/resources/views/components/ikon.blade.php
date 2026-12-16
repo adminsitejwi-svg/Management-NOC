@@ -11,6 +11,14 @@
         @case('server') <rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/> @break
         @case('tambah') <path d="M12 5v14M5 12h14"/> @break
         @case('dasbor') <rect x="4" y="4" width="6" height="7" rx="1"/><rect x="14" y="4" width="6" height="4" rx="1"/><rect x="4" y="15" width="6" height="5" rx="1"/><rect x="14" y="12" width="6" height="8" rx="1"/> @break
+        @case('awan-ada') <path d="M11 18H6.7C4 18 2 16 2 13.5S4 9 6.7 9c.4-1.7 1.8-3.2 3.6-3.7 1.9-.6 4-.2 5.5 1 1.5 1.2 2.1 3 1.8 4.7h1c1.4 0 2.5.9 3.1 2"/><path d="m15 19 2 2 4-4"/> @break
+        @case('awan-mati') <path d="M9.6 5.5l.7-.2c1.9-.6 4-.2 5.5 1 1.5 1.2 2.1 3 1.8 4.7h1a3.5 3.5 0 0 1 2.4 6M18 18H6.7C4 18 2 16 2 13.5S4 9 6.7 9c.1-.6.4-1.1.7-1.6M3 3l18 18"/> @break
+        @case('grafik-garis') <path d="M4 19h16M4 15l4-6 4 2 4-5 4 4"/> @break
+        @case('antena') <path d="M6 18v-3M10 18v-6M14 18V9M18 18V6"/> @break
+        @case('rata-rata') <path d="M3 21 21 3"/><circle cx="12" cy="12" r="8"/> @break
+        @case('tren-turun') <path d="m3 7 6 6 4-4 8 8"/><path d="M21 10v7h-7"/> @break
+        @case('tren-naik') <path d="m3 17 6-6 4 4 8-8"/><path d="M14 7h7v7"/> @break
+        @case('aktivitas') <path d="M3 12h4l3 8 4-16 3 8h4"/> @break
         @case('denyut') <rect x="3" y="4" width="18" height="16" rx="2"/><path d="M6 12h3l2-4 3 8 2-4h2"/> @break
         @case('bola') <circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5.5 5 12.5 0 18M12 3c-5 5.5-5 12.5 0 18"/> @break
         @case('grafik') <path d="M4 20h16M6 16v-3M11 16v-6M16 16v-4M4 9l5-4 4 2 7-4"/> @break
@@ -50,6 +58,11 @@
         @case('kartu') <rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.4-1.4 1.5-2 3-2s2.6.6 3 2M15 10h3M15 14h3"/> @break
         @case('permata') <path d="M7 4h10l4 5-9 11L3 9ZM3 9h18M9 9l3 11 3-11-3-5Z"/> @break
         @case('keluar-tab') <path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/> @break
+        @case('folder') <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/> @break
+        @case('folder-tambah') <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2ZM12 10.5v5M9.5 13h5"/> @break
+        @case('gedung') <path d="M4 21V5l9-2v18M13 9l7 2v10M3 21h18M7.5 8h2M7.5 12h2M7.5 16h2M16.5 14h.01M16.5 17.5h.01"/> @break
+        @case('unduh') <path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 20h14"/> @break
+        @case('colok') <path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0ZM12 17v4"/> @break
         @case('info') <circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/> @break
     @endswitch
 </svg>

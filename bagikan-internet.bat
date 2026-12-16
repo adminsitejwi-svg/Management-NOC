@@ -53,5 +53,7 @@ if errorlevel 1 (
 )
 
 :bagikan
+REM Membaca perangkat lewat SNMP untuk halaman Network Monitoring. Kalau sudah berjalan, jendela ini menutup sendiri.
+start "Pemantauan SNMP (jangan ditutup)" /min /d web C:\xampp\php\php.exe artisan pantau:jaringan
 "%NGROK%" http 127.0.0.1:8011
 pause

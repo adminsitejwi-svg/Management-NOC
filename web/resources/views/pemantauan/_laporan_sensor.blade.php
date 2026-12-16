@@ -1,0 +1,2 @@
+{{-- Laporan sensor gaya PRTG, dipakai tab History dan halaman Export PDF. Isinya digambar js/laporan-sensor.js. --}}
+<div class="lp" id="lp" data-kosong="{{ __('Belum ada data pada rentang ini.') }}" data-sisa="{{ __('Menampilkan :a perubahan status terakhir dari :b.') }}" data-rekap="{{ __('Data lama tersimpan per jam atau per hari. Warning = hanya sebagian waktu itu Down.') }}" data-aplikasi="{{ config('app.name') }}"><div class="lp-kosong">{{ __('Memuat data...') }}</div></div>

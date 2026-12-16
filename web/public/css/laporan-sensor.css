@@ -1,0 +1,70 @@
+/* Laporan sensor gaya PRTG ("Report for ..."): tab History tiap sensor dan halaman Export PDF. Dipindahkan dari portal dev.jwi.id (Nms/_laporan_ping). */
+.lp {
+    --lp-bg: #fff; --lp-kop: #ccc; --lp-garis: #8c8c8c; --lp-a: #f1f1f1; --lp-b: #f8f8f8; --lp-teks: #111; --lp-redup: #777;
+    --lp-navy: #00225a; --lp-plot: #fcfcfc; --lp-grid: #e4e4e4; --lp-bingkai: #111;
+    --lp-down: #d71920; --lp-ping: #5bc4bf; --lp-min: #00225a; --lp-maks: #f06eaa; --lp-loss: #78733c;
+    position: relative; background: var(--lp-bg); color: var(--lp-teks); min-width: 0;
+    font-family: 'Open Sans', 'Segoe UI', Tahoma, sans-serif; font-size: 12px; line-height: 1.35;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+[data-tema="gelap"] .lp {
+    --lp-bg: transparent; --lp-kop: #2b3a56; --lp-garis: #3d4d6b; --lp-a: #17233a; --lp-b: #1a2740; --lp-teks: #e6ebf4; --lp-redup: #a3b0c6;
+    --lp-navy: #9cc0ff; --lp-plot: #0c1524; --lp-grid: #223049; --lp-bingkai: #8494b0; --lp-min: #7aa5ff; --lp-loss: #b5ad5c;
+}
+.lp h2 { margin: 0 0 12px; font-size: 15px; font-weight: 400; color: var(--lp-navy); }
+.lp h2.lp-sub { margin: 18px 0 12px; text-transform: uppercase; }
+.lp-gulir { overflow-x: auto; }
+.lp table { width: 100%; border-collapse: collapse; }
+.lp th, .lp td { padding: 3px 4px; border: 1px solid var(--lp-garis); text-align: left; font-weight: 400; vertical-align: middle; }
+.lp th { background: var(--lp-kop); }
+.lp tbody tr { background: var(--lp-a); break-inside: avoid; }
+.lp tbody tr:nth-child(even) { background: var(--lp-b); }
+.lp-kop { font-size: 11px; min-width: 620px; }
+.lp-kop td:first-child { width: 120px; }
+.lp-kop .is-angka { text-align: right; border-right: 0; white-space: nowrap; }
+.lp-kop .is-lama { border-left: 0; color: var(--lp-redup); }
+.lp-kop i { display: inline-block; width: 7px; height: 11px; margin-left: 2px; vertical-align: -1px; background: #00b81b; }
+.lp-kop i.is-buruk { background: var(--lp-down); }
+.lp-judul { margin: 18px 0 6px; text-align: center; line-height: 1.45; overflow-wrap: anywhere; }
+.lp-grafik { position: relative; }
+.lp-grafik svg { display: block; width: 100%; height: auto; }
+.lp-grafik text { fill: var(--lp-teks); }
+.lp-catat { display: flex; justify-content: space-between; gap: 12px; padding: 4px 6px; color: var(--lp-redup); }
+.lp-ket { display: flex; flex-wrap: wrap; gap: 5px 16px; margin: 2px 0 26px; font-size: 11px; }
+.lp-ket span { display: inline-flex; align-items: center; gap: 4px; }
+.lp-ket i { width: 11px; height: 11px; }
+.lp-ket em { margin-left: 10px; font-style: normal; color: var(--lp-redup); }
+.lp-data { min-width: 800px; table-layout: fixed; }
+.lp-data th:first-child, .lp-data td:first-child { width: 34%; }
+.lp-data + .lp-data { margin-top: 7px; }
+.lp-data tr.is-down { background: #ffd9d9 !important; }
+[data-tema="gelap"] .lp-data tr.is-down { background: #4a1f2b !important; }
+.lp-status { min-width: 560px; }
+.lp-status td:first-child { width: 16%; }
+.lp-status i { display: inline-block; width: 8px; height: 14px; margin: 0 4px 0 2px; vertical-align: -3px; }
+.lp-status .lp-lama { display: inline-grid; grid-template-columns: 290px 100px auto; align-items: center; }
+.lp-status u { display: block; height: 14px; }
+.lp-status small { font-size: inherit; color: var(--lp-redup); }
+.lp-redup { margin: 6px 0 0; color: var(--lp-redup); }
+.lp-kosong { padding: 40px 10px; text-align: center; color: var(--lp-redup); }
+.lp-tip { position: absolute; z-index: 5; pointer-events: none; padding: 7px 10px; border: 1px solid var(--lp-garis); background: var(--lp-b); color: var(--lp-teks); font-size: 11.5px; white-space: nowrap; box-shadow: 0 4px 14px rgba(0, 0, 0, .18); }
+.lp-tip i { display: inline-block; width: 9px; height: 9px; margin-right: 5px; }
+.lp [hidden] { display: none; }
+/* body.cetak dipasang sesaat sebelum mencetak (pemantauan/cetak): halaman 1 = kepala laporan, grafik & keterangan warna,
+   tabel mulai di halaman 2. Aturannya di sini (bukan @media print) supaya tinggi grafik bisa diukur lebih dulu. */
+.cetak .lp-gulir { overflow: visible; }
+.cetak .lp-kop, .cetak .lp-data, .cetak .lp-status { min-width: 0; font-size: 9.5px; }
+.cetak .lp-kop td { padding: .5px 4px; }
+.cetak .lp-data th, .cetak .lp-data td, .cetak .lp-status th, .cetak .lp-status td { padding: .8px 4px; }
+.cetak .lp-judul { margin: 6px 0 2px; line-height: 1.25; }
+.cetak .lp-catat { padding: 1px 6px; }
+.cetak .lp h2.lp-sub { margin-top: 12px; }
+.cetak .lp-ket { margin-bottom: 0; font-size: 12px; }
+.cetak .lp h2 { margin-bottom: 5px; }
+@media print {
+    .lp-atas { break-inside: avoid; }
+    .lp [data-tabel] { break-before: page; }
+    .lp-tip { display: none; }
+    .lp h2 { break-after: avoid; }
+    .lp thead { display: table-header-group; }
+}

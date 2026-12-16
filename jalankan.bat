@@ -26,5 +26,7 @@ if not exist "%LAYANAN%" (
 
 start "Layanan Rust" cmd /k "%LAYANAN%"
 start "Laravel" /d web cmd /k php artisan serve --host=127.0.0.1 --port=8010
+REM Membaca perangkat lewat SNMP untuk halaman Network Monitoring. Kalau sudah berjalan, jendela ini menutup sendiri.
+start "Pemantauan SNMP (jangan ditutup)" /min /d web C:\xampp\php\php.exe artisan pantau:jaringan
 ping -n 4 127.0.0.1 >nul
 start "" http://127.0.0.1:8010

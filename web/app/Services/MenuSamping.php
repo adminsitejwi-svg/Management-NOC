@@ -65,7 +65,7 @@ class MenuSamping
         return $menu + [
             'slug' => $slug,
             'url' => isset($menu['route']) ? route($menu['route']) : route('segera-hadir', $slug),
-            'aktif' => isset($menu['route']) ? request()->routeIs($menu['route']) : request()->is("menu/{$slug}"),
+            'aktif' => isset($menu['route']) ? request()->routeIs($menu['route'], $menu['route'].'.*') : request()->is("menu/{$slug}"),
         ];
     }
 }

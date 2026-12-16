@@ -6,6 +6,10 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\BahasaController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HakAksesController;
+use App\Http\Controllers\PemantauanController;
+use App\Http\Controllers\PemantauanJudulController;
+use App\Http\Controllers\PemantauanSensorController;
+use App\Http\Controllers\PemantauanZteController;
 use App\Http\Controllers\PenggunaController;
 use App\Http\Controllers\ProfilController;
 use App\Http\Controllers\SegeraHadirController;
@@ -15,6 +19,7 @@ use Illuminate\Support\Facades\Route;
 Route::redirect('/', '/dashboard');
 Route::redirect('/hosts', '/dashboard'); // alamat lama
 Route::redirect('/menu/account-settings', '/profile'); // alamat lama
+Route::redirect('/menu/network-monitoring', '/network-monitoring'); // alamat lama
 Route::post('/bahasa', BahasaController::class)->name('bahasa');
 
 Route::middleware('guest')->group(function () {
@@ -53,6 +58,48 @@ Route::middleware(['auth', 'verified', PeriksaAkses::class])->group(function () 
     Route::put('/hak-akses/role/{role}', [HakAksesController::class, 'simpanRole'])->name('hak-akses.role.ubah');
     Route::delete('/hak-akses/role/{role}', [HakAksesController::class, 'hapusRole'])->name('hak-akses.role.hapus');
     Route::put('/hak-akses/akun/{user}', [HakAksesController::class, 'simpanAkun'])->name('hak-akses.akun');
+
+    Route::prefix('network-monitoring')->controller(PemantauanController::class)->group(function () {
+        Route::get('/', 'index')->name('pemantauan');
+        Route::get('/status', 'status')->name('pemantauan.status');
+        Route::post('/tes', 'tes')->middleware('throttle:30,1,tes-snmp')->name('pemantauan.tes');
+
+        Route::get('/device/tambah', 'tambah')->name('pemantauan.tambah');
+        Route::post('/device', 'simpan')->name('pemantauan.buat');
+        Route::get('/device/{device}', 'detail')->whereNumber('device')->name('pemantauan.detail');
+        Route::get('/device/{device}/ubah', 'ubah')->whereNumber('device')->name('pemantauan.ubah');
+        Route::put('/device/{device}', 'simpan')->whereNumber('device')->name('pemantauan.simpan');
+        Route::delete('/device/{device}', 'hapus')->whereNumber('device')->name('pemantauan.hapus');
+        Route::post('/device/{device}/poll', 'poll')->whereNumber('device')->middleware('throttle:30,1,poll-snmp')->name('pemantauan.poll');
+        Route::get('/pt/{pt}', 'pt')->name('pemantauan.pt');
+    });
+    Route::prefix('network-monitoring/pt/{pt}')->controller(PemantauanJudulController::class)->group(function () {
+        Route::post('/judul', 'simpan')->name('pemantauan.judul.buat');
+        Route::put('/judul/{judul}', 'simpan')->whereNumber('judul')->name('pemantauan.judul.ubah');
+        Route::delete('/judul/{judul}', 'hapus')->whereNumber('judul')->name('pemantauan.judul.hapus');
+        Route::post('/device', 'tempatkan')->name('pemantauan.tempatkan');
+    });
+    Route::prefix('network-monitoring/device/{device}')->whereNumber('device')->controller(PemantauanSensorController::class)->group(function () {
+        Route::get('/sensor', 'daftar')->name('pemantauan.sensor');
+        Route::get('/grafik', 'grafik')->name('pemantauan.grafik');
+        Route::get('/sensor/{sensor}', 'detail')->name('pemantauan.sensor.detail');
+        Route::get('/sensor/{sensor}/data', 'data')->name('pemantauan.sensor.data');
+        Route::get('/sensor/{sensor}/history', 'history')->name('pemantauan.history');
+        Route::get('/sensor/{sensor}/history/cetak', 'cetak')->name('pemantauan.history.cetak');
+    });
+
+    Route::prefix('network-monitoring/netmon-zte')->controller(PemantauanZteController::class)->group(function () {
+        Route::get('/', 'index')->name('pemantauan.zte');
+        Route::prefix('{device}')->whereNumber('device')->group(function () {
+            Route::post('/akun', 'akun')->middleware('throttle:10,1,akun-olt')->name('pemantauan.zte.akun');
+            Route::get('/pon', 'pon')->name('pemantauan.zte.pon');
+            Route::get('/onu', 'onu')->name('pemantauan.zte.onu');
+            Route::post('/nama', 'nama')->name('pemantauan.zte.nama');
+            Route::get('/detail', 'detail')->name('pemantauan.zte.detail');
+            Route::get('/riwayat', 'riwayat')->name('pemantauan.zte.riwayat');
+            Route::get('/live', 'live')->name('pemantauan.zte.live');
+        });
+    });
 
     Route::get('/menu/{slug}', SegeraHadirController::class)->name('segera-hadir');
 });
