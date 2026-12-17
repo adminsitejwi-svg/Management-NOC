@@ -56,8 +56,6 @@ class PemantauanController extends Controller
     /** $zte = dibuka dari NetMon ZTE: Vendor & Device Group sudah terisi, dan kembali ke sana setelah disimpan. */
     private function form(?array $d, ?string $pt, int $judul, bool $zte = false): View
     {
-        $saran = fn (string $kolom) => DB::table(Perangkat::TABEL)->whereNotNull($kolom)->distinct()->orderBy($kolom)->pluck($kolom);
-
         return view('pemantauan.form', [
             'd' => $d,
             'zte' => $zte,
@@ -67,7 +65,6 @@ class PemantauanController extends Controller
             'pohon' => array_map(array_values(...), Judul::semuaPohon()),
             'adaCommunity' => $d !== null && Perangkat::dekripsi($d['snmp_community']) !== '',
             'community' => array_map($this->samarkan(...), config('pemantauan.community')),
-            'saran' => ['model' => $saran('model'), 'lokasi' => $saran('lokasi')],
         ]);
     }
 

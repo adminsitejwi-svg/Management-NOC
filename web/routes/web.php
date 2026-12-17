@@ -13,6 +13,7 @@ use App\Http\Controllers\PemantauanZteController;
 use App\Http\Controllers\PenggunaController;
 use App\Http\Controllers\ProfilController;
 use App\Http\Controllers\SegeraHadirController;
+use App\Http\Controllers\TopologiController;
 use App\Http\Middleware\PeriksaAkses;
 use Illuminate\Support\Facades\Route;
 
@@ -20,6 +21,7 @@ Route::redirect('/', '/dashboard');
 Route::redirect('/hosts', '/dashboard'); // alamat lama
 Route::redirect('/menu/account-settings', '/profile'); // alamat lama
 Route::redirect('/menu/network-monitoring', '/network-monitoring'); // alamat lama
+Route::redirect('/menu/network-topology', '/network-topology'); // alamat lama
 Route::post('/bahasa', BahasaController::class)->name('bahasa');
 
 Route::middleware('guest')->group(function () {
@@ -98,6 +100,21 @@ Route::middleware(['auth', 'verified', PeriksaAkses::class])->group(function () 
             Route::get('/detail', 'detail')->name('pemantauan.zte.detail');
             Route::get('/riwayat', 'riwayat')->name('pemantauan.zte.riwayat');
             Route::get('/live', 'live')->name('pemantauan.zte.live');
+        });
+    });
+
+    Route::prefix('network-topology')->controller(TopologiController::class)->group(function () {
+        Route::get('/', 'index')->name('topologi');
+        Route::post('/', 'buat')->name('topologi.buat');
+        Route::post('/import', 'import')->name('topologi.import');
+        Route::prefix('{topologi}')->whereNumber('topologi')->group(function () {
+            Route::get('/', 'lihat')->name('topologi.lihat');
+            Route::put('/', 'ubah')->name('topologi.ubah');
+            Route::delete('/', 'hapus')->name('topologi.hapus');
+            Route::get('/editor', 'editor')->name('topologi.editor');
+            Route::post('/diagram', 'diagram')->name('topologi.diagram');
+            Route::get('/gambar', 'gambar')->name('topologi.gambar');
+            Route::get('/unduh', 'unduh')->name('topologi.unduh');
         });
     });
 

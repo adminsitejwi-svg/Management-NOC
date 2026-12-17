@@ -15,7 +15,8 @@ return [
         ['nama' => 'Dashboard', 'ikon' => 'dasbor', 'route' => 'dashboard'],
         // Slug baru: centang lama dibuat sewaktu halamannya masih "Coming soon". Isinya data jaringan & pelanggan, jadi dibuka lagi lewat Hak Akses.
         ['nama' => 'Network Monitoring', 'ikon' => 'denyut', 'route' => 'pemantauan', 'jadi' => true, 'slug' => 'pemantauan-jaringan'],
-        ['nama' => 'Network Topology', 'ikon' => 'bola'],
+        // Slug baru dengan alasan yang sama.
+        ['nama' => 'Network Topology', 'ikon' => 'bola', 'route' => 'topologi', 'jadi' => true, 'slug' => 'topologi-jaringan'],
         ['nama' => 'Infrastructure', 'ikon' => 'server'],
         ['nama' => 'Traffic Analytics', 'ikon' => 'grafik'],
         ['nama' => 'SLA Management', 'ikon' => 'perisai'],

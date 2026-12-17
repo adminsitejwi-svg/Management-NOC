@@ -8,7 +8,7 @@ return [
     'in' => ':Attribute yang dipilih tidak tersedia.',
     'exists' => ':Attribute yang dipilih tidak tersedia.',
     'between' => ['numeric' => ':Attribute harus antara :min dan :max.'],
-    'email' => 'Format email tidak benar, contoh: nama@domain.com.',
+    'email' => 'Format email tidak benar, nama@domain.com.',
     'unique' => ':Attribute ini sudah terdaftar.',
     'confirmed' => 'Ulangi kata sandi dengan isian yang sama.',
     'current_password' => 'Kata sandi salah.',

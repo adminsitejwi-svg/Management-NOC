@@ -102,7 +102,7 @@
             <header><h2 id="judul-role"></h2><button type="button" class="tutup" data-tutup aria-label="{{ __('Tutup') }}"><x-ikon nama="silang" /></button></header>
             <div class="dialog-isi">
                 <div class="dua">
-                    <label>{{ __('Nama role') }}<input name="nama" required maxlength="100" autocomplete="off" placeholder="{{ __('contoh: Support') }}"></label>
+                    <label>{{ __('Nama role') }}<input name="nama" required maxlength="100" autocomplete="off" placeholder="{{ __('Support') }}"></label>
                     <label>{{ __('Keterangan') }}<input name="keterangan" maxlength="255" autocomplete="off" placeholder="{{ __('opsional') }}"></label>
                 </div>
                 <p class="galat" role="alert" hidden></p>
