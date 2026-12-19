@@ -130,19 +130,7 @@ input::-ms-reveal { display: none; }
 .tombol:active { transform: translateY(1px); }
 .tombol:disabled { opacity: .65; cursor: wait; }
 .tombol svg { width: 18px; height: 18px; }
-.isi form + form { margin-top: 8px; }
-.tombol-teks { display: block; min-height: 44px; margin: 0 auto; padding: 0 12px; border: 0; background: none; color: var(--aksen); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
-.pindah { margin: 12px 0 0; text-align: center; font-size: 13px; }
-.pindah a { display: inline-block; padding: 12px 2px; }
 
-/* Form kode verifikasi */
-.kotak .kode { font-size: 22px; font-weight: 700; letter-spacing: .3em; font-variant-numeric: tabular-nums; }
-.hitung { margin: -8px 0 18px; font-size: 13px; }
-.hitung b { color: var(--judul); font-variant-numeric: tabular-nums; }
-.penjelasan strong { color: var(--judul); overflow-wrap: anywhere; }
-.baris-kode { margin: 10px 0 0; }
-.isi .baris-kode form { margin: 0; }
-.baris-kode .tombol-teks { padding: 0; }
 [hidden] { display: none !important; }
 
 .aman { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 18px 0 0; color: var(--redup); font-size: 11px; }
@@ -152,12 +140,6 @@ input::-ms-reveal { display: none; }
 .pesan { margin: 20px 0 0; padding: 11px 14px; border: 1px solid var(--pesan-garis); border-radius: 9px; background: var(--pesan); font-size: 13px; }
 .pesan-gagal { border-color: var(--galat); color: var(--galat); }
 code { overflow-wrap: anywhere; }
-
-/* Form daftar punya lima isian; dirapatkan supaya kartunya tetap muat di layar laptop. */
-.isi form.rapat { margin-top: 20px; }
-.rapat .isian { margin-bottom: 13px; }
-.rapat .isian label { margin-bottom: 5px; }
-.rapat .kotak { height: 44px; }
 
 /* Tombol light/dark: di pojok layar bila ada ruang di luar kartu, selain itu di pojok kartu. */
 .ganti-tema { position: fixed; right: 18px; bottom: 18px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: #2267d4; color: #fff; box-shadow: 0 4px 14px rgb(5 12 32 / .35); cursor: pointer; }

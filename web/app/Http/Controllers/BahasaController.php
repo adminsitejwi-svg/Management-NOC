@@ -13,7 +13,6 @@ class BahasaController extends Controller
     {
         $data = $request->validate(['bahasa' => ['required', Rule::in(PilihBahasa::BAHASA)]]);
 
-        // 'tetap': di halaman kode verifikasi, ganti bahasa tidak mengulang waktu.
-        return back()->with('tetap', true)->withCookie(cookie()->forever('bahasa', $data['bahasa']));
+        return back()->withCookie(cookie()->forever('bahasa', $data['bahasa']));
     }
 }

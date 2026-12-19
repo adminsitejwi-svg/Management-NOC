@@ -238,7 +238,7 @@ tbody tr:hover td { background: var(--lembut); }
 .sel-nama:hover > span:last-child { color: var(--utama-teks); }
 .sel-nama .kartu-ikon { width: 34px; height: 34px; background: var(--isi); }
 .tabel-kaki { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-height: 52px; padding: 6px 16px; border-radius: 0 0 10px 10px; background: var(--lembut); font-size: 13px; }
-.tabel-kaki [data-halaman="-1"] { margin-left: auto; }
+.tabel-kaki [data-halaman="-1"], .tabel-kaki [data-sensor-halaman="-1"] { margin-left: auto; }
 
 /* ---------- Bagian bawah ---------- */
 .pita { display: flex; gap: 2px; height: 10px; margin: 26px 0 14px; overflow: hidden; border-radius: 5px; background: var(--isi); }

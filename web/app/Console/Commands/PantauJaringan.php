@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Services\Pemantauan\Olt;
 use App\Services\Pemantauan\Perangkat;
+use App\Services\Sinkron;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -34,24 +35,28 @@ class PantauJaringan extends Command
         $berikutnya = 0;
         while (true) {
             try {
+                // Koneksi MySQL sempat putus: ambil lagi kuncinya. Kalau sedang dipakai polling dari halaman, tunggu sampai selesai.
+                if (! Perangkat::punyaGiliran() && ! Perangkat::ambilGiliran()) {
+                    sleep(2);
+
+                    continue;
+                }
                 if ($n = Perangkat::pollJatuhTempo()) {
                     $this->line(now('Asia/Jakarta')->format('H:i:s')." {$n} device dibaca");
                 }
                 if (time() >= $berikutnya) {
                     $berikutnya = time() + 10;
                     Olt::bangunkan(); // NetMon ZTE, di proses terpisah
+                    Sinkron::bangunkan(); // data dari dev.jwi.id, di proses terpisah juga
                 }
                 sleep(2);
             } catch (Throwable $e) {
-                // Misalnya MySQL sempat mati: tunggu, sambung lagi, dan ambil kuncinya kembali.
+                // Misalnya MySQL sempat mati: tunggu lalu sambung lagi; kuncinya diambil di awal putaran.
                 Log::error('Pemantauan SNMP: '.$e->getMessage());
                 $this->error($e->getMessage());
                 sleep(10);
                 try {
                     DB::reconnect();
-                    if (! Perangkat::ambilGiliran()) {
-                        return self::SUCCESS;
-                    }
                 } catch (Throwable) {
                     // MySQL belum menyala; dicoba lagi di putaran berikutnya.
                 }

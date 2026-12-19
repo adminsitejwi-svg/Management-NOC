@@ -10,6 +10,7 @@
 @endpush
 
 @section('isi')
+    <x-sinkron />
     <div class="topo">
         <header class="topo-judul">
             <span class="topo-ikon"><x-ikon nama="topologi" /></span>

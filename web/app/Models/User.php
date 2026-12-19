@@ -3,22 +3,20 @@
 namespace App\Models;
 
 use Database\Factories\UserFactory;
-use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Foundation\Auth\User as Authenticatable;
-use Illuminate\Notifications\Notifiable;
 
-// role_id dan halaman sengaja tidak di sini: hanya diubah lewat halaman Hak Akses.
+// role_id dan halaman sengaja tidak di sini: hanya diatur Administrator lewat halaman Tambah akun dan Hak Akses.
 #[Fillable(['name', 'email', 'password'])]
 #[Hidden(['password', 'remember_token'])]
-class User extends Authenticatable implements MustVerifyEmail
+class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use HasFactory;
 
     /**
      * Get the attributes that should be cast.
@@ -28,7 +26,6 @@ class User extends Authenticatable implements MustVerifyEmail
     protected function casts(): array
     {
         return [
-            'email_verified_at' => 'datetime',
             'password_changed_at' => 'datetime',
             'password' => 'hashed',
             'halaman' => 'array',
@@ -40,10 +37,10 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->belongsTo(Role::class);
     }
 
-    /** Semua akun Administrator yang emailnya sudah diverifikasi. */
+    /** Semua akun Administrator. */
     public static function admin(): Builder
     {
-        return self::whereNotNull('email_verified_at')->whereRelation('role', 'admin', true);
+        return self::whereRelation('role', 'admin', true);
     }
 
     public function isAdmin(): bool

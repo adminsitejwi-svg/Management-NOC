@@ -13,7 +13,6 @@
 
         <div class="baris baris-masuk">
             <label class="centang"><input type="checkbox" name="remember" value="1" @checked(old('remember'))> {{ __('Ingat saya') }}</label>
-            <span>{{ __('Belum punya akun?') }} <a href="{{ route('register') }}">{{ __('Daftar') }}</a></span>
         </div>
 
         <button class="tombol">{{ __('Sign In') }} <x-ikon nama="panah" /></button>

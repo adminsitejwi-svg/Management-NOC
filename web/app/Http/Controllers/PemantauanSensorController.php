@@ -27,7 +27,12 @@ class PemantauanSensorController extends Controller
     {
         $interface = array_values(array_unique(array_filter(array_map('intval', explode(',', (string) $request->query('if'))))));
 
-        return response()->json(['titik' => (object) Sensor::grafik($device, $interface, $request->boolean('sistem'))]);
+        $skala = Sensor::skala($device);
+
+        return response()->json([
+            'titik' => (object) Sensor::grafik($device, $interface, $request->boolean('sistem'), $skala),
+            'lebar' => (int) ceil($skala[0] / $skala[1]),
+        ]);
     }
 
     /** {sensor} = ping, uptime, cpu, memory, atau id interface. */

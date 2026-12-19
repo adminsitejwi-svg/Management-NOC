@@ -1,0 +1,49 @@
+/* Halaman Manajemen SLA; kartu, tombol, tabel, dan pop up-nya memakai rak-dc.css. Ukurannya mengikuti halaman ReportSat di portal dev.jwi.id. */
+.sla .rak-kepala { flex-wrap: wrap; }
+.sla .rak-kepala > div { flex: 1; min-width: 200px; }
+.sla .rak-kepala p { margin-top: 2px; color: var(--rf-muted); font-size: 13.5px; }
+.sla .rak-panel { border-radius: 18px; }
+.sla a:is(.rak-biru, .rak-abu) { text-decoration: none; }
+.sla .rak-abu svg { width: 17px; height: 17px; }
+
+/* ---------- Tabel ---------- */
+.sla .sla-saring { width: auto; max-width: 210px; text-overflow: ellipsis; }
+.sla .rak-cari { width: 254px; }
+.sla .rak-gulir { border: 1px solid var(--rf-border); border-radius: 14px; }
+.sla th { height: 47px; padding: 0 14px; background: var(--rf-soft); color: var(--rf-head); font-size: 12.5px; font-weight: 700; }
+.sla td { height: 57px; padding: 12px 14px; }
+.sla td.tebal { color: var(--rf-head); font-weight: 700; }
+.sla td.lebar { min-width: 190px; white-space: normal; }
+.sla td.catatan { min-width: 250px; white-space: pre-line; overflow-wrap: anywhere; }
+.sla .rak-aksi :is(button, a) { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border-radius: 8px; transition: background-color .15s, color .15s; }
+.sla .rak-aksi a:hover { background: var(--w); color: #fff; }
+.rak-lencana.biasa { background: var(--rf-soft); color: var(--rf-text); }
+.sla-tautan, .sla-berkas a { display: inline-flex; align-items: center; gap: 4px; color: var(--biru); }
+:is(.sla-tautan, .sla-berkas) svg { flex: none; width: 15px; height: 15px; }
+
+/* ---------- Form ---------- */
+.sla form.rak-panel { max-width: 1000px; margin: 0 auto; }
+.sla .rak-isian label > span { color: var(--rf-muted); font-weight: 400; }
+.sla .rak-isian [aria-invalid] { border-color: var(--merah); }
+.sla-galat { margin: 6px 0 0; color: var(--merah); font-size: 12.5px; font-weight: 600; }
+.sla-info { display: flex; align-items: center; gap: 8px; margin: 0; padding: 10px 14px; border-radius: 10px; background: var(--biru-muda); color: var(--rf-text); font-size: 13px; }
+.sla-info svg { flex: none; width: 17px; height: 17px; color: var(--biru); }
+.sla .rak-isian small a { color: var(--biru); font-weight: 600; }
+.sla-hitung { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.sla .sla-hitung small { margin: 0; }
+.sla .sla-hitung .rak-polos:disabled { opacity: .6; }
+.sla-berkas { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin-top: 8px; font-size: 13.5px; }
+.sla .rak-isian .sla-berkas label { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; margin: 0; color: var(--merah); font-weight: 400; }
+.sla .rak-isian .sla-berkas input { width: 16px; min-height: 16px; height: 16px; padding: 0; }
+.sla .rak-dialog-aksi > * { flex: 1; min-height: 46px; }
+[data-tema="gelap"] .sla .rak-isian input:is([type="date"], [type="datetime-local"]) { color-scheme: dark; }
+
+@media (max-width: 599px) {
+    .sla .rak-kepala > :is(.rak-biru, .rak-abu) { flex: 1 1 100%; }
+    .sla .rak-alat .rak-tombol { flex-wrap: wrap; }
+    .sla .sla-saring { flex: 1 1 130px; min-width: 0; max-width: none; }
+    .sla .rak-alat .rak-cari { flex: 1 1 100%; }
+    .sla .rak-tombol > :is(.rak-polos, details) { flex: 1; }
+    .sla .rak-polos { justify-content: center; }
+    .sla .rak-aksi :is(button, a) { width: 40px; height: 40px; }
+}

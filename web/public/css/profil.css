@@ -25,7 +25,8 @@
 .isian label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 600; }
 .isian .kotak { display: flex; align-items: center; height: 44px; padding: 0; border: 1px solid var(--garis); border-radius: 8px; background: var(--latar); overflow: hidden; }
 .isian .kotak:focus-within { border-color: var(--utama); box-shadow: 0 0 0 3px color-mix(in srgb, var(--utama) 25%, transparent); }
-.isian .kotak input { flex: 1; min-width: 0; height: 100%; padding: 0 14px; border: 0; outline: 0; background: none; color: var(--tinta); font: inherit; font-size: 14px; }
+.isian .kotak :is(input, select) { flex: 1; min-width: 0; height: 100%; padding: 0 14px; border: 0; outline: 0; background: none; color: var(--tinta); font: inherit; font-size: 14px; }
+.isian .kotak select { background: var(--latar); }
 .isian .kotak input::placeholder { color: var(--samar); opacity: 1; }
 .isian .kotak input:-webkit-autofill { -webkit-text-fill-color: var(--tinta); box-shadow: 0 0 0 100px var(--latar) inset; }
 .isian .kotak input::-ms-reveal { display: none; }
@@ -47,5 +48,5 @@
     .profil-kartu > .tombol { width: 100%; }
     .profil .tombol { min-height: 44px; }
     /* Di bawah 16px, iPhone memperbesar halaman saat isian disentuh. */
-    .isian .kotak input { font-size: 16px; }
+    .isian .kotak :is(input, select) { font-size: 16px; }
 }

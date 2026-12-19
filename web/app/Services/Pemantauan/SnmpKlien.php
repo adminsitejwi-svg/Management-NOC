@@ -24,6 +24,12 @@ class SnmpKlien
         'ifNumber'    => '1.3.6.1.2.1.2.1.0',
     ];
 
+    /**
+     * Percobaan tiap permintaan saat walk = bagian dari jumlah baris penuh. Satu paket yang hilang tidak boleh membatalkan
+     * semua baris, dan ada jaringan yang terus menahan balasan tertentu: dengan jumlah baris lain balasannya lolos.
+     */
+    private const PORSI_WALK = [1, 1, 0.7, 0.5, 0.3, 0.2, 0.1, 1];
+
     private string $host;
     private string $community;
     private int $port;
@@ -100,16 +106,18 @@ class SnmpKlien
         $prefix = array_map(static fn ($o) => $o . '.', $posisi);
         $mulai  = microtime(true);
         $maxRep = max(1, $maxRep);
+        $msMaks = null; // balasan terlama sejauh ini; null = perangkat belum pernah membalas
 
         try {
             for ($putaran = 0; $posisi && $putaran < 1000; $putaran++) {
                 $nama  = array_keys($posisi);
                 $oids  = array_values($posisi);
-                $hasil = $this->tanya($fp, fn (int $id) => $this->buatRequest(0xA5, $id, $oids, 0, $maxRep));
+                $hasil = $this->tanya($fp, fn (int $id, int $coba) => $this->buatRequest(0xA5, $id, $oids, 0, max(1, (int) ($maxRep * self::PORSI_WALK[$coba]))), $msMaks);
                 if ($hasil === null) {
                     return ['ok' => false, 'ms' => null, 'data' => $data, 'error' => self::PESAN_TIMEOUT];
                 }
-                $balas = $hasil[0];
+                $balas  = $hasil[0];
+                $msMaks = max($msMaks ?? 0, $hasil[1]);
 
                 // tooBig: balasan terlalu besar, kecilkan jumlah baris per request
                 if ($balas['errorStatus'] === 1 && $maxRep > 1) {
@@ -174,24 +182,26 @@ class SnmpKlien
             return false;
         }
 
-        $detik = (int) floor($this->timeout);
-        $mikro = (int) (($this->timeout - $detik) * 1000000);
-        stream_set_timeout($fp, $detik, $mikro);
-
         return $fp;
     }
 
     /**
-     * Kirim satu request (dibuat $buat(reqId)) lalu tunggu balasan dengan request-id yang sama.
+     * Kirim satu request (dibuat $buat(reqId, percobaan ke-)) lalu tunggu balasan dengan request-id yang sama.
+     *
+     * $msMaks (walk yang sudah berjalan): perangkat terbukti membalas, jadi dicoba lebih sering dengan waktu tunggu
+     * sesuai kecepatan balasannya.
      *
      * @return array{0: array, 1: int}|null [balasan, ms] atau null kalau timeout setelah semua retry
      */
-    private function tanya($fp, callable $buat): ?array
+    private function tanya($fp, callable $buat, ?int $msMaks = null): ?array
     {
-        for ($coba = 0; $coba <= $this->retry; $coba++) {
+        $maks = $msMaks === null ? $this->retry + 1 : count(self::PORSI_WALK);
+        for ($coba = 0; $coba < $maks; $coba++) {
+            $tunggu = $msMaks === null ? $this->timeout : min($this->timeout, max(0.4, $msMaks * 3 / 1000) * ($coba < 3 ? 1 : 2));
+            stream_set_timeout($fp, (int) $tunggu, (int) (fmod($tunggu, 1) * 1000000));
             $reqId = random_int(1, 0x7FFFFFFF);
             $mulai = microtime(true);
-            if (@fwrite($fp, $buat($reqId)) === false) {
+            if (@fwrite($fp, $buat($reqId, $coba)) === false) {
                 return null;
             }
 
@@ -205,7 +215,7 @@ class SnmpKlien
                     }
 
                     // ICMP port unreachable (mis. Windows) bisa membuat fread langsung kosong
-                    if (microtime(true) - $mulai >= $this->timeout) {
+                    if (microtime(true) - $mulai >= $tunggu) {
                         break;
                     }
                     usleep(20000);

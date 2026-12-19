@@ -4,8 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('judul')</title>
-    {{-- Sengaja tanpa favicon; data kosong mencegah browser mencari /favicon.ico. --}}
-    <link rel="icon" href="data:,">
+    <link rel="icon" type="image/png" href="{{ asset('img/favicon.png') }}?v={{ filemtime(public_path('img/favicon.png')) }}">
     <link rel="stylesheet" href="{{ asset('css/auth.css') }}?v={{ filemtime(public_path('css/auth.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/memuat.css') }}?v={{ filemtime(public_path('css/memuat.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/pesan.css') }}?v={{ filemtime(public_path('css/pesan.css')) }}">

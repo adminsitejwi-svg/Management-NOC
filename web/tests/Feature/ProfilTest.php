@@ -42,7 +42,7 @@ class ProfilTest extends TestCase
         $this->assertSame('uji@example.com', $this->user->refresh()->email);
     }
 
-    public function test_ganti_kata_sandi_tanpa_email_verifikasi(): void
+    public function test_ganti_kata_sandi(): void
     {
         $this->actingAs($this->user);
         $data = [
@@ -76,5 +76,14 @@ class ProfilTest extends TestCase
         $this->assertGuest();
         $this->assertModelMissing($this->user);
         $this->assertModelExists($lain);
+    }
+
+    public function test_administrator_terakhir_tidak_bisa_menghapus_akunnya(): void
+    {
+        // Tanpa pendaftaran, tidak ada lagi yang bisa membuat akun setelahnya.
+        User::query()->delete();
+        $admin = User::factory()->administrator()->create(['password' => 'sandi-uji-1']);
+        $this->actingAs($admin)->delete('/profile', ['current_password' => 'sandi-uji-1'])->assertRedirect('/profile')->assertSessionHas('gagal');
+        $this->assertModelExists($admin);
     }
 }

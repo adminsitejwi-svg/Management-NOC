@@ -152,6 +152,7 @@ class PemantauanController extends Controller
 
         $d = Perangkat::cari($device);
         if (Perangkat::bisaPoll($d)) {
+            set_time_limit(180); // perangkat besar bisa perlu puluhan detik
             $d = Perangkat::poll($d);
             $catatan .= ' '.($d['status'] === 'Up'
                 ? __('Terhubung lewat SNMP (:n ms).', ['n' => $d['response_ms']])
@@ -202,6 +203,7 @@ class PemantauanController extends Controller
         if (! Perangkat::bisaPoll($d)) {
             return response()->json(['ok' => false, 'pesan' => $d['snmp_enabled'] ? __('SNMP v3 belum didukung.') : __('SNMP device ini nonaktif.')]);
         }
+        set_time_limit(180); // perangkat besar bisa perlu puluhan detik
         $d = Perangkat::poll($d);
         $ok = $d['status'] === 'Up';
 

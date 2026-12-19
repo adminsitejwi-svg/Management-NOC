@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Services\Pemantauan\Alert;
 use App\Services\Pemantauan\Perangkat;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
@@ -46,6 +47,10 @@ class ImporPemantauan extends Command
         }
 
         DB::transaction(function () use ($asal, $kolomAsal) {
+            // Nomor device & interface-nya berganti, jadi alert lama tidak berlaku lagi.
+            foreach ([Alert::TABEL, Alert::TABEL_NOTIF, Alert::TABEL_EXCLUDE] as $tabel) {
+                DB::table($tabel)->delete();
+            }
             foreach (self::TABEL as $tabel) {
                 DB::table($tabel)->delete();
                 if (isset($kolomAsal[$tabel])) {

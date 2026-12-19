@@ -3,6 +3,10 @@ document.addEventListener('submit', (event) => {
     if (event.submitter) {
         // Ditunda sebentar: tombol yang sudah mati tidak ikut mengirim nilainya.
         setTimeout(() => {
+            // Tidak jadi meninggalkan halaman (ditangani skrip halamannya, atau hanya menutup dialog): tombolnya tetap bisa dipakai.
+            if (event.defaultPrevented || event.submitter.formMethod === 'dialog' || event.target.method === 'dialog') {
+                return;
+            }
             event.submitter.disabled = true;
             event.submitter.dataset.terkirim = '';
         });

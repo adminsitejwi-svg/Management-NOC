@@ -34,6 +34,9 @@ return [
 
     'lifetime' => (int) env('SESSION_LIFETIME', 120),
 
+    // Keluar otomatis setelah sekian menit tanpa aktivitas (middleware KeluarOtomatis). 0 = dimatikan. Harus lebih kecil dari lifetime.
+    'diam' => (int) env('SESSION_DIAM_MENIT', 15),
+
     'expire_on_close' => env('SESSION_EXPIRE_ON_CLOSE', false),
 
     /*

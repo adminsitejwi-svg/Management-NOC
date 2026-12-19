@@ -28,3 +28,21 @@
     .pengguna .tabel-kaki span { flex: 1 0 100%; }
     .pengguna .tabel-kaki [data-halaman="-1"] { margin-left: 0; margin-right: auto; }
 }
+
+/* Tombol di kanan judul */
+.pengguna-tombol { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+@media (max-width: 719px) {
+    .pengguna-judul:has(.pengguna-tombol) { flex-wrap: wrap; }
+    .pengguna-judul:has(.pengguna-tombol) > div:not(.pengguna-tombol) { flex: 1; min-width: 0; }
+    .pengguna-tombol { flex: 1 0 100%; }
+    .pengguna-tombol .tombol { flex: 1; min-height: 44px; padding: 0 10px; white-space: nowrap; }
+}
+
+/* Halaman Tambah akun */
+.pengguna-tambah { max-width: calc(760px + 2 * var(--jarak)); margin: 0 auto; }
+.pengguna-tambah form { display: grid; gap: 18px; padding: 24px; }
+.pengguna-aksi { display: flex; justify-content: flex-end; gap: 10px; margin-top: 6px; }
+@media (max-width: 599px) {
+    .pengguna-tambah form { padding: 20px 16px; }
+    .pengguna-aksi .tombol { flex: 1; min-height: 44px; padding: 0 10px; white-space: nowrap; }
+}

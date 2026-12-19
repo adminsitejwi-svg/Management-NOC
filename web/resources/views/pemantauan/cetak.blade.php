@@ -5,7 +5,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="icon" href="data:,">
+    <link rel="icon" type="image/png" href="{{ asset('img/favicon.png') }}?v={{ filemtime(public_path('img/favicon.png')) }}">
     <title>{{ __('Laporan Monitoring Jaringan') }} - {{ $device['hostname'] }} - {{ $sensor }}</title>
     <link rel="stylesheet" href="{{ $berkas('css/laporan-sensor.css') }}">
     <link rel="stylesheet" href="{{ $berkas('css/cetak-laporan.css') }}">
@@ -35,5 +35,7 @@
         <div class="footer"><span>NMS · {{ $perusahaan }}</span><span>Confidential - Internal Network Report</span></div>
     </div>
     <script type="application/json" id="data-laporan">{!! json_encode($laporan, JSON_HEX_TAG | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE) !!}</script>
+    @include('kerangka.halaman-terbuka')
+    @include('kerangka.keluar-otomatis')
 </body>
 </html>

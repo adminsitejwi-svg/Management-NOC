@@ -20,6 +20,8 @@ Bila memakai `jalankan.bat`, untuk berhenti tutup jendela "Layanan Rust" dan "La
 ## Membagikan lewat internet
 
 Klik dua kali `bagikan-internet.bat`. Linknya ada di baris "Forwarding". Komputer ini, MySQL, dan jendela itu harus tetap menyala.
+
+Kalau link ngrok tampil putih di jaringan lain, pakai `bagikan-cloudflare.bat`. Linknya berakhiran `trycloudflare.com` dan berganti setiap kali dijalankan.
 Server publiknya Apache sendiri di 127.0.0.1:8011 (`server/apache.conf`), terpisah dari Apache XAMPP. Tampilan error teknis dimatikan di sana.
 Setelah mengubah `web/.env` atau `web/config` (termasuk menu), tutup jendelanya lalu jalankan lagi supaya link publik ikut berubah.
 
@@ -51,9 +53,5 @@ Jalankan ulang `jalankan.bat` setelah mengubahnya.
 
 - Setelah mengubah kode Rust: tutup jendela Layanan Rust, lalu `cargo build --release` di `rust-service`.
 - Tes: `cargo test` di `rust-service`, `php artisan test` di `web`.
-- Akun baru mendapat role User. Role dan halamannya diatur Administrator di `/hak-akses`.
-
-## Akun dan email
-
-- Selama `MAIL_MAILER=log`, email verifikasi dan ganti kata sandi hanya ditulis ke `web/storage/logs/laravel.log`.
-- Untuk mengirim sungguhan, isi `MAIL_*` di `web/.env` dengan akun SMTP, lalu `php artisan config:clear`.
+- Akun hanya dibuat Administrator di `/pengguna/tambah`; tidak ada halaman daftar. Role dan halamannya diatur di `/hak-akses`.
+- Komputer baru yang belum punya akun: `php artisan akun:admin` di `web` membuat Administrator pertama.

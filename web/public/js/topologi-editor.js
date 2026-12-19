@@ -219,6 +219,7 @@
                 break;
             case 'autosave':
                 xmlTerakhir = msg.xml;
+                window.KeluarOtomatis?.aktif();
                 if (!dirty) {
                     dirty = true;
                     setStatus(t('Belum disimpan'), 'kotor', 'ubah');
@@ -255,6 +256,19 @@
             e.returnValue = '';
         }
     });
+
+    // Keluar otomatis (js/keluar-otomatis.js): kegiatan di dalam editor ikut dihitung, dan diagram disimpan dulu.
+    const otomatis = window.KeluarOtomatis;
+    if (otomatis) {
+        frame.addEventListener('load', () => {
+            try { otomatis.pantau(frame.contentWindow); } catch { /* diagrams.net: dihitung dari pesan autosave */ }
+        });
+        otomatis.sebelum = async () => {
+            if (dirty && !menyimpan) mintaSimpan(xmlTerakhir);
+            for (let i = 0; i < 100 && dirty && !dialogGagal?.open; i++) await new Promise((r) => setTimeout(r, 200));
+            return !dirty; // gagal disimpan: halaman dibiarkan terbuka supaya diagramnya tidak hilang
+        };
+    }
 
     muatSumber(0);
 })();

@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -49,7 +48,7 @@ class ProfilController extends Controller
         $request->validateWithBag('hapus', ['current_password' => ['required', 'string', 'current_password']]);
 
         $user = $request->user();
-        if ($user->adminTerakhir() && User::whereKeyNot($user->id)->exists()) {
+        if ($user->adminTerakhir()) {
             return to_route('profil')->with('gagal', __('Akun ini Administrator terakhir. Jadikan akun lain Administrator dulu.'));
         }
 

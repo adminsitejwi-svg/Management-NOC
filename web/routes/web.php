@@ -1,20 +1,29 @@
 <?php
 
-use App\Http\Controllers\Auth\EmailVerificationController;
+use App\Http\Controllers\AlertController;
 use App\Http\Controllers\Auth\LoginController;
-use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\BahasaController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HakAksesController;
+use App\Http\Controllers\HalamanTerbukaController;
+use App\Http\Controllers\InterkoneksiController;
 use App\Http\Controllers\PemantauanController;
 use App\Http\Controllers\PemantauanJudulController;
 use App\Http\Controllers\PemantauanSensorController;
 use App\Http\Controllers\PemantauanZteController;
 use App\Http\Controllers\PenggunaController;
 use App\Http\Controllers\ProfilController;
+use App\Http\Controllers\RakDcController;
 use App\Http\Controllers\SegeraHadirController;
+use App\Http\Controllers\SlaController;
 use App\Http\Controllers\TopologiController;
+use App\Http\Controllers\TrafikController;
+use App\Http\Middleware\JagaDataPortal;
+use App\Http\Middleware\KeluarOtomatis;
+use App\Http\Middleware\KeluarSaatDitutup;
 use App\Http\Middleware\PeriksaAkses;
+use App\Services\Sinkron;
+use App\Services\Sla\Halaman;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/dashboard');
@@ -22,28 +31,27 @@ Route::redirect('/hosts', '/dashboard'); // alamat lama
 Route::redirect('/menu/account-settings', '/profile'); // alamat lama
 Route::redirect('/menu/network-monitoring', '/network-monitoring'); // alamat lama
 Route::redirect('/menu/network-topology', '/network-topology'); // alamat lama
+Route::redirect('/menu/infrastructure', '/infrastructure'); // alamat lama
+Route::redirect('/menu/traffic-analytics', '/traffic-analytics'); // alamat lama
+Route::redirect('/menu/sla-management', '/sla-management'); // alamat lama
 Route::post('/bahasa', BahasaController::class)->name('bahasa');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'create'])->name('login');
     Route::post('/login', [LoginController::class, 'store']);
-
-    Route::get('/register', [RegisterController::class, 'create'])->name('register');
-    Route::post('/register', [RegisterController::class, 'store'])->middleware('throttle:10,1');
 });
 
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
-
-    Route::get('/email/verify', [EmailVerificationController::class, 'notice'])->name('verification.notice');
-    Route::post('/email/verify', [EmailVerificationController::class, 'verify'])
-        ->middleware('throttle:20,1,cek-kode')->name('verification.verify');
-    Route::post('/email/kode-baru', [EmailVerificationController::class, 'send'])
-        ->middleware('throttle:10,1,kirim-kode')->name('verification.send');
+    // Kabar dari js/keluar-otomatis.js bahwa pengguna masih aktif; dicatat oleh middleware-nya.
+    Route::post('/aktivitas', fn () => response()->noContent())->middleware(KeluarOtomatis::class)->name('aktivitas');
+    // Laporan js/halaman-terbuka.js.
+    Route::post('/halaman/buka', [HalamanTerbukaController::class, 'buka'])->name('halaman.buka');
+    Route::post('/halaman/tutup', [HalamanTerbukaController::class, 'tutup'])->name('halaman.tutup');
 });
 
 // Setiap halaman di sini diperiksa lewat Hak Akses. Awali nama rute dengan 'route' menunya di config/menu.php.
-Route::middleware(['auth', 'verified', PeriksaAkses::class])->group(function () {
+Route::middleware(['auth', KeluarOtomatis::class, KeluarSaatDitutup::class, PeriksaAkses::class, JagaDataPortal::class])->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
 
     Route::get('/profile', [ProfilController::class, 'edit'])->name('profil');
@@ -52,7 +60,16 @@ Route::middleware(['auth', 'verified', PeriksaAkses::class])->group(function () 
         Route::delete('/profile', [ProfilController::class, 'destroy'])->name('profil.hapus');
     });
 
+    // Tombol "Sinkronkan sekarang"; tidak punya menu, jadi hanya untuk Administrator.
+    Route::post('/sinkron', function () {
+        Sinkron::bangunkan(true);
+
+        return back()->with('sukses', __('Sinkron sedang berjalan. Muat ulang halaman ini sebentar lagi.'));
+    })->middleware('throttle:10,1,sinkron')->name('sinkron');
+
     Route::get('/pengguna', [PenggunaController::class, 'index'])->name('pengguna');
+    Route::get('/pengguna/tambah', [PenggunaController::class, 'create'])->name('pengguna.tambah');
+    Route::post('/pengguna', [PenggunaController::class, 'store'])->middleware('throttle:30,1,akun-baru')->name('pengguna.simpan');
     Route::delete('/pengguna/{user}', [PenggunaController::class, 'destroy'])->name('pengguna.hapus');
 
     Route::get('/hak-akses', [HakAksesController::class, 'index'])->name('hak-akses');
@@ -118,8 +135,71 @@ Route::middleware(['auth', 'verified', PeriksaAkses::class])->group(function () 
         });
     });
 
+    Route::prefix('infrastructure')->controller(RakDcController::class)->group(function () {
+        Route::get('/', 'index')->name('infrastruktur');
+        Route::post('/dc', 'simpanDc')->name('infrastruktur.dc.buat');
+        Route::put('/dc/{dc}', 'simpanDc')->whereNumber('dc')->name('infrastruktur.dc.ubah');
+        Route::delete('/dc/{dc}', 'hapusDc')->whereNumber('dc')->name('infrastruktur.dc.hapus');
+        Route::post('/rak', 'simpanRak')->name('infrastruktur.rak.buat');
+        Route::put('/rak/{rak}', 'simpanRak')->whereNumber('rak')->name('infrastruktur.rak.ubah');
+        Route::delete('/rak/{rak}', 'hapusRak')->whereNumber('rak')->name('infrastruktur.rak.hapus');
+        Route::post('/perangkat', 'simpanPerangkat')->name('infrastruktur.perangkat.buat');
+        Route::put('/perangkat/{perangkat}', 'simpanPerangkat')->whereNumber('perangkat')->name('infrastruktur.perangkat.ubah');
+        Route::delete('/perangkat/{perangkat}', 'hapusPerangkat')->whereNumber('perangkat')->name('infrastruktur.perangkat.hapus');
+    });
+
+    Route::prefix('infrastructure/interkoneksi')->controller(InterkoneksiController::class)->group(function () {
+        Route::get('/', 'index')->name('infrastruktur.interkoneksi');
+        Route::post('/', 'simpan')->name('infrastruktur.interkoneksi.buat');
+        Route::put('/{interkoneksi}', 'simpan')->whereNumber('interkoneksi')->name('infrastruktur.interkoneksi.ubah');
+        Route::delete('/{interkoneksi}', 'hapus')->whereNumber('interkoneksi')->name('infrastruktur.interkoneksi.hapus');
+        Route::get('/{interkoneksi}/dokumen', 'dokumen')->whereNumber('interkoneksi')->name('infrastruktur.interkoneksi.dokumen');
+        Route::post('/dc', 'simpanDc')->name('infrastruktur.interkoneksi.dc.buat');
+        Route::put('/dc/{lokasi}', 'simpanDc')->whereNumber('lokasi')->name('infrastruktur.interkoneksi.dc.ubah');
+        Route::delete('/dc/{lokasi}', 'hapusDc')->whereNumber('lokasi')->name('infrastruktur.interkoneksi.dc.hapus');
+    });
+
+    Route::prefix('traffic-analytics')->controller(TrafikController::class)->group(function () {
+        Route::get('/', 'index')->name('trafik');
+        Route::get('/device/{device}', 'data')->whereNumber('device')->name('trafik.data');
+        Route::post('/device/{device}/poll', 'poll')->whereNumber('device')->middleware('throttle:10,1,poll-trafik')->name('trafik.poll');
+        Route::get('/nms', 'nms')->name('trafik.nms');
+        Route::get('/nms/{device}', 'nmsData')->whereNumber('device')->name('trafik.nms.data');
+        Route::get('/nms/{device}/detik', 'nmsDetik')->whereNumber('device')->name('trafik.nms.detik');
+        Route::get('/screen', 'layar')->name('trafik.layar');
+        Route::get('/screen/interface', 'layarInterface')->name('trafik.layar.interface');
+        Route::get('/screen/data', 'layarData')->name('trafik.layar.data');
+        Route::get('/screen/detik', 'layarDetik')->name('trafik.layar.detik');
+        Route::get('/interface/{interface}/grafik', 'grafik')->whereNumber('interface')->name('trafik.grafik');
+        Route::get('/interface/{interface}/detik', 'detik')->whereNumber('interface')->name('trafik.detik');
+    });
+
+    Route::prefix('traffic-analytics/alert')->controller(AlertController::class)->group(function () {
+        Route::get('/', 'index')->name('trafik.alert');
+        Route::get('/export', 'ekspor')->name('trafik.alert.ekspor');
+        Route::get('/lonceng', 'lonceng')->name('trafik.alert.lonceng');
+        Route::post('/dibaca', 'dibaca')->name('trafik.alert.dibaca');
+        Route::post('/{alert}/acknowledge', 'akui')->whereNumber('alert')->name('trafik.alert.akui');
+        Route::post('/{alert}/resolve', 'selesaikan')->whereNumber('alert')->name('trafik.alert.selesai');
+        Route::post('/interface/{interface}', 'interface')->whereNumber('interface')->name('trafik.alert.interface');
+    });
+
+    Route::prefix('sla-management')->controller(SlaController::class)->group(function () {
+        Route::get('/', 'index')->name('sla');
+        Route::get('/laporan/hitung', 'hitung')->name('sla.hitung');
+        Route::get('/kontrak/{id}/dokumen', 'dokumen')->whereNumber('id')->name('sla.dokumen');
+        Route::prefix('{halaman}')->whereIn('halaman', array_keys(Halaman::semua()))->group(function () {
+            Route::get('/', 'index')->name('sla.halaman');
+            Route::get('/tambah', 'form')->name('sla.tambah');
+            Route::post('/', 'simpan')->name('sla.buat');
+            Route::get('/{id}/ubah', 'form')->whereNumber('id')->name('sla.edit');
+            Route::put('/{id}', 'simpan')->whereNumber('id')->name('sla.ubah');
+            Route::delete('/{id}', 'hapus')->whereNumber('id')->name('sla.hapus');
+        });
+    });
+
     Route::get('/menu/{slug}', SegeraHadirController::class)->name('segera-hadir');
 });
 
 // Supaya halaman "tidak ditemukan" ikut bahasa yang dipilih.
-Route::fallback(fn () => abort(404));
+Route::fallback(fn () => abort(404))->middleware(KeluarSaatDitutup::class);

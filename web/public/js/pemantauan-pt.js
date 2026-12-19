@@ -183,7 +183,7 @@
     const TANDA = { Down: '!!', Warning: 'W', Up: '✓', Paused: 'II', Unknown: '?' };
     const TINGKAT = Object.keys(TANDA);
     const [LEBAR, DETIK] = data.bucket;
-    const awal = () => ({ list: null, gagal: false, status: '', hal: 0, urut: 'pos', turun: false, titik: {}, ambil: {}, tampil: [] });
+    const awal = () => ({ list: null, gagal: false, status: '', hal: 0, urut: 'pos', turun: false, titik: {}, lebar: {}, ambil: {}, tampil: [] });
     const S = { device: 0, ke: 0, sibuk: false, ...awal() };
     const pembanding = new Intl.Collator(bahasa, { numeric: true, sensitivity: 'base' });
 
@@ -293,6 +293,7 @@
             }
             baris.forEach((s) => {
                 S.titik[s.kunci] = r.titik[s.kunci] ?? [];
+                S.lebar[s.kunci] = r.lebar;
                 S.ambil[s.kunci] = Date.now();
             });
             gambarGrafik();
@@ -320,7 +321,9 @@
                     d += `L${x[0] + 1} ${y}${lanjut ? `L${x[0] + 1} 23.5` : ''}`;
                 }
             });
-            e.querySelector('svg').innerHTML = `<path class="isi" d="${d}L${titik.at(-1)[0] + 1} 23.5"/><path class="garis" d="${d}"/>`;
+            const svg = e.querySelector('svg');
+            svg.setAttribute('viewBox', `0 0 ${S.lebar[e.dataset.kunci]} 24`);
+            svg.innerHTML = `<path class="isi" d="${d}L${titik.at(-1)[0] + 1} 23.5"/><path class="garis" d="${d}"/>`;
         });
     }
 

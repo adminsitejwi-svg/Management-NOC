@@ -12,7 +12,7 @@
     <div class="atas-kanan">
         <button type="button" class="bulat bulat-polos" popovertarget="panel-bahasa" aria-label="{{ __('Pilih bahasa') }}">@include('kerangka.bendera', ['kode' => app()->getLocale()])</button>
         <button type="button" class="bulat bulat-tema" popovertarget="panel-tema" aria-label="{{ __('Pilih tema') }}"><x-ikon nama="palet" /></button>
-        <button type="button" class="bulat" popovertarget="panel-lonceng" aria-label="{{ __('Pemberitahuan') }}"><x-ikon nama="lonceng" /><i class="titik" id="titik-lonceng" hidden></i></button>
+        <button type="button" class="bulat" popovertarget="panel-lonceng" aria-label="{{ __('Pemberitahuan') }}"><x-ikon nama="lonceng" /><b class="jumlah-kabar" id="jumlah-lonceng" hidden></b></button>
         <button type="button" class="tombol-akun" popovertarget="panel-akun" aria-label="{{ __('Akun') }} {{ $saya->name }}">@include('kerangka.avatar')</button>
     </div>
 </header>
@@ -50,34 +50,23 @@
 
 @include('kerangka.pembuat-tema')
 
-<div popover id="panel-lonceng" class="panel" aria-label="{{ __('Pemberitahuan') }}">
-    <div class="kabar-gulir">
-        @foreach ($kabar as $kelompok => $daftar)
-            <section @if (! $loop->first) class="kabar-lama" hidden @endif>
-                <h2>{{ __($kelompok) }}</h2>
-                @foreach ($daftar as $k)
-                    <article class="kabar" data-id="{{ $k['id'] }}">
-                        <span class="kabar-ikon kabar-{{ $k['warna'] }}"><x-ikon :nama="$k['ikon']" /></span>
-                        <div>
-                            <p><a href="{{ route('segera-hadir', $k['menu']) }}"><strong>{{ __($k['judul']) }}</strong> {{ __($k['teks']) }}</a></p>
-                            <small>{{ __($k['waktu']) }}</small>
-                            @if ($k['tombol'] ?? false)
-                                <div class="kabar-aksi"><a class="tombol-lembut" href="{{ route('segera-hadir', $k['menu']) }}">{{ __('Buka') }}</a><button type="button" data-kabar="hapus">{{ __('Hapus') }}</button></div>
-                            @endif
-                        </div>
-                        <button type="button" class="kabar-titik" popovertarget="kabar-{{ $k['id'] }}" aria-label="{{ __('Pilihan pemberitahuan') }}"><x-ikon nama="titik" /></button>
-                        <div popover id="kabar-{{ $k['id'] }}" class="panel panel-kecil">
-                            <button type="button" class="baris-menu" data-kabar="baca"><span>{{ __('Tandai sudah dibaca') }}</span></button>
-                            <button type="button" class="baris-menu" data-kabar="hapus"><span>{{ __('Hapus') }}</span></button>
-                        </div>
-                    </article>
-                @endforeach
-            </section>
-        @endforeach
-        <p class="kosong" id="kabar-kosong" @if ($kabar) hidden @endif>{{ __('Belum ada pemberitahuan.') }}</p>
+{{-- Notifikasi alert; isinya digambar js/lonceng.js --}}
+@if ($lonceng)
+    <div popover id="panel-lonceng" class="panel" aria-label="{{ __('Pemberitahuan') }}" data-data="{{ route('trafik.alert.lonceng') }}" data-baca="{{ route('trafik.alert.dibaca') }}"
+        data-alert="{{ route('trafik.alert', ['status' => 'all']) }}" data-token="{{ csrf_token() }}"
+        data-kata="{{ json_encode(['belum' => __(':n belum dibaca'), 'kosong' => __('Belum ada pemberitahuan.'), 'gagal' => __('Gagal memuat notifikasi.'), 'gagalBaca' => __('Gagal menandai, coba lagi.')]) }}">
+        <div class="kabar-kepala">
+            <div><strong>{{ __('Pemberitahuan') }}</strong><small id="info-lonceng" role="status">{{ __('Memuat data...') }}</small></div>
+            <button type="button" id="baca-lonceng" disabled>{{ __('Tandai semua dibaca') }}</button>
+        </div>
+        <div class="kabar-gulir" id="isi-lonceng"></div>
+        <a class="kabar-kaki" href="{{ route('trafik.alert') }}">{{ __('Lihat Alert Center') }}</a>
     </div>
-    <button type="button" class="kabar-lagi" id="kabar-lagi" hidden>{{ __('Tampilkan pemberitahuan lain') }}</button>
-</div>
+    <template id="ikon-kabar-alert"><x-ikon nama="seru" /></template>
+    <template id="ikon-kabar-pulih"><x-ikon nama="centang-bulat" /></template>
+@else
+    <div popover id="panel-lonceng" class="panel" aria-label="{{ __('Pemberitahuan') }}"><div class="kabar-gulir"><p class="kosong">{{ __('Belum ada pemberitahuan.') }}</p></div></div>
+@endif
 
 <div popover id="panel-akun" class="panel" aria-label="{{ __('Akun') }}">
     <div class="akun">@include('kerangka.avatar')<span><strong>{{ $saya->name }}</strong><small>{{ $saya->role->label() }} <x-ikon nama="permata" /></small></span></div>

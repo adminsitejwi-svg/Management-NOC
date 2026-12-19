@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="{{ $berkas('css/pengguna.css') }}">
     <link rel="stylesheet" href="{{ $berkas('css/hak-akses.css') }}">
     <link rel="stylesheet" href="{{ $berkas('css/pemantauan.css') }}">
+    <script src="{{ $berkas('js/ekspor.js') }}" defer></script>
     <script src="{{ $berkas('js/pemantauan.js') }}" defer></script>
 @endprepend
 

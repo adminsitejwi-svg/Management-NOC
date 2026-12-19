@@ -1,0 +1,41 @@
+/* Halaman NMS Management; kartu, grafik, dan tabelnya memakai trafik.css & rak-dc.css. Mengikuti halaman Nms di portal dev.jwi.id. */
+.nms-live { display: inline-flex; align-items: center; gap: 7px; color: var(--hijau); font-size: 12px; font-weight: 700; letter-spacing: .04em; white-space: nowrap; }
+.nms-live > i { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; animation: nms-denyut 1.6s infinite; }
+.nms-live span { min-width: 56px; color: var(--rf-muted); font-weight: 600; font-variant-numeric: tabular-nums; }
+@keyframes nms-denyut { 0% { box-shadow: 0 0 0 0 rgb(34 197 94 / .6); } 70%, 100% { box-shadow: 0 0 0 8px rgb(34 197 94 / 0); } }
+.nms :is(b, td).is-merah { color: #ef4444; font-weight: 700; }
+
+.nms-device { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
+.nms-nama { flex: 1 1 260px; min-width: 0; }
+.nms-nama h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--rf-head); font-size: 16px; font-weight: 700; overflow-wrap: anywhere; }
+.nms-nama p { margin-top: 4px; }
+.nms-device dl { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 0; }
+.nms-device dt { color: var(--rf-muted); font-size: 12px; }
+.nms-device dd { margin: 0; color: var(--rf-text); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.nms-kpi { margin-bottom: 24px; }
+.nms-kpi > div { padding: 16px 18px; border-radius: 12px; background: var(--rf-card); }
+.nms-kpi b { font-size: 24px; }
+.nms-meter { display: block; height: 6px; margin-top: 8px; overflow: hidden; border-radius: 3px; background: var(--rf-border); }
+.nms-meter i { display: block; width: 0; height: 100%; transition: width .4s; }
+#kini-waktu { font-size: 16px; }
+
+.nms-judul { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--rf-head); font-size: 15px; font-weight: 700; }
+.nms-judul svg { width: 18px; height: 18px; }
+.nms-judul small { color: var(--rf-muted); font-size: 12px; font-weight: 400; overflow-wrap: anywhere; }
+.nms .tr-atas .rak-tombol { gap: 12px; }
+.nms-atas { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.nms .rak-saring .rak-cari { flex: 0 1 320px; }
+.nms .rak-aksi a { display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 0 10px; border-radius: 8px; font-size: 12px; font-weight: 600; text-decoration: none; }
+.nms .rak-aksi a[data-aksi]:hover { background: var(--w); color: #fff; }
+
+.nms:fullscreen { overflow-y: auto; background-color: var(--latar); }
+.nms:fullscreen .tr-grafik { height: 360px; }
+
+@media (max-width: 599px) {
+    .nms-device form, .nms .tr-atas .rak-tombol { width: 100%; }
+    .nms .rak-kepala .nms-live { flex: 1 1 100%; padding: 0; }
+    .nms-kpi b { font-size: 19px; }
+    .nms .rak-saring .rak-cari, .nms-atas .rak-cari { flex: 1 1 100%; }
+}
+@media (prefers-reduced-motion: reduce) { .nms-live > i { animation: none; } }

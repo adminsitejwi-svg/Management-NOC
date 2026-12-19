@@ -17,6 +17,12 @@
                 <h1>{{ __('Users') }}</h1>
                 <p class="redup">{{ __('Daftar akun yang terdaftar di aplikasi ini') }}</p>
             </div>
+            @if ($admin)
+                <div class="pengguna-tombol">
+                    <a class="tombol" href="{{ route('hak-akses') }}"><x-ikon nama="kunci" /> {{ __('Atur Hak Akses') }}</a>
+                    <a class="tombol tombol-utama" href="{{ route('pengguna.tambah') }}"><x-ikon nama="tambah" /> {{ __('Tambah akun') }}</a>
+                </div>
+            @endif
         </header>
 
         <section class="pengguna-kartu" aria-label="{{ __('Tabel pengguna') }}">
@@ -39,7 +45,7 @@
                             @foreach (['Nama', 'Email', 'Role', 'Dibuat'] as $kolom)
                                 <th scope="col" @if ($loop->first) aria-sort="ascending" @endif><button type="button" data-urut="{{ $loop->iteration }}">{{ __($kolom) }} <x-ikon nama="bawah" /></button></th>
                             @endforeach
-                            @if ($bolehHapus)<th scope="col">{{ __('Aksi') }}</th>@endif
+                            @if ($admin)<th scope="col">{{ __('Aksi') }}</th>@endif
                         </tr>
                     </thead>
                     <tbody>
@@ -50,7 +56,7 @@
                                 <td>{{ $u->email }}</td>
                                 <td><span @class(['lencana', 'lencana-biru' => $u->isAdmin()])>{{ $u->role->label() }}</span></td>
                                 <td data-nilai="{{ $u->created_at?->timestamp }}">{{ $u->created_at?->timezone('Asia/Jakarta')->format('d-m-Y H:i') ?? '-' }}</td>
-                                @if ($bolehHapus)
+                                @if ($admin)
                                     <td>
                                         @if ($u->is(auth()->user()))
                                             {{ __('Akun Anda') }}
@@ -74,7 +80,7 @@
         </section>
     </div>
 
-    @if ($bolehHapus)
+    @if ($admin)
         <dialog class="dialog" id="dialog-hapus" aria-labelledby="judul-hapus">
             <form method="post">
                 @csrf

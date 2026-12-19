@@ -225,66 +225,7 @@ window.Pantau = (() => {
     };
 
     // ===== Ekspor =====
-    const unduh = (nama, isi) => {
-        const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(isi), download: nama });
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(a.href), 10000);
-    };
-
-    // .xlsx = berkas XML di dalam ZIP; ditulis tanpa kompresi supaya tidak perlu pustaka tambahan.
-    const xlsx = (baris) => {
-        const teks = new TextEncoder();
-        const crcTabel = Uint32Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) { n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1; } return n; });
-        const crc = (b) => { let c = ~0; for (const x of b) { c = crcTabel[(c ^ x) & 255] ^ (c >>> 8); } return ~c >>> 0; };
-        const xml = (s) => String(s ?? '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-        const kepala = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
-        const lebar = baris[0].map((_, i) => Math.min(60, Math.max(...baris.map((b) => String(b[i] ?? '').length)) + 3));
-        const berkas = {
-            '[Content_Types].xml': `${kepala}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`,
-            '_rels/.rels': `${kepala}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`,
-            'xl/workbook.xml': `${kepala}<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Data" sheetId="1" r:id="rId1"/></sheets></workbook>`,
-            'xl/_rels/workbook.xml.rels': `${kepala}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`,
-            'xl/styles.xml': `${kepala}<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="2"><xf/><xf fontId="1" applyFont="1"/></cellXfs></styleSheet>`,
-            'xl/worksheets/sheet1.xml': `${kepala}<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols>${lebar.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${baris.map((b, i) => `<row>${b.map((s) => `<c t="inlineStr"${i ? '' : ' s="1"'}><is><t xml:space="preserve">${xml(s)}</t></is></c>`).join('')}</row>`).join('')}</sheetData></worksheet>`,
-        };
-        const bagian = [];
-        const daftar = [];
-        let letak = 0;
-        Object.entries(berkas).forEach(([nama, isi]) => {
-            const [n, b] = [teks.encode(nama), teks.encode(isi)];
-            const umum = [20, 0x800, 0, 0, 0x21, crc(b), b.length, b.length, n.length, 0];
-            const tulis = (tanda, nilai, ukuran) => {
-                const v = new DataView(new ArrayBuffer(4 + ukuran.reduce((x, y) => x + y)));
-                v.setUint32(0, tanda, true);
-                let p = 4;
-                nilai.forEach((x, i) => { v[ukuran[i] === 2 ? 'setUint16' : 'setUint32'](p, x, true); p += ukuran[i]; });
-                return new Uint8Array(v.buffer);
-            };
-            const lokalKepala = tulis(0x04034b50, umum, [2, 2, 2, 2, 2, 4, 4, 4, 2, 2]);
-            daftar.push(tulis(0x02014b50, [20, ...umum, 0, 0, 0, 0, letak], [2, 2, 2, 2, 2, 2, 4, 4, 4, 2, 2, 2, 2, 2, 4, 4]), n);
-            bagian.push(lokalKepala, n, b);
-            letak += lokalKepala.length + n.length + b.length;
-        });
-        const akhir = new DataView(new ArrayBuffer(22));
-        akhir.setUint32(0, 0x06054b50, true);
-        akhir.setUint16(8, Object.keys(berkas).length, true);
-        akhir.setUint16(10, Object.keys(berkas).length, true);
-        akhir.setUint32(12, daftar.reduce((x, y) => x + y.length, 0), true);
-        akhir.setUint32(16, letak, true);
-        return new Blob([...bagian, ...daftar, akhir.buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-    };
-
-    const cetak = (judul, baris) => {
-        const bingkai = Object.assign(document.createElement('iframe'), { className: 'tersembunyi', title: judul });
-        document.body.append(bingkai);
-        const w = bingkai.contentWindow;
-        w.document.title = judul;
-        w.document.head.insertAdjacentHTML('beforeend', '<style>@page{size:A4 landscape;margin:10mm}body{font:9px sans-serif;color:#000}h1{font-size:15px}table{width:100%;border-collapse:collapse}th,td{padding:4px;border:1px solid #999;text-align:left;overflow-wrap:anywhere}th{background:#eee}thead{display:table-header-group}tr{break-inside:avoid}</style>');
-        w.document.body.innerHTML = `<h1>${aman(judul)}</h1><table><thead><tr>${baris[0].map((s) => `<th>${aman(s)}</th>`).join('')}</tr></thead><tbody>${baris.slice(1).map((b) => `<tr>${b.map((s) => `<td>${aman(s)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
-        w.addEventListener('afterprint', () => bingkai.remove());
-        w.focus();
-        w.print();
-    };
+    const { unduh, xlsx, cetak, csv } = window.Ekspor;
 
     // baris() = semua baris termasuk judul kolomnya; judul() = judul & nama berkas.
     const eksporBaris = (baris, judul) => document.querySelectorAll('[data-ekspor]').forEach((b) => b.addEventListener('click', () => {
@@ -301,9 +242,7 @@ window.Pantau = (() => {
         if (b.dataset.ekspor === 'xlsx') {
             return unduh(`${berkas}.xlsx`, xlsx(isi));
         }
-        // Awalan ' mencegah Excel menjalankan isi sel sebagai rumus.
-        const sel = (s) => `"${String(s).replace(/^(?=[=+@-]\D)/, "'").replace(/"/g, '""')}"`;
-        return unduh(`${berkas}.csv`, new Blob([`﻿${isi.map((x) => x.map(sel).join(';')).join('\r\n')}`], { type: 'text/csv' }));
+        return unduh(`${berkas}.csv`, csv(isi));
     }));
     const ekspor = (daftar, kolom, judul) => eksporBaris(() => [['No', ...kolom.map((k) => kata(KOLOM[k][0]))], ...daftar().map((d, i) => [i + 1, ...kolom.map((k) => KOLOM[k][1](d) ?? '')])], judul);
 

@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\KeluarOtomatis;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
@@ -49,8 +51,15 @@ class LoginController extends Controller
         return redirect()->intended($request->user()->halamanAwal())->with('sukses', __('Anda berhasil masuk.'));
     }
 
-    public function destroy(Request $request): RedirectResponse
+    public function destroy(Request $request): RedirectResponse|Response
     {
+        // Dari js/keluar-otomatis.js; halamannya pindah ke login sendiri.
+        if ($request->boolean('diam')) {
+            KeluarOtomatis::keluar($request);
+
+            return response()->noContent();
+        }
+
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();

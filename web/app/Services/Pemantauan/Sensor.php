@@ -41,6 +41,7 @@ class Sensor
         $jeda  = in_array($jeda, ['Up', 'Down', 'Unknown'], true) ? null : $jeda; // Monitoring Off / SNMP Off / v3 Pending
         $batas = max(180, (int) $d['polling_interval'] * 3);
         $segar = static fn ($waktu) => $waktu && Waktu::detik($waktu) >= time() - $batas;
+        $tgl  = static fn ($waktu) => $waktu ? Waktu::format('d-m-Y H:i:s', Waktu::detik($waktu)) : '-';
         $hasil = [];
         $tambah = static function (string $jenis, int $id, string $nama, string $status, string $pesan, string $label, string $nilai, float $urut) use (&$hasil, $jeda): void {
             if ($jeda !== null) {
@@ -51,7 +52,6 @@ class Sensor
         $angka = self::angka(...);
 
         $basi = __('Belum ada data baru sejak') . ' ';
-        $tgl  = static fn ($waktu) => $waktu ? Waktu::format('d-m-Y H:i:s', Waktu::detik($waktu)) : '-';
 
         // ===== sensor sistem =====
         if ($m) {
@@ -99,14 +99,18 @@ class Sensor
         // ===== interface =====
         $patokan = Waktu::detik((string) ($d['last_up'] ?: $d['last_poll'])) ?: time();
         foreach ($port as $i) {
+            $hilang = ! $i['last_seen'] || Waktu::detik($i['last_seen']) < $patokan - $batas;
+            if ($hilang && $interface === null) {
+                continue; // sudah tidak ada di perangkat (mis. sesi PPPoE lama): tidak ikut di daftar, riwayatnya tetap tersimpan
+            }
             [$s, $p] = match (true) {
                 ! $snmpOk                                                           => ['Unknown', $d['status'] === 'Down' ? __('Device tidak membalas SNMP') : $snmpMsg],
-                ! $i['last_seen'] || Waktu::detik($i['last_seen']) < $patokan - $batas => ['Unknown', __('Sudah tidak ada di perangkat sejak') . ' ' . $tgl($i['last_seen'])],
+                $hilang => ['Unknown', __('Sudah tidak ada di perangkat sejak') . ' ' . $tgl($i['last_seen'])],
                 default => match (Antarmuka::statusTampil($i)) {
                     'Up'          => ['Up', 'OK'],
                     'Down'        => ['Down', __('Link interface down')],
                     'Disabled'    => ['Paused', __('Interface dinonaktifkan di perangkat')],
-                    'Not Present' => ['Unknown', __('Interface tidak terpasang')],
+                    'Not Present' => ['Paused', __('Interface tidak terpasang')],
                     default       => ['Unknown', __('Status interface tidak diketahui')],
                 },
             };
@@ -160,14 +164,28 @@ class Sensor
     }
 
     /**
+     * [rentang, slot] grafik kecil dalam detik: 24 jam, atau sejak data pertama untuk device yang baru dipantau supaya
+     * grafiknya langsung terlihat. Slot tidak lebih pendek dari jeda polling.
+     */
+    public static function skala(int $deviceId): array
+    {
+        $jeda = max(60, (int) DB::table('d_device_monitoring')->where('id', $deviceId)->value('polling_interval'));
+        $awal = DB::table('d_device_nms_metric')->where('device_id', $deviceId)->where('checked_at', '>=', Waktu::format('Y-m-d H:i:s', time() - self::DETIK))->min('checked_at');
+        $lama = min(self::DETIK, max(10 * $jeda, $awal ? time() - Waktu::detik($awal) : self::DETIK));
+
+        return [$lama, $lama === self::DETIK ? self::BUCKET : min(self::BUCKET, max($jeda, (int) ceil($lama * self::BUCKET / self::DETIK)))];
+    }
+
+    /**
      * Titik grafik 24 jam terakhir: kunci ('ping', 'uptime', 'cpu', 'memory' atau id interface) => [[urutan bucket, nilai], ...].
      * Hanya interface yang diminta (baris yang sedang tampil di tabel).
      *
      * @param list<int> $interface
      */
-    public static function grafik(int $deviceId, array $interface, bool $sistem): array
+    public static function grafik(int $deviceId, array $interface, bool $sistem, array $skala): array
     {
-        $dari  = Waktu::format('Y-m-d H:i:s', time() - self::DETIK);
+        [$lama, $slot] = $skala;
+        $dari  = Waktu::format('Y-m-d H:i:s', time() - $lama);
         $hasil = [];
 
         if ($sistem) {
@@ -175,7 +193,7 @@ class Sensor
                 'SELECT FLOOR(TIMESTAMPDIFF(SECOND, ?, checked_at) / ?) AS b, AVG(latency_ms) AS ping, AVG(cpu_usage) AS cpu,
                         100 - AVG(memory_usage) AS memory, MAX(uptime_ticks) / 8640000 AS uptime
                  FROM d_device_nms_metric WHERE device_id = ? AND checked_at >= ? GROUP BY b ORDER BY b',
-                [$dari, self::BUCKET, $deviceId, $dari]
+                [$dari, $slot, $deviceId, $dari]
             );
             foreach ($baris as $r) {
                 foreach (['ping', 'cpu', 'memory', 'uptime'] as $k) {
@@ -198,7 +216,7 @@ class Sensor
                 'SELECT t.interface_id, FLOOR(TIMESTAMPDIFF(SECOND, ?, t.checked_at) / ?) AS b, ROUND(AVG(t.rx_bps + t.tx_bps)) AS v
                  FROM ' . Antarmuka::TABEL_TRAFFIC . ' t FORCE INDEX (idx_interface_checked)
                  WHERE t.interface_id IN ? AND t.checked_at >= ? GROUP BY t.interface_id, b ORDER BY t.interface_id, b',
-                [$dari, self::BUCKET, $interface, $dari]
+                [$dari, $slot, $interface, $dari]
             );
             foreach ($baris as $r) {
                 $hasil[(int) $r['interface_id']][] = [(int) $r['b'], (int) $r['v']];

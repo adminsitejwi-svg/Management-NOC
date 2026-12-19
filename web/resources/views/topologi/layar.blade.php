@@ -6,7 +6,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $t->nama }} - {{ __('Data Topologi') }}</title>
-    <link rel="icon" href="data:,">
+    <link rel="icon" type="image/png" href="{{ asset('img/favicon.png') }}?v={{ filemtime(public_path('img/favicon.png')) }}">
     <link rel="stylesheet" href="{{ $berkas('css/topologi-layar.css') }}">
 </head>
 <body>
@@ -16,6 +16,8 @@
     @foreach (['putar', 'awan-centang', 'ubah', 'segitiga', 'colok-putus', 'segar'] as $i)
         <template id="ikon-{{ $i }}"><x-ikon :nama="$i" /></template>
     @endforeach
+    @include('kerangka.halaman-terbuka')
+    @include('kerangka.keluar-otomatis')
     @stack('skrip')
 </body>
 </html>

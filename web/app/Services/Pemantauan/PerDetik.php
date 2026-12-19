@@ -27,6 +27,12 @@ class PerDetik
     /** Patokan counter lebih tua dari ini (detik) tidak dipakai: grafik baru dibuka lagi. */
     private const BASI = 15;
 
+    /** Perangkat yang tidak membalas baru dicoba lagi setelah sekian detik (grafik banyak perangkat). */
+    private const TUNDA_GAGAL = 5;
+
+    /** Batas waktu satu putaran pembacaan banyak perangkat (detik). */
+    private const BATAS_PUTARAN = 3.0;
+
     /** Perangkat yang baru memperbarui counter tiap beberapa detik: rate terakhir dipertahankan paling lama sekian detik. */
     private const TAHAN = 10;
 
@@ -59,6 +65,111 @@ class PerDetik
             'sumber'   => $isiMetrik['sumber'] ?? null,
             'pesan'    => $pesan,
         ];
+    }
+
+    /**
+     * Traffic banyak interface dari banyak perangkat sekaligus (halaman Screen). Satu SNMP GET per perangkat.
+     *
+     * @param list<array>     $daftar baris d_device_interface
+     * @param array<int, int> $sejak  id interface => waktu titik terakhir yang sudah dimiliki browser (ms)
+     *
+     * @return array{sekarang: int, traffic: array<int, list<array>>, pesan: array<int, string>} pesan per id interface
+     */
+    public static function ambilBanyak(array $daftar, array $sejak): array
+    {
+        $pesan = $kelompok = [];
+        foreach ($daftar as $i) {
+            $kelompok[(int) $i['device_id']][(int) $i['id']] = $i;
+        }
+        if (! self::siapkanFolder()) {
+            $pesan = array_fill_keys(array_map(static fn ($i) => (int) $i['id'], $daftar), 'Folder storage/framework/cache tidak bisa ditulis.');
+            $kelompok = [];
+        }
+
+        $device = array_column(Basis::larik(DB::table(Perangkat::TABEL)->whereIn('id', array_keys($kelompok))->get()), null, 'id');
+        // perangkat yang paling lama belum dibaca didahulukan
+        $lama = array_map(static fn ($isi) => min(array_map(static fn ($id) => (int) (self::baca('if', $id)['diambil'] ?? 0), array_keys($isi))), $kelompok);
+        asort($lama);
+        $mulai = microtime(true);
+        foreach (array_keys($lama) as $deviceId) {
+            $isi  = $kelompok[$deviceId];
+            $d    = $device[$deviceId] ?? null;
+            $info = null;
+            if (! $d || ! (int) $d['monitoring_enabled'] || ! Perangkat::bisaPoll($d)) {
+                $info = 'Monitoring / SNMP v2c device ini tidak aktif.';
+            } elseif (microtime(true) - $mulai < self::BATAS_PUTARAN) {
+                $info = self::sampelBanyak($d, $isi);
+            }
+            if ($info !== null) {
+                $pesan += array_fill_keys(array_keys($isi), $info);
+            }
+        }
+
+        $traffic = [];
+        foreach ($daftar as $i) {
+            $id           = (int) $i['id'];
+            $s            = max(0, $sejak[$id] ?? 0);
+            $traffic[$id] = self::titik(self::baca('if', $id), $s, $s > 0 ? [] : self::awalTraffic($id));
+        }
+
+        return ['sekarang' => self::ms(), 'traffic' => $traffic, 'pesan' => $pesan];
+    }
+
+    /** Baca counter beberapa interface satu perangkat dengan satu SNMP GET; kembalikan pesan kalau tidak membalas. */
+    private static function sampelBanyak(array $d, array $daftar): ?string
+    {
+        $kunci = $isi = $oid = [];
+        $tunda = false;
+
+        try {
+            foreach ($daftar as $id => $i) {
+                $k = self::kunci('if', $id);
+                if (! $k) {
+                    continue; // sedang dibaca pengguna lain
+                }
+                $kunci[] = $k;
+                $x       = self::baca('if', $id);
+                if (self::ms() - (int) ($x['gagal'] ?? 0) < self::TUNDA_GAGAL * 1000) {
+                    $tunda = true;
+
+                    continue;
+                }
+                if (self::ms() - (int) ($x['diambil'] ?? 0) < self::JEDA * 1000) {
+                    continue;
+                }
+                $isi[$id] = $x;
+                foreach ((int) $i['counter_bit'] === 32 ? Antarmuka::OID_32 : Antarmuka::OID_HC as $arah => $o) {
+                    $oid[$arah . '_' . $id] = $o . '.' . (int) $i['if_index'];
+                }
+            }
+            if (! $isi) {
+                return $tunda ? 'Perangkat tidak membalas SNMP.' : null;
+            }
+
+            $klien = new SnmpKlien($d['ip_address'], Perangkat::dekripsi($d['snmp_community']), (int) $d['snmp_port'], self::TIMEOUT, 0);
+            $mulai = microtime(true);
+            $snmp  = $klien->get($oid);
+            $t     = (int) round(($mulai + microtime(true)) / 2 * 1000);
+
+            foreach ($isi as $id => $x) {
+                $x['diambil'] = (int) round($mulai * 1000);
+                unset($x['gagal']);
+                if ($snmp['ok']) {
+                    $nilai = ['in' => $snmp['nilai']['in_' . $id] ?? null, 'out' => $snmp['nilai']['out_' . $id] ?? null];
+                    $x     = self::hitungTraffic($x, $nilai, (int) $daftar[$id]['counter_bit'] === 32 ? 32 : 64, $t, (int) $daftar[$id]['speed_mbps']);
+                } else {
+                    $x['gagal'] = self::ms();
+                }
+                self::tulis('if', $id, $x);
+            }
+
+            return $snmp['ok'] ? null : 'Perangkat tidak membalas SNMP.';
+        } finally {
+            foreach ($kunci as $k) {
+                flock($k, LOCK_UN);
+                fclose($k);
+            }
+        }
     }
 
     /** Rentang (detik) ini memakai data per detik: 5 & 10 menit. */
@@ -173,8 +284,11 @@ class PerDetik
             return $isi;
         }
         // counter belum diperbarui perangkat: pakai rate terakhir, patokan lama tetap dipakai
-        if ($dRx == 0.0 && $dTx == 0.0 && $detik < self::TAHAN && isset($isi['rate'])) {
-            $isi['d'][] = [$t, $isi['rate'][0], $isi['rate'][1]];
+        // (belum ada rate = tunggu dulu, supaya grafik tidak diawali angka 0 palsu)
+        if ($dRx == 0.0 && $dTx == 0.0 && $detik < self::TAHAN) {
+            if (isset($isi['rate'])) {
+                $isi['d'][] = [$t, $isi['rate'][0], $isi['rate'][1]];
+            }
 
             return $isi;
         }

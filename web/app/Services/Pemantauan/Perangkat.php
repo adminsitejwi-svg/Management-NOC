@@ -41,6 +41,7 @@ class Perangkat
     public static function hapus(int $id): void
     {
         DB::transaction(function () use ($id) {
+            Alert::hapusDevice($id);
             foreach ([Antarmuka::TABEL_TRAFFIC, 'd_device_interface', 'd_device_nms_metric', 'd_device_interface_rekap', 'd_device_nms_rekap', 'd_device_monitoring_log'] as $tabel) {
                 DB::table($tabel)->where('device_id', $id)->delete();
             }
@@ -115,9 +116,13 @@ class Perangkat
         if ($hasil['ok']) {
             $langkah['interface'] = fn () => Antarmuka::pollDevice($d, $community, max(2.0, $timeout));
         }
+        $langkah['alert'] = fn () => Alert::periksa($d);
         foreach ($langkah as $nama => $jalankan) {
             try {
-                $jalankan();
+                $x = $jalankan();
+                if ($nama === 'interface' && ! $x['ok'] && cache()->add('interface_gagal_'.$d['id'], 1, 3600)) {
+                    Log::warning("Interface {$d['hostname']} tidak terbaca: {$x['error']}");
+                }
             } catch (Throwable $e) {
                 Log::error("Polling {$nama} {$d['hostname']}: {$e->getMessage()}");
             }
@@ -126,11 +131,11 @@ class Perangkat
         return self::cari((int) $d['id']) ?? $d;
     }
 
-    /** Device yang sudah waktunya di-polling, yang paling lama menunggu lebih dulu. */
+    /** Device yang sudah waktunya di-polling, yang paling lama menunggu lebih dulu. Yang community-nya belum diisi dilewati. */
     public static function jatuhTempo(): array
     {
         $kini = time();
-        $daftar = Basis::larik(DB::table(self::TABEL)->where(['monitoring_enabled' => 1, 'snmp_enabled' => 1, 'snmp_version' => 'v2c'])->orderBy('last_poll')->get());
+        $daftar = Basis::larik(DB::table(self::TABEL)->where(['monitoring_enabled' => 1, 'snmp_enabled' => 1, 'snmp_version' => 'v2c'])->whereNotNull('snmp_community')->orderBy('last_poll')->get());
 
         return array_values(array_filter($daftar, fn ($d) => ! $d['last_poll'] || Waktu::detik($d['last_poll']) + $d['polling_interval'] <= $kini));
     }
@@ -153,7 +158,7 @@ class Perangkat
     }
 
     /** Riwayat yang lewat masa simpannya dihapus sekali per jam. */
-    private static function bersihkan(): void
+    public static function bersihkan(): void
     {
         if (! cache()->add('pemantauan_bersih', 1, 3600)) {
             return;
@@ -174,6 +179,12 @@ class Perangkat
     public static function ambilGiliran(): bool
     {
         return (int) DB::scalar('SELECT GET_LOCK(?, 0)', [self::kunci()]) === 1;
+    }
+
+    /** Kunci hilang tanpa galat apa pun kalau Laravel menyambung ulang ke MySQL (koneksi baru tidak membawa kunci lama). */
+    public static function punyaGiliran(): bool
+    {
+        return (int) DB::scalar('SELECT IS_USED_LOCK(?) = CONNECTION_ID()', [self::kunci()]) === 1;
     }
 
     public static function lepasGiliran(): void

@@ -25,10 +25,4 @@ class Role extends Model
     {
         return in_array($this->nama, ['Administrator', 'User'], true) ? __($this->nama) : $this->nama;
     }
-
-    /** Role untuk akun yang baru mendaftar. Akun pertama menjadi Administrator supaya ada yang mengatur. */
-    public static function untukPendaftar(): self
-    {
-        return self::where(User::admin()->exists() ? 'bawaan' : 'admin', true)->firstOrFail();
-    }
 }
