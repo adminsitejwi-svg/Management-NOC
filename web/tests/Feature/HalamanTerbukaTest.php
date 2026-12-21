@@ -29,7 +29,7 @@ class HalamanTerbukaTest extends TestCase
 
     private function tutup(string $id): void
     {
-        $this->post('/halaman/tutup', ['id' => $id])->assertNoContent();
+        $this->post('/tab/tutup', ['id' => $id])->assertNoContent();
     }
 
     public function test_tab_terakhir_ditutup_harus_login_lagi(): void
@@ -74,11 +74,11 @@ class HalamanTerbukaTest extends TestCase
         $id = $this->masuk();
         $this->tutup($id);
         $this->travel(30)->seconds();
-        $this->postJson('/halaman/buka', ['id' => $id])->assertNoContent();
+        $this->postJson('/tab/buka', ['id' => $id])->assertNoContent();
         $this->buka();
-        $this->postJson('/halaman/tutup', ['semua' => true])->assertNoContent();
+        $this->postJson('/tab/tutup', ['semua' => true])->assertNoContent();
         $this->travel(61)->seconds();
-        $this->postJson('/halaman/buka', ['id' => $id])->assertUnauthorized();
+        $this->postJson('/tab/buka', ['id' => $id])->assertUnauthorized();
         $this->assertGuest();
     }
 

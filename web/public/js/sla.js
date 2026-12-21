@@ -1,4 +1,5 @@
-// Manajemen SLA: tabel dengan saringan, cari, urut, ekspor, pop up lihat, dan hapus. Dipakai ketujuh halamannya.
+// Tabel dengan saringan, cari, urut, ekspor, pop up lihat, dan hapus. Dipakai ketujuh halaman Manajemen SLA dan Manajemen Insiden.
+// D.aksi = tombol tiap baris (bawaan: lihat, ubah, hapus).
 (() => {
     const id = (nama) => document.getElementById(nama);
     const D = JSON.parse(id('data-sla').textContent);
@@ -17,6 +18,9 @@
     const isiSel = (s, jenis, b) => {
         if (jenis === 'berkas' && s.t !== '-') {
             return `<a class="sla-tautan" href="${D.alamat}/${b.id}/dokumen" target="_blank" rel="noopener">${ikon('klip')} ${aman(s.t)}</a>`;
+        }
+        if (s.a) {
+            return `<a class="sla-tautan" href="${aman(s.a)}">${aman(s.t)}</a>`;
         }
         return s.w ? `<span class="rak-lencana ${s.w}">${aman(s.t)}</span>` : aman(s.t);
     };
@@ -51,9 +55,15 @@
 
     const aksi = (b) => {
         const atribut = (teks) => `title="${kata(teks)}" aria-label="${kata(teks)} ${aman(nama(b))}"`;
-        return `<span class="rak-aksi"><button type="button" data-aksi="lihat" data-id="${b.id}" ${atribut('Lihat')}>${ikon('mata')}</button>`
-            + `<a data-aksi="ubah" href="${D.alamat}/${b.id}/ubah" ${atribut('Edit')}>${ikon('sunting')}</a>`
-            + `<button type="button" data-aksi="hapus" data-id="${b.id}" ${atribut('Hapus')}>${ikon('sampah')}</button></span>`;
+        const tombol = (cara, teks, gambarnya) => `<button type="button" data-aksi="${cara}" data-id="${b.id}" ${atribut(teks)}>${ikon(gambarnya)}</button>`;
+        const tautan = (cara, alamat, teks, gambarnya) => `<a data-aksi="${cara}" href="${D.alamat}/${b.id}${alamat}" ${atribut(teks)}>${ikon(gambarnya)}</a>`;
+        const buat = {
+            lihat: () => tombol('lihat', 'Lihat', 'mata'),
+            buka: () => tautan('lihat', '', 'Lihat', 'mata'),
+            ubah: () => tautan('ubah', '/ubah', 'Edit', 'sunting'),
+            hapus: () => tombol('hapus', 'Hapus', 'sampah'),
+        };
+        return `<span class="rak-aksi">${(D.aksi ?? ['lihat', 'ubah', 'hapus']).map((cara) => buat[cara]()).join('')}</span>`;
     };
 
     const gambar = () => {

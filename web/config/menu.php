@@ -25,11 +25,14 @@ return [
         ['nama' => 'SLA Management', 'ikon' => 'perisai', 'route' => 'sla', 'jadi' => true, 'slug' => 'manajemen-sla'],
     ],
     'Operations' => [
-        ['nama' => 'Incident Management', 'ikon' => 'segitiga'],
+        ['nama' => 'Incident Management', 'ikon' => 'segitiga', 'route' => 'insiden', 'jadi' => true, 'slug' => 'manajemen-insiden'],
         ['nama' => 'Problem & Action Tracking', 'ikon' => 'papan'],
         ['nama' => 'Trouble Ticket', 'ikon' => 'tiket'],
         ['nama' => 'Maintenance Schedule', 'ikon' => 'kalender-jam'],
         ['nama' => 'Change Management', 'ikon' => 'riwayat'],
+        ['nama' => 'Standard Operating Procedures', 'ikon' => 'dokumen'],
+        ['nama' => 'Escalation Matrix', 'ikon' => 'papan'],
+        ['nama' => 'The Dude Senior', 'ikon' => 'jaringan'],
         [
             'nama' => 'Downtime All Customer', 'ikon' => 'jam', 'baru' => true,
             'anak' => [

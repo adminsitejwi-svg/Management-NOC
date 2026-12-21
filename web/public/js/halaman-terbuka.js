@@ -40,10 +40,14 @@
             document.documentElement.style.visibility = 'hidden';
             const { held } = await navigator.locks.query();
             if (!held.some((k) => k.name === NAMA)) {
-                keluar = true;
-                try { await kirim(tutup, { semua: true }); } catch { /* halaman yang dimuat ulang memeriksa lagi */ }
-                location.reload();
-                return;
+                let status = 0;
+                try { ({ status } = await kirim(tutup, { semua: true })); } catch { /* halaman yang dimuat ulang memeriksa lagi */ }
+                // Ditolak server = sesinya tidak keluar; memuat ulang hanya akan berputar terus.
+                if (status < 400 || [401, 419].includes(status)) {
+                    keluar = true;
+                    location.reload();
+                    return;
+                }
             }
             document.documentElement.style.visibility = '';
         }

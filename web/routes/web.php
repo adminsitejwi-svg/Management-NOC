@@ -6,6 +6,7 @@ use App\Http\Controllers\BahasaController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HakAksesController;
 use App\Http\Controllers\HalamanTerbukaController;
+use App\Http\Controllers\InsidenController;
 use App\Http\Controllers\InterkoneksiController;
 use App\Http\Controllers\PemantauanController;
 use App\Http\Controllers\PemantauanJudulController;
@@ -34,6 +35,7 @@ Route::redirect('/menu/network-topology', '/network-topology'); // alamat lama
 Route::redirect('/menu/infrastructure', '/infrastructure'); // alamat lama
 Route::redirect('/menu/traffic-analytics', '/traffic-analytics'); // alamat lama
 Route::redirect('/menu/sla-management', '/sla-management'); // alamat lama
+Route::redirect('/menu/incident-management', '/incident-management'); // alamat lama
 Route::post('/bahasa', BahasaController::class)->name('bahasa');
 
 Route::middleware('guest')->group(function () {
@@ -45,9 +47,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
     // Kabar dari js/keluar-otomatis.js bahwa pengguna masih aktif; dicatat oleh middleware-nya.
     Route::post('/aktivitas', fn () => response()->noContent())->middleware(KeluarOtomatis::class)->name('aktivitas');
-    // Laporan js/halaman-terbuka.js.
-    Route::post('/halaman/buka', [HalamanTerbukaController::class, 'buka'])->name('halaman.buka');
-    Route::post('/halaman/tutup', [HalamanTerbukaController::class, 'tutup'])->name('halaman.tutup');
+    // Laporan js/halaman-terbuka.js. Jangan diawali /halaman: itu folder gambar rancangan yang ditutup server/apache.conf.
+    Route::post('/tab/buka', [HalamanTerbukaController::class, 'buka'])->name('halaman.buka');
+    Route::post('/tab/tutup', [HalamanTerbukaController::class, 'tutup'])->name('halaman.tutup');
 });
 
 // Setiap halaman di sini diperiksa lewat Hak Akses. Awali nama rute dengan 'route' menunya di config/menu.php.
@@ -195,6 +197,19 @@ Route::middleware(['auth', KeluarOtomatis::class, KeluarSaatDitutup::class, Peri
             Route::get('/{id}/ubah', 'form')->whereNumber('id')->name('sla.edit');
             Route::put('/{id}', 'simpan')->whereNumber('id')->name('sla.ubah');
             Route::delete('/{id}', 'hapus')->whereNumber('id')->name('sla.hapus');
+        });
+    });
+
+    Route::prefix('incident-management')->controller(InsidenController::class)->group(function () {
+        Route::get('/', 'index')->name('insiden');
+        Route::get('/tambah', 'form')->name('insiden.tambah');
+        Route::post('/', 'simpan')->name('insiden.buat');
+        Route::prefix('{laporan}')->whereNumber('laporan')->group(function () {
+            Route::get('/', 'lihat')->name('insiden.lihat');
+            Route::get('/ubah', 'form')->name('insiden.edit');
+            Route::put('/', 'simpan')->name('insiden.ubah');
+            Route::delete('/', 'hapus')->name('insiden.hapus');
+            Route::get('/pdf', 'pdf')->name('insiden.pdf');
         });
     });
 
