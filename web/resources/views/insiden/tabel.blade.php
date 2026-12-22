@@ -1,7 +1,9 @@
 {{-- Kartu angka, saringan, dan tabel (js/sla.js) untuk daftar laporan.
-     $kartu = [[tautan, sedang dibuka, warna, ikon, judul, angka, keterangan]], $kolom = judul kolom, $saring = nomor kolom yang punya saringan. --}}
+     $kartu = [[tautan, sedang dibuka, warna, ikon, judul, angka, keterangan]], $kolom = judul kolom, $saring = nomor kolom yang punya saringan.
+     $jenisKolom (boleh tidak ada) = [nomor kolom => jenis di js/sla.js], mis. 'area' untuk teks panjang. --}}
 @php
     $berkas = fn (string $f) => asset($f).'?v='.filemtime(public_path($f));
+    $jenisKolom ??= [];
 @endphp
 
 @push('kepala')
@@ -60,9 +62,9 @@
     'alamat' => $alamat,
     'judul' => $judulTabel,
     'aksi' => $aksi,
-    'kolom' => array_map(fn ($k, $n) => ['judul' => $k, 'jenis' => in_array($n, $lebar, true) ? 'relasi' : 'teks'], $kolom, array_keys($kolom)),
+    'kolom' => array_map(fn ($k, $n) => ['judul' => $k, 'jenis' => $jenisKolom[$n] ?? (in_array($n, $lebar, true) ? 'relasi' : 'teks')], $kolom, array_keys($kolom)),
     'baris' => $baris,
-    'kata' => collect(['No', 'Aksi', 'Lihat', 'Edit', 'Hapus', 'Hapus :x?', ':x akan dihapus dan tidak dapat dikembalikan.', 'Batal', 'Belum Bisa', 'Data Kosong', 'Tidak ada data yang bisa diexport.',
+    'kata' => collect(['No', 'Aksi', 'Lihat', 'Edit', 'Hapus', 'Dibuat', 'Diperbarui', 'Hapus :x?', ':x akan dihapus dan tidak dapat dikembalikan.', 'Batal', 'Belum Bisa', 'Data Kosong', 'Tidak ada data yang bisa diexport.',
         'Data disalin', ':n baris disalin.', 'Data gagal disalin.', 'Sebelumnya', 'Selanjutnya', 'Menampilkan :a - :b dari :n data', '(disaring dari :n data)', 'Tidak ada data yang cocok'])
         ->mapWithKeys(fn ($k) => [$k => __($k)])->put('kosong', __('Data :x belum tersedia', ['x' => $judulTabel])),
 ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE) !!}</script>

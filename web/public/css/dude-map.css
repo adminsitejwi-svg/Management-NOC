@@ -1,0 +1,85 @@
+/* Halaman The Dude per map */
+.dm { padding: 32px var(--jarak) 32px; }
+.dm [hidden] { display: none; }
+.dm-kepala { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 14px; margin-bottom: 20px; }
+.dm h1 { font-size: 24px; }
+.dm h1:focus { outline: none; }
+.dm-kepala input { width: min(260px, 100%); height: 38px; padding: 0 12px; border: 1px solid var(--garis); border-radius: 8px; background: var(--melayang); color: var(--tinta); font: inherit; }
+.dm-kembali { width: max-content; margin-bottom: 12px; }
+
+.dm h2 { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; }
+.dm h2 span { min-width: 24px; padding: 1px 8px; border-radius: 99px; background: var(--isi); color: var(--redup); font-size: 12px; line-height: 20px; text-align: center; }
+
+.dm-total { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0 0 28px; border: 1px solid var(--garis); border-radius: 12px; background: var(--melayang); }
+.dm-total div { padding: 14px 20px; }
+.dm-total div + div { border-left: 1px solid var(--garis); }
+.dm-total dt { color: var(--redup); font-size: 13px; }
+.dm-total dd { margin: 0; font-size: 26px; font-weight: 700; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.dm-total .is-down dd { color: var(--bahaya); }
+.dm-total .is-sebagian dd { color: var(--waspada); }
+.dm-total .is-up dd { color: var(--baik); }
+
+#dm-bagian-down { margin-bottom: 28px; }
+.dm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; margin-top: 12px; }
+.dm-kartu { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 16px 18px; border: 1px solid var(--garis); border-radius: 12px; background: var(--melayang); color: var(--tinta); transition: border-color .15s; }
+.dm-kartu:hover { border-color: var(--utama); }
+.dm-kartu strong { overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.dm-angka { margin-bottom: 4px; font-size: 14px; }
+.dm-angka b { font-size: 30px; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.is-down .dm-angka { color: var(--bahaya); }
+.is-sebagian .dm-angka { color: var(--waspada); }
+.dm-baris { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; }
+.dm-baris span { color: var(--redup); }
+.dm-baris b { font-weight: 600; white-space: nowrap; }
+.dm-kartu small { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--garis); color: var(--redup); font-size: 12px; }
+
+.dm-normal { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 8px 14px; margin-top: 12px; }
+.dm-normal a { display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 44px; padding: 0 14px; border: 1px solid var(--garis); border-radius: 10px; background: var(--melayang); color: var(--tinta); }
+.dm-normal a:hover { border-color: var(--utama); }
+.dm-normal i { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--lalu); }
+.dm-normal i.is-up { background: var(--baik); }
+.dm-normal span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dm-normal small { color: var(--redup); font-size: 12px; white-space: nowrap; }
+
+.dm-isi { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; height: calc(100dvh - 270px); min-height: 440px; }
+.dm-bingkai { position: relative; min-width: 0; border: 1px solid var(--garis); border-radius: 12px; overflow: hidden; background: #fff; }
+.dm-gambar { position: absolute; inset: 0; }
+.dm-gambar canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+.dm-gambar canvas.is-geser { cursor: grabbing; }
+/* Gambar peta selalu berlatar terang, jadi keterangan di atasnya juga memakai warna tetap. */
+.dm-ket { position: absolute; top: 12px; left: 12px; max-width: calc(100% - 76px); padding: 8px 14px; border-radius: 10px; background: #1f7a4d; color: #fff; pointer-events: none; }
+.dm-ket b, .dm-ket span { display: block; }
+.dm-ket b { font-size: 22px; line-height: 1.25; }
+.dm-ket small { font-size: 14px; font-weight: 500; }
+.dm-ket.is-down { background: #b3261e; }
+.dm-ket.is-sebagian { background: #95500f; }
+.dm-zoom { position: absolute; top: 12px; right: 12px; display: grid; gap: 6px; }
+.dm-zoom button { width: 36px; height: 36px; padding: 0; border: 1px solid #c3d3db; border-radius: 8px; background: #fff; color: #1b2124; font-size: 18px; line-height: 1; cursor: pointer; }
+.dm-zoom button:hover { background: #ebf2f5; }
+
+.dm-isi aside { display: flex; flex-direction: column; min-height: 0; border: 1px solid var(--garis); border-radius: 12px; background: var(--melayang); overflow: hidden; }
+.dm-isi h2 { padding: 12px 16px; border-bottom: 1px solid var(--garis); }
+.dm-isi ul { flex: 1; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+.dm-isi li.redup { padding: 14px 16px; }
+.dm-isi li button { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; width: 100%; padding: 9px 16px; border: 0; border-bottom: 1px solid var(--garis); background: none; color: var(--tinta); font: inherit; text-align: left; cursor: pointer; }
+.dm-isi li button:hover { background: var(--isi); }
+.dm-isi li button:focus-visible { outline-offset: -2px; }
+.dm-isi li strong { grid-column: 1 / -1; overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.dm-isi li em { color: var(--bahaya); font-size: 13px; font-style: normal; font-weight: 600; white-space: nowrap; }
+.dm-isi li .is-sebagian em { color: var(--waspada); }
+.dm-isi li small { align-self: center; color: var(--redup); font-size: 12px; }
+
+.dm-kabar { margin-top: 14px; color: var(--redup); font-size: 12px; }
+.dm-kabar.is-galat { color: var(--bahaya); }
+.dd-petunjuk { position: fixed; z-index: 60; max-width: 300px; padding: 6px 10px; border-radius: 6px; background: #1b2124; color: #fff; font-size: 12px; line-height: 1.45; white-space: pre-wrap; pointer-events: none; }
+
+@media (max-width: 899px) {
+    .dm { padding: 20px 16px 28px; }
+    .dm-kepala input { width: 100%; }
+    .dm-total { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .dm-total div:nth-child(3) { border-left: 0; }
+    .dm-total div:nth-child(n + 3) { border-top: 1px solid var(--garis); }
+    .dm-isi { grid-template-columns: minmax(0, 1fr); height: auto; }
+    .dm-bingkai { height: 60dvh; min-height: 340px; }
+    .dm-isi ul { max-height: 60dvh; }
+}

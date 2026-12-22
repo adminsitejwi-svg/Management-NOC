@@ -28,11 +28,13 @@ return [
         ['nama' => 'Incident Management', 'ikon' => 'segitiga', 'route' => 'insiden', 'jadi' => true, 'slug' => 'manajemen-insiden'],
         ['nama' => 'Problem & Action Tracking', 'ikon' => 'papan'],
         ['nama' => 'Trouble Ticket', 'ikon' => 'tiket'],
-        ['nama' => 'Maintenance Schedule', 'ikon' => 'kalender-jam'],
+        // Slug baru: centang lama dibuat sewaktu halamannya masih "Coming soon", jadi hanya Administrator sampai dicentang lagi di Hak Akses.
+        ['nama' => 'Maintenance Schedule', 'ikon' => 'kalender-jam', 'route' => 'pemeliharaan', 'jadi' => true, 'slug' => 'jadwal-pemeliharaan'],
         ['nama' => 'Change Management', 'ikon' => 'riwayat'],
         ['nama' => 'Standard Operating Procedures', 'ikon' => 'dokumen'],
         ['nama' => 'Escalation Matrix', 'ikon' => 'papan'],
-        ['nama' => 'The Dude Senior', 'ikon' => 'jaringan'],
+        // Slug baru dengan alasan yang sama.
+        ['nama' => 'The Dude Senior', 'ikon' => 'jaringan', 'route' => 'dude', 'jadi' => true, 'slug' => 'the-dude'],
         [
             'nama' => 'Downtime All Customer', 'ikon' => 'jam', 'baru' => true,
             'anak' => [

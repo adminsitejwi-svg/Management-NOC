@@ -2,8 +2,8 @@
 
 namespace App\Services\Dude;
 
-use Illuminate\Support\Facades\File;
-use PDO;
+use Closure;
+use phpseclib3\Common\Functions\Strings;
 use phpseclib3\Net\SFTP;
 use RuntimeException;
 use Throwable;
@@ -11,18 +11,28 @@ use Throwable;
 /** Server The Dude lewat SSH. Tidak pernah mengubah apa pun di MikroTik. */
 class Server
 {
-    private const KEPALA = "SQLite format 3\0";
+    public const ANTREAN = 128;
 
     private ?SFTP $ssh = null;
 
+    private string $folder = 'dude';
+
     /** @param array{host: string, port: int, user: string, sandi: string, sidik: string} $atur */
     public function __construct(private array $atur) {}
+
+    public static function diatur(): bool
+    {
+        $a = config('dude');
+
+        return $a['host'] !== '' && $a['user'] !== '' && $a['sandi'] !== '' && $a['sidik'] !== '';
+    }
 
     /** Dibaca sebelum login, jadi password belum terkirim. */
     public function sidik(): string
     {
         $this->ssh = new SFTP($this->atur['host'], $this->atur['port'], 10);
         $this->ssh->setTimeout(30);
+        $this->ssh->disableStatCache();
         try {
             $kunci = explode(' ', (string) $this->ssh->getServerPublicHostKey());
         } catch (Throwable $e) {
@@ -53,7 +63,10 @@ class Server
     /** @return array<string, string> isi /dude print, mis. enabled, data-directory, status */
     public function info(): array
     {
-        return self::uraikan((string) $this->ssh->exec('/dude print'));
+        $info = self::uraikan((string) $this->ssh->exec('/dude print'));
+        $this->folder = trim($info['data-directory'] ?? 'dude', '/');
+
+        return $info;
     }
 
     /** @return array<string, string> */
@@ -64,40 +77,79 @@ class Server
         return array_combine($m[1], $m[2]);
     }
 
-    /** Salinan lama baru diganti setelah yang baru lengkap dan memang database SQLite. */
-    public function salin(string $folder, string $tujuan): int
+    /** Kapan dude.db terakhir ditulis; berubah tiap ±20 detik. */
+    public function waktuUbah(): int
     {
-        File::ensureDirectoryExists(dirname($tujuan));
-        $asal = trim($folder, '/').'/dude.db';
-        $baru = $tujuan.'.baru';
-        try {
-            if (! $this->ssh->get($asal, $baru)) {
-                throw new RuntimeException("File {$asal} tidak bisa disalin. Periksa izin ftp akunnya dan folder data The Dude.");
-            }
-            if (file_get_contents($baru, false, null, 0, 16) !== self::KEPALA) {
-                throw new RuntimeException("File {$asal} bukan database SQLite.");
-            }
-            File::move($baru, $tujuan);
-        } finally {
-            File::delete($baru);
+        $s = $this->ssh->stat($this->folder.'/dude.db');
+        if (! isset($s['mtime'])) {
+            throw new RuntimeException("File {$this->folder}/dude.db tidak terbaca. Periksa izin ftp akunnya.");
         }
 
-        return (int) filesize($tujuan);
+        return $s['mtime'];
     }
 
-    /** @return array<string, array{kolom: list<string>, baris: int}> hanya susunannya, bukan isinya */
-    public static function tabel(string $file): array
+    public function basisdata(): Basisdata
     {
-        $db = new PDO('sqlite:'.$file, options: [PDO::SQLITE_ATTR_OPEN_FLAGS => PDO::SQLITE_OPEN_READONLY]);
-        $hasil = [];
-        foreach ($db->query("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name")->fetchAll(PDO::FETCH_COLUMN) as $nama) {
-            $kutip = '"'.str_replace('"', '""', $nama).'"';
-            $hasil[$nama] = [
-                'kolom' => $db->query("PRAGMA table_info({$kutip})")->fetchAll(PDO::FETCH_COLUMN, 1),
-                'baris' => (int) $db->query("SELECT COUNT(*) FROM {$kutip}")->fetchColumn(),
-            ];
-        }
+        return new Basisdata($this->halaman(...));
+    }
 
-        return $hasil;
+    /** Log The Dude yang ada di RouterOS (menu Logs > Action). @return list<array{string, string}> [waktu, isi] */
+    public function log(): array
+    {
+        return self::uraikanLog((string) $this->ssh->exec('/log print without-paging where topics~"dude"'));
+    }
+
+    /** @return list<array{string, string}> */
+    public static function uraikanLog(string $teks): array
+    {
+        preg_match_all('/^\s*(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d) (dude\S*) (.*?)\s*$/m', $teks, $m, PREG_SET_ORDER);
+
+        return array_map(fn ($x) => [$x[1], $x[3]], $m);
+    }
+
+    /** Isi file kecil di folder The Dude, mis. files/images/router.svg. */
+    public function berkas(string $nama): ?string
+    {
+        $isi = $this->ssh->get($this->folder.'/'.$nama);
+
+        return is_string($isi) ? $isi : null;
+    }
+
+    /**
+     * Banyak halaman lewat satu file terbuka dan permintaan beruntun: 1.200 halaman ±2 detik.
+     * phpseclib hanya menyediakan get(), yang membuka file untuk tiap potongan, jadi paket SFTP-nya dikirim langsung.
+     *
+     * @param  list<int>  $nomor
+     * @return array<int, string>
+     */
+    private function halaman(array $nomor, int $ukuran): array
+    {
+        $baca = Closure::bind(function (string $file) use ($nomor, $ukuran): array {
+            /** @var SFTP $this */
+            $this->send_sftp_packet(NET_SFTP_OPEN, Strings::packSSH2('s', $this->realpath($file)).pack('N2', NET_SFTP_OPEN_READ, 0));
+            $jawab = $this->get_sftp_packet();
+            if ($this->packet_type !== NET_SFTP_HANDLE) {
+                throw new RuntimeException("File {$file} tidak bisa dibuka.");
+            }
+            $pegangan = substr($jawab, 4);
+            $hasil = [];
+            foreach (array_chunk($nomor, Server::ANTREAN) as $grup) {
+                foreach ($grup as $i => $n) {
+                    $o = ($n - 1) * $ukuran;
+                    $this->send_sftp_packet(NET_SFTP_READ, Strings::packSSH2('sN3', $pegangan, $o >> 32, $o & 0xFFFFFFFF, $ukuran), $i);
+                }
+                foreach ($grup as $i => $n) {
+                    $jawab = $this->get_sftp_packet($i);
+                    if ($this->packet_type === NET_SFTP_DATA) {
+                        $hasil[$n] = substr($jawab, 4);
+                    }
+                }
+            }
+            $this->close_handle($pegangan);
+
+            return $hasil;
+        }, $this->ssh, SFTP::class);
+
+        return $baca($this->folder.'/dude.db');
     }
 }

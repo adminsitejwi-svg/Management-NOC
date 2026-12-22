@@ -12,6 +12,7 @@
 .insiden-kartu .kuning { --c: var(--kuning); --m: var(--kuning-muda); }
 .insiden-kartu .merah { --c: var(--merah); --m: var(--merah-muda); }
 .insiden-kartu .ungu { --c: var(--ungu); --m: var(--ungu-muda); }
+.insiden-kartu .abu { --c: var(--rf-muted); --m: var(--rf-soft); }
 .insiden-kartu a:is(:hover, [aria-current]) { border-color: var(--c); }
 .insiden-kartu a[aria-current] { box-shadow: inset 0 0 0 1px var(--c); }
 .insiden-kartu span { display: grid; flex: none; place-items: center; width: 48px; height: 48px; border-radius: 14px; background: var(--m); color: var(--c); }

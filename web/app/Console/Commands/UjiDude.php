@@ -10,7 +10,7 @@ class UjiDude extends Command
 {
     protected $signature = 'dude:uji';
 
-    protected $description = 'Uji sambungan SSH ke server The Dude dan salin dude.db (hanya membaca)';
+    protected $description = 'Uji sambungan SSH ke server The Dude (hanya membaca)';
 
     public function handle(): int
     {
@@ -30,15 +30,12 @@ class UjiDude extends Command
             }
             $server->login();
             $this->info('Login berhasil.');
-            $info = $server->info();
-            foreach ($info as $nama => $isi) {
+            foreach ($server->info() as $nama => $isi) {
                 $this->line("  {$nama}: {$isi}");
             }
-            $file = storage_path('app/private/dude/dude.db');
-            $mulai = microtime(true);
-            $byte = $server->salin($info['data-directory'] ?? 'dude', $file);
-            $this->info(sprintf('dude.db tersalin: %.1f MB dalam %.1f detik.', $byte / 1048576, microtime(true) - $mulai));
-            $this->table(['Tabel', 'Baris', 'Kolom'], collect(Server::tabel($file))->map(fn ($t, $n) => [$n, $t['baris'], implode(', ', $t['kolom'])])->values()->all());
+            $this->line('  dude.db terakhir ditulis '.(time() - $server->waktuUbah()).' detik lalu');
+            $server->basisdata();
+            $this->info('dude.db dapat dibaca.');
         } catch (Throwable $e) {
             $this->error($e->getMessage());
 

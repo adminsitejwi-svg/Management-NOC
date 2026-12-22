@@ -1,0 +1,135 @@
+/* Halaman The Dude. Warnanya sengaja tetap abu-abu klasik seperti programnya, tidak mengikuti tema aplikasi. */
+.dd-tersembunyi { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.dd {
+    --muka: #f0f0f0; --garis: #a0a0a0; --garis-muda: #dcdcdc; --pilih: #99c1ea; --judul: #808080;
+    position: relative; display: flex; flex-direction: column; height: calc(100dvh - 170px); min-height: 460px;
+    border: 1px solid #5b87b5; background: var(--muka); color: #000; color-scheme: light;
+    font: 12px/1.35 Tahoma, "Segoe UI", Verdana, "DejaVu Sans", sans-serif; overflow: hidden;
+}
+.dd:fullscreen { height: 100dvh; border: 0; }
+.dd * { box-sizing: border-box; }
+.dd button, .dd input, .dd select { font: inherit; color: inherit; margin: 0; }
+.dd :focus-visible { outline: 1px dotted #000; outline-offset: -3px; }
+
+.dd-judul { display: flex; align-items: center; gap: 6px; padding: 5px 8px; background: #fff; color: #444; }
+.dd-judul span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dd-judul button { width: 40px; height: 22px; border: 0; background: none; cursor: pointer; }
+.dd-judul button:hover { background: #e5e5e5; }
+
+.dd-bilah { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; padding: 3px; border-bottom: 1px solid var(--garis-muda); }
+.dd-tombol {
+    display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 24px; height: 24px; padding: 0 10px !important;
+    border: 1px solid #adadad; border-radius: 0; background: #e9e9e9; white-space: nowrap; cursor: pointer;
+}
+.dd-tombol.is-ikon { width: 26px; padding: 0 !important; }
+.dd-tombol svg { width: 15px; height: 15px; }
+.dd-tombol:hover:not(:disabled) { border-color: #0078d7; background: #e5f1fb; }
+.dd-tombol:disabled { color: #9a9a9a; cursor: not-allowed; }
+.dd-tombol:disabled svg { opacity: .4; }
+.dd-tombol[aria-pressed="true"] { border-color: #0078d7; background: #cce4f7; }
+.dd-bilah select, .dd-bilah input, .dd-form select, .dd-form input { height: 24px; padding: 0 4px; border: 1px solid #8a8a8a; border-radius: 0; background: #fff; }
+.dd-bilah label { display: inline-flex; align-items: center; gap: 4px; margin-left: 6px; }
+.dd-ringkas { margin-left: auto; padding: 0 8px; display: flex; gap: 10px; flex-wrap: wrap; }
+.dd-ringkas b { font-weight: 700; }
+.dd-ringkas i, .dd-titik { display: inline-block; width: 9px; height: 9px; margin-right: 4px; border: 1px solid #555; vertical-align: -1px; }
+
+.dd-badan { flex: 1; display: flex; min-height: 0; }
+.dd-kiri { display: flex; flex-direction: column; flex: 0 0 245px; min-width: 0; min-height: 0; overflow: hidden; border-right: 3px solid var(--muka); background: #fff; }
+.dd-kepala-isi { padding: 2px 6px 2px 36px; border: 1px solid var(--garis); background: var(--muka); }
+.dd-pohon { flex: 1; overflow: auto; border: 1px solid var(--garis); border-top: 0; }
+.dd-pohon ul { margin: 0; padding: 0; list-style: none; }
+.dd-pohon li > div { display: flex; align-items: center; height: 17px; padding-right: 6px; white-space: nowrap; cursor: default; border-bottom: 1px solid #eee; }
+.dd-pohon li > div:hover { background: #e5f1fb; }
+.dd-pohon li > div[aria-selected="true"] { background: var(--pilih); }
+.dd-pohon .dd-lipat { flex: none; width: 11px; height: 11px; margin: 0 5px 0 10px; padding: 0; border: 1px solid #888; background: #fff; font: 9px/8px monospace; text-align: center; cursor: pointer; }
+.dd-pohon .dd-lipat.is-kosong { visibility: hidden; }
+.dd-pohon li li > div { padding-left: 16px; }
+.dd-pohon svg { flex: none; width: 15px; height: 14px; margin-right: 4px; }
+.dd-pohon em { margin-left: auto; padding-left: 8px; font-style: normal; color: #d00; }
+.dd-mini { flex: none; width: 100%; height: 150px; margin-top: 3px; border: 1px solid var(--garis); background: #fff; cursor: crosshair; touch-action: none; }
+
+.dd-kanan { flex: 1; display: flex; min-width: 0; background: var(--muka); }
+.dd-belah { flex: 1; display: flex; gap: 3px; min-width: 0; min-height: 0; }
+.dd-belah.is-tegak { flex-direction: column; }
+.dd-panel { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; border: 1px solid var(--garis); }
+.dd-panel-judul { display: flex; align-items: stretch; height: 18px; background: var(--judul); color: #fff; }
+.dd-panel.is-aktif > .dd-panel-judul { background: #6a7f97; }
+.dd-panel-judul > button { padding: 0 6px; border: 0; background: none; color: inherit; cursor: pointer; line-height: 16px; }
+.dd-panel-judul > button:first-child { flex: 1; min-width: 0; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dd-panel-judul > button:hover { background: rgb(255 255 255 / .25); }
+.dd-panel-isi { flex: 1; display: flex; flex-direction: column; min-height: 0; position: relative; }
+.dd-kanvas { flex: 1; position: relative; min-height: 0; overflow: hidden; background: #fff; }
+.dd-kanvas canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+.dd-kanvas canvas.is-pilih { cursor: default; }
+.dd-kanvas canvas.is-geser { cursor: grabbing; }
+.dd-kosong { position: absolute; inset: 0; display: grid; place-items: center; padding: 20px; color: #666; text-align: center; pointer-events: none; }
+.dd-petunjuk { position: fixed; z-index: 60; max-width: 340px; padding: 4px 6px; border: 1px solid #000; background: #ffffe1; color: #000; font: 11px/1.4 Tahoma, Verdana, sans-serif; white-space: pre-wrap; pointer-events: none; }
+
+/* Daftar */
+.dd-tabel { flex: 1; min-height: 0; overflow: auto; background: #fff; position: relative; outline: none; }
+.dd-tabel table { border-collapse: separate; border-spacing: 0; table-layout: fixed; width: 100%; }
+.dd-tabel th { position: sticky; top: 0; z-index: 1; height: 20px; padding: 0; border: 0; border-radius: 0 !important; color: #000; border-right: 1px solid var(--garis-muda); border-bottom: 1px solid var(--garis); background: #fff; font-weight: 400; text-align: left; }
+.dd-tabel th button { width: 100%; height: 19px; padding: 0 5px; border: 0; background: none; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+.dd-tabel th button:hover { background: #e5f1fb; }
+.dd-tabel td { height: 18px; padding: 0 5px; border-right: 1px solid #e6e6e6; border-bottom: 1px solid #e6e6e6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 17px; }
+.dd-tabel tr.is-dipilih td { background: var(--pilih); }
+.dd .dd-tabel tr.w-down td { color: #f00; }
+.dd .dd-tabel tr.w-up td { color: #00b400; }
+.dd .dd-tabel tr.w-sebagian td { color: #c86400; }
+.dd .dd-tabel tr.w-ack td { color: #0064d2; }
+.dd .dd-tabel tr.w-tak td { color: #707070; }
+.dd-tabel .is-jarak td { height: auto; padding: 0; border: 0; }
+.dd-jumlah { padding: 2px 6px; border-top: 1px solid var(--garis-muda); background: var(--muka); }
+
+/* Menu */
+.dd-menu { position: fixed; z-index: 70; min-width: 170px; max-height: 80vh; overflow: auto; margin: 0; padding: 2px; border: 1px solid #a0a0a0; background: #f2f2f2; box-shadow: 3px 3px 5px rgb(0 0 0 / .3); color: #000; font: 12px/1.35 Tahoma, "Segoe UI", sans-serif; }
+.dd-menu button { display: flex; width: 100%; gap: 8px; align-items: center; min-height: 23px; padding: 2px 18px 2px 10px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.dd-menu button:hover:not(:disabled), .dd-menu button:focus-visible { background: #91c9f7; outline: none; }
+.dd-menu button:disabled { color: #9a9a9a; cursor: not-allowed; }
+.dd-menu hr { margin: 3px 0; border: 0; border-top: 1px solid #d0d0d0; }
+
+/* Jendela */
+.dd-jendela { position: absolute; z-index: 20; display: flex; flex-direction: column; width: min(620px, calc(100% - 16px)); height: min(470px, calc(100% - 16px)); border: 1px solid #0078d7; background: var(--muka); box-shadow: 0 4px 16px rgb(0 0 0 / .35); resize: both; overflow: hidden; }
+.dd-jendela.is-kecil { width: min(360px, calc(100% - 16px)); height: auto; resize: none; }
+.dd-jendela > header { display: flex; align-items: center; gap: 6px; padding: 0 0 0 8px; background: #fff; cursor: move; touch-action: none; user-select: none; }
+.dd-jendela > header b { flex: 1; font-weight: 400; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dd-jendela > header button { width: 40px; height: 28px; border: 0; background: none; cursor: pointer; }
+.dd-jendela > header button:hover { background: #e81123; color: #fff; }
+.dd-tab { display: flex; flex-wrap: wrap; padding: 4px 4px 0; border-bottom: 1px solid var(--garis); }
+.dd-tab button { margin: 0 0 -1px; padding: 3px 9px; border: 1px solid var(--garis); border-right-width: 0; background: #d9d9d9; cursor: pointer; }
+.dd-tab button:last-child { border-right-width: 1px; }
+.dd-tab button[aria-selected="true"] { background: var(--muka); border-bottom-color: var(--muka); }
+.dd-jendela-isi { flex: 1; display: flex; flex-direction: column; min-height: 0; overflow: auto; }
+.dd-form { display: grid; grid-template-columns: max-content 1fr; gap: 5px 8px; align-items: center; margin: 0; padding: 10px; }
+.dd-form dt { text-align: right; }
+.dd-form dd { margin: 0; min-height: 22px; padding: 2px 6px; border: 1px solid #b5b5b5; background: #fff; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
+.dd-form dd.is-polos { border: 0; background: none; padding: 0; }
+.dd-form p { grid-column: 1 / -1; margin: 0; padding: 4px 6px; background: #a0a0a0; color: #fff; }
+.dd-grafik { flex: 1; position: relative; min-height: 180px; margin: 4px; padding: 4px; border: 1px solid var(--garis); background: #fff; }
+.dd-grafik p { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; pointer-events: none; color: #555; }
+.dd-kode { flex: 1; margin: 6px; padding: 6px; border: 1px solid #b5b5b5; background: #fff; font: 12px/1.45 Consolas, monospace; white-space: pre-wrap; overflow: auto; }
+
+.dd-kaki { display: flex; border-top: 1px solid var(--garis-muda); }
+.dd-kaki span { padding: 2px 6px; border-right: 1px solid var(--garis); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dd-kaki span:first-child { flex: 1; }
+.dd-kaki .is-galat { background: #c00; color: #fff; }
+
+.dd-popup { position: absolute; right: 10px; bottom: 30px; z-index: 40; display: flex; flex-direction: column; gap: 4px; width: min(340px, calc(100% - 20px)); pointer-events: none; }
+.dd-popup div { display: flex; gap: 6px; padding: 6px 4px 6px 8px; border: 1px solid #000; border-left: 6px solid #707070; background: #ffffe1; pointer-events: auto; overflow-wrap: anywhere; }
+.dd-popup div.w-down { border-left-color: #f00; }
+.dd-popup div.w-up { border-left-color: #00b400; }
+.dd-popup div.w-sebagian { border-left-color: #ff8000; }
+.dd-popup div.w-ack { border-left-color: #2b95ff; }
+.dd-popup span { flex: 1; }
+.dd-popup button { border: 0; background: none; cursor: pointer; }
+
+.dd-hanya-kecil { display: none; }
+@media (max-width: 760px) {
+    .dd { height: calc(100dvh - 130px); }
+    .dd-hanya-kecil { display: inline-flex; }
+    .dd-kiri { display: none; position: absolute; z-index: 15; left: 0; top: 60px; bottom: 24px; width: 240px; box-shadow: 3px 0 10px rgb(0 0 0 / .3); }
+    .dd-kiri.is-buka { display: flex; }
+    .dd-pohon li > div { height: 30px; }
+    .dd-belah { flex-direction: column; }
+}

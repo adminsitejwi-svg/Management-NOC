@@ -4,6 +4,7 @@ use App\Http\Controllers\AlertController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\BahasaController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DudeController;
 use App\Http\Controllers\HakAksesController;
 use App\Http\Controllers\HalamanTerbukaController;
 use App\Http\Controllers\InsidenController;
@@ -12,6 +13,7 @@ use App\Http\Controllers\PemantauanController;
 use App\Http\Controllers\PemantauanJudulController;
 use App\Http\Controllers\PemantauanSensorController;
 use App\Http\Controllers\PemantauanZteController;
+use App\Http\Controllers\PemeliharaanController;
 use App\Http\Controllers\PenggunaController;
 use App\Http\Controllers\ProfilController;
 use App\Http\Controllers\RakDcController;
@@ -35,6 +37,7 @@ Route::redirect('/menu/network-topology', '/network-topology'); // alamat lama
 Route::redirect('/menu/infrastructure', '/infrastructure'); // alamat lama
 Route::redirect('/menu/traffic-analytics', '/traffic-analytics'); // alamat lama
 Route::redirect('/menu/sla-management', '/sla-management'); // alamat lama
+Route::redirect('/menu/the-dude-senior', '/the-dude'); // alamat lama
 Route::redirect('/menu/incident-management', '/incident-management'); // alamat lama
 Route::post('/bahasa', BahasaController::class)->name('bahasa');
 
@@ -186,6 +189,14 @@ Route::middleware(['auth', KeluarOtomatis::class, KeluarSaatDitutup::class, Peri
         Route::post('/interface/{interface}', 'interface')->whereNumber('interface')->name('trafik.alert.interface');
     });
 
+    Route::prefix('the-dude')->controller(DudeController::class)->group(function () {
+        Route::get('/', 'index')->name('dude');
+        Route::get('/data', 'data')->name('dude.data');
+        Route::get('/gangguan', 'gangguan')->name('dude.gangguan');
+        Route::get('/riwayat/{layanan}/{rentang}', 'riwayat')->whereNumber('layanan')->whereAlpha('rentang')->name('dude.riwayat');
+        Route::get('/ikon/{nama}', 'ikon')->where('nama', '[\w .-]+')->name('dude.ikon');
+    });
+
     Route::prefix('sla-management')->controller(SlaController::class)->group(function () {
         Route::get('/', 'index')->name('sla');
         Route::get('/laporan/hitung', 'hitung')->name('sla.hitung');
@@ -210,6 +221,17 @@ Route::middleware(['auth', KeluarOtomatis::class, KeluarSaatDitutup::class, Peri
             Route::put('/', 'simpan')->name('insiden.ubah');
             Route::delete('/', 'hapus')->name('insiden.hapus');
             Route::get('/pdf', 'pdf')->name('insiden.pdf');
+        });
+    });
+
+    Route::prefix('maintenance-schedule')->controller(PemeliharaanController::class)->group(function () {
+        Route::get('/', 'index')->name('pemeliharaan');
+        Route::get('/tambah', 'form')->name('pemeliharaan.tambah');
+        Route::post('/', 'simpan')->name('pemeliharaan.buat');
+        Route::prefix('{jadwal}')->whereNumber('jadwal')->group(function () {
+            Route::get('/ubah', 'form')->name('pemeliharaan.edit');
+            Route::put('/', 'simpan')->name('pemeliharaan.ubah');
+            Route::delete('/', 'hapus')->name('pemeliharaan.hapus');
         });
     });
 
