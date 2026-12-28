@@ -1,4 +1,4 @@
-// Tabel dengan saringan, cari, urut, ekspor, pop up lihat, dan hapus. Dipakai ketujuh halaman Manajemen SLA dan Manajemen Insiden.
+// Tabel dengan saringan, cari, urut, ekspor, pop up lihat, dan hapus. Dipakai Manajemen Insiden, Perubahan, dan Jadwal Pemeliharaan.
 // D.aksi = tombol tiap baris (bawaan: lihat, ubah, hapus).
 (() => {
     const id = (nama) => document.getElementById(nama);
@@ -111,7 +111,7 @@
         d.showModal();
     };
     const lihat = (b) => {
-        id('isi-lihat').innerHTML = [...b.isi.map((s, i) => [D.kolom[i].judul, isiSel(s, D.kolom[i].jenis, b), D.kolom[i].jenis === 'area']), [kata('Dibuat'), aman(b.dibuat)], [kata('Diperbarui'), aman(b.diperbarui)]]
+        id('isi-lihat').innerHTML = [...b.isi.map((s, i) => [D.kolom[i].judul, isiSel(s, D.kolom[i].jenis, b), D.kolom[i].jenis === 'area']), ...(b.dibuat ? [[kata('Dibuat'), aman(b.dibuat)]] : []), ...(b.diperbarui ? [[kata('Diperbarui'), aman(b.diperbarui)]] : [])]
             .map(([judul, isi, penuh]) => `<div${penuh ? ' class="penuh"' : ''}><dt>${aman(judul)}</dt><dd>${isi}</dd></div>`).join('');
         id('dialog-lihat').showModal();
         id('dialog-lihat').scrollTop = 0;

@@ -1,0 +1,47 @@
+/* Halaman Survey Report dan Installation Report; dasarnya rak-dc.css, sla.css, dan insiden.css. */
+/* ---------- Form ---------- */
+.survei-form { display: grid; gap: 18px; }
+.survei-form .rak-panel { margin: 0; }
+.survei-form h2 { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid var(--rf-border); color: var(--rf-head); font-size: 16px; }
+.survei-form h2 span { display: grid; flex: none; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: #2f6bff; color: #fff; font-size: 14px; }
+.survei-form h2 svg { width: 16px; height: 16px; }
+.survei-form [hidden] { display: none; }
+.survei-pilihan { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.survei-pilihan legend { margin-bottom: 7px; padding: 0; color: var(--rf-head); font-size: 13px; font-weight: 700; }
+.survei-pilihan legend b { color: var(--merah); }
+.rak-isian .survei-pilihan label { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin: 0; padding: 0 14px; border: 1px solid var(--rf-border); border-radius: 10px; color: var(--rf-text); font-weight: 400; cursor: pointer; }
+.rak-isian .survei-pilihan label:has(:checked) { border-color: #6d8dff; background: var(--biru-muda); color: var(--rf-head); }
+.rak-isian .survei-pilihan input { flex: none; width: 16px; min-height: 16px; height: 16px; padding: 0; }
+.survei-pilihan + input { margin-top: 8px; }
+.survei-rek { display: grid; gap: 10px; margin: 0 0 12px; padding: 0; list-style: none; counter-reset: rek; }
+.survei-rek li { display: grid; grid-template-columns: 24px 1fr 1fr 40px; gap: 10px; align-items: start; counter-increment: rek; }
+.survei-rek li::before { content: counter(rek); padding-top: 12px; color: var(--rf-muted); font-size: 13px; font-weight: 700; text-align: center; }
+.survei-rek button { display: grid; place-items: center; width: 40px; height: 44px; padding: 0; border: 0; border-radius: 10px; background: var(--merah-muda); color: var(--merah); }
+.survei-rek button svg { width: 16px; height: 16px; }
+.survei-catatan { margin: 0 0 12px; color: var(--rf-muted); font-size: 13px; }
+.survei-catatan.is-bawah { margin: 12px 0 0; }
+.survei-seret { display: grid; justify-items: center; gap: 6px; padding: 26px 18px; border: 2px dashed var(--rf-border); border-radius: 14px; color: var(--rf-text); text-align: center; cursor: pointer; }
+.survei-seret:is(:hover, .is-atas, :focus-within) { border-color: #6d8dff; background: var(--biru-muda); }
+.survei-seret svg { width: 30px; height: 30px; color: var(--biru); }
+.survei-seret b { color: var(--rf-head); font-size: 14px; }
+.survei-seret span { color: var(--rf-muted); font-size: 12.5px; }
+.survei-seret input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.survei-foto { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; margin: 0 0 14px; }
+.survei-foto:empty { display: none; }
+#foto-baru { margin: 14px 0 0; }
+.survei-foto > div { overflow: hidden; border: 1px solid var(--rf-border); border-radius: 12px; background: var(--rf-soft); }
+.survei-foto img { display: block; width: 100%; height: 140px; object-fit: cover; }
+.survei-foto input:not([type]) { display: block; width: calc(100% - 20px); min-height: 40px; margin: 10px; padding: 8px 12px; border: 1px solid var(--rf-border); border-radius: 8px; background: var(--rf-card); color: var(--rf-text); font: inherit; font-size: 13px; }
+.survei-foto :is(p, label) { display: flex; align-items: center; gap: 8px; min-height: 36px; margin: 0; padding: 0 12px 8px; color: var(--merah); font-size: 13px; }
+.survei-foto :is(p, label) span { flex: 1; min-width: 0; overflow: hidden; color: var(--rf-muted); text-overflow: ellipsis; white-space: nowrap; }
+.survei-foto p button { min-height: 32px; padding: 0 8px; border: 0; background: none; color: var(--merah); font: inherit; font-weight: 700; }
+.survei-foto > div:has(:checked) img { opacity: .35; }
+.survei-form > .rak-dialog-aksi { margin-top: 0; }
+[data-tema="gelap"] .survei-form input[type="date"] { color-scheme: dark; }
+
+@media (max-width: 599px) {
+    .survei-rek li { grid-template-columns: 20px 1fr 44px; }
+    .survei-rek li textarea:nth-of-type(2) { grid-column: 2; }
+    .survei-rek li button { grid-area: 1 / 3; width: 44px; }
+    .survei-foto { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

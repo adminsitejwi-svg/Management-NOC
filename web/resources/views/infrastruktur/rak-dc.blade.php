@@ -1,5 +1,5 @@
 {{-- Data Rak DC: Data Center | Data Rak, Data Perangkat | Visual Rak. Isinya digambar js/rak-dc.js. --}}
-@extends('infrastruktur.kerangka', ['halaman' => 'infrastruktur'])
+@extends('infrastruktur.kerangka')
 
 @section('judul', 'Data Rak DC')
 

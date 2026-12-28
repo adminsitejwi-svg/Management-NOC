@@ -41,7 +41,8 @@ class MenuSamping
         return collect($this->bagian())->map(fn (array $daftar) => collect($daftar)
             ->flatMap(fn (array $m) => $m['anak'] ?? [$m])
             ->reject(fn (array $m) => $m['admin'] ?? false)
-            ->mapWithKeys(fn (array $m) => [$m['slug'] => isset($m['induk']) ? __($m['induk']).' - '.__($m['nama']) : __($m['nama'])])
+            ->groupBy('slug') // slug yang sama = satu centang untuk beberapa halaman
+            ->map(fn ($m) => (isset($m[0]['induk']) ? __($m[0]['induk']).' - ' : '').$m->map(fn (array $h) => __($h['nama']))->join(', '))
             ->all()
         )->filter()->all();
     }
@@ -65,7 +66,7 @@ class MenuSamping
         return $menu + [
             'slug' => $slug,
             'url' => isset($menu['route']) ? route($menu['route']) : route('segera-hadir', $slug),
-            'aktif' => isset($menu['route']) ? request()->routeIs($menu['route'], $menu['route'].'.*') : request()->is("menu/{$slug}"),
+            'aktif' => isset($menu['route']) ? request()->routeIs($menu['route'], $menu['route'].'.*') && ! request()->routeIs($menu['kecuali'] ?? []) : request()->is("menu/{$slug}"),
         ];
     }
 }

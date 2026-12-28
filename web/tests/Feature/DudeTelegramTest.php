@@ -304,11 +304,11 @@ class DudeTelegramTest extends TestCase
         $this->pada($down + 3600);
         $this->periksa();
         $jam = Waktu::format('d/m/Y H:i:s', $down).' WIB';
-        $this->assertSame("🟠 <b>MASIH DOWN 1 JAM 0 MENIT 0 DETIK</b>\nDevice : <b>TOKO 2</b>\nIP : 10.0.0.2\nMap : PETA UTAMA\nDown : {$jam}\nDurasi down : 1 jam 0 menit 0 detik", $this->pesan[1]);
+        $this->assertSame("🔴 <b>MASIH DOWN 1 JAM 0 MENIT 0 DETIK</b>\nDevice : <b>TOKO 2</b>\nIP : 10.0.0.2\nMap : PETA UTAMA\nDown : {$jam}\nDurasi down : 1 jam 0 menit 0 detik", $this->pesan[1]);
         $this->assertCount(2, $this->pesan, 'Tidak dobel di jam yang sama.');
 
         $this->pada($down + 2 * 3600 + 5);
-        $this->assertSame("🟠 <b>MASIH DOWN 2 JAM 0 MENIT 5 DETIK</b>\nDevice : <b>TOKO 2</b>\nIP : 10.0.0.2\nMap : PETA UTAMA\nDown : {$jam}\nDurasi down : 2 jam 0 menit 5 detik", $this->pesan[2]);
+        $this->assertSame("🔴🔴 <b>MASIH DOWN 2 JAM 0 MENIT 5 DETIK</b>\nDevice : <b>TOKO 2</b>\nIP : 10.0.0.2\nMap : PETA UTAMA\nDown : {$jam}\nDurasi down : 2 jam 0 menit 5 detik", $this->pesan[2]);
 
         $this->pada($down + 3 * 3600 + 20);
         $this->assertStringContainsString('MASIH DOWN 3 JAM', $this->pesan[3]);
@@ -350,7 +350,7 @@ class DudeTelegramTest extends TestCase
         $this->periksa();
         $this->pada($down + 3700);
         $this->assertCount(2, $this->pesan);
-        $this->assertStringContainsString('🟠 <b>2 DEVICE MASIH DOWN 1 JAM</b>', $this->pesan[1]);
+        $this->assertStringContainsString('🔴 <b>2 DEVICE MASIH DOWN 1 JAM</b>', $this->pesan[1]);
         $this->assertStringContainsString('(1 jam 1 menit 40 detik)', $this->pesan[1]);
     }
 
@@ -418,7 +418,7 @@ class DudeTelegramTest extends TestCase
 
         $this->pada($down + 2 * 3600 + 1500);
         $this->assertCount(2, $this->pesan);
-        $this->assertStringContainsString('🟠 <b>MASIH DOWN 2 JAM 25 MENIT 0 DETIK</b>', $this->pesan[1]);
+        $this->assertStringContainsString('🔴🔴 <b>MASIH DOWN 2 JAM 25 MENIT 0 DETIK</b>', $this->pesan[1]);
         $this->assertStringContainsString('Durasi down : 2 jam 25 menit 0 detik', $this->pesan[1]);
 
         $this->isi([2 => 1], $up = now()->getTimestamp());
@@ -449,7 +449,71 @@ class DudeTelegramTest extends TestCase
         $this->pada($t + 7202);
         $this->assertCount(2, $this->pesan);
         $this->assertSame(1, substr_count($this->pesan[1], 'ALFAMART T188'));
-        $this->assertStringContainsString('🟠 <b>MASIH DOWN 2 JAM 0 MENIT 2 DETIK</b>', $this->pesan[1]);
+        $this->assertStringContainsString('🔴🔴 <b>MASIH DOWN 2 JAM 0 MENIT 2 DETIK</b>', $this->pesan[1]);
+    }
+
+    public function test_ikon_merah_sesuai_jam_down_paling_banyak_tiga(): void
+    {
+        config(['telegram.tunda' => 3600, 'telegram.ingat' => 3600]);
+        $this->mulai(3);
+        $t = now()->getTimestamp();
+        $this->isi([2 => 2], $t);
+        $judul = function () {
+            return strstr(end($this->pesan), ' <b>', true);
+        };
+        $this->pada($t + 3600);
+        $this->assertSame('🔴', $judul());
+        $this->pada($t + 2 * 3600);
+        $this->assertSame('🔴🔴', $judul());
+        $this->pada($t + 3 * 3600);
+        $this->assertSame('🔴🔴🔴', $judul());
+        $this->pada($t + 5 * 3600 + 30);
+        $this->assertSame('🔴🔴🔴', $judul(), 'Lebih dari 3 jam tetap 3.');
+        $this->assertStringContainsString('MASIH DOWN 5 JAM', end($this->pesan));
+        $this->assertStringNotContainsString('🟠', implode("\n", $this->pesan));
+
+        // Beberapa device dalam satu pesan: mengikuti jam di judulnya.
+        $this->isiMasing([1 => $t + 5 * 3600 + 30, 2 => $t, 3 => $t + 5 * 3600 + 30]);
+        $this->pesan = [];
+        $this->pada($t + 7 * 3600 + 30);
+        $this->assertStringContainsString("\n".'🔴🔴 <b>2 DEVICE DOWN</b>', "\n".implode("\n", $this->pesan));
+        $this->pesan = [];
+        $this->pada($t + 8 * 3600 + 30);
+        $this->assertStringContainsString("\n".'🔴🔴🔴 <b>2 DEVICE MASIH DOWN 3 JAM</b>', "\n".implode("\n", $this->pesan));
+    }
+
+    public function test_map_yang_dikecualikan_tidak_dikabarkan(): void
+    {
+        config(['telegram.tunda' => 3600, 'telegram.ingat' => 3600]);
+        $this->mulai(3);
+        $t = now()->getTimestamp();
+        $this->isi([1 => 2, 2 => 2, 3 => 2], $t);
+        $struktur = Simpanan::data('struktur.json');
+        // Device 2 hanya di ALFAMART-THC; device 3 di PETA UTAMA dan ALFAMART-THC.
+        $struktur['peta'][7] = ['n' => 'ALFAMART-THC'];
+        $struktur['item'][7] = [['i' => 2, 't' => 0, 'o' => 2], ['i' => 3, 't' => 0, 'o' => 3]];
+        $struktur['item'][9] = array_values(array_filter($struktur['item'][9], fn ($i) => $i['o'] !== 2));
+        Simpanan::tulis('struktur.json', Simpanan::json($struktur));
+
+        // Sebelum dikecualikan, device 2 sudah terkabar DOWN.
+        $this->pada($t + 3602);
+        $this->assertStringContainsString('TOKO 2', implode("\n", $this->pesan));
+        $this->pesan = [];
+
+        config(['telegram.kecuali_map' => ' alfamart-thc ']);
+        $this->pada($t + 7202);
+        $semua = implode("\n", $this->pesan);
+        $this->assertStringNotContainsString('TOKO 2', $semua);
+        $this->assertStringNotContainsString('ALFAMART-THC', $semua);
+        $this->assertStringContainsString('TOKO 3', $semua);
+
+        // Device 2 pulih: tidak ada kabar UP, karena map-nya dikecualikan.
+        $this->isi([1 => 2, 2 => 1, 3 => 2], $t);
+        $struktur['device'] = Simpanan::data('struktur.json')['device'];
+        Simpanan::tulis('struktur.json', Simpanan::json($struktur));
+        $this->pesan = [];
+        $this->pada($t + 7300);
+        $this->assertSame([], $this->pesan);
     }
 
     /** Pindah ke waktu itu lalu periksa sekali. */

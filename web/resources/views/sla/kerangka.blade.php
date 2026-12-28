@@ -1,4 +1,4 @@
-{{-- Kerangka halaman Manajemen SLA: navbar di dalam halaman, gayanya sama dengan Infrastructure. $halaman = halaman yang sedang dibuka. --}}
+{{-- Kerangka halaman HalamanDataController (Manajemen Perubahan): navbar di dalam halaman. $halaman = yang sedang dibuka, $rute = awalan nama rutenya. --}}
 @extends('layout')
 
 @php
@@ -10,9 +10,9 @@
 @endprepend
 
 @section('isi')
-    <nav class="nav-halaman" aria-label="{{ __('SLA Management') }}">
-        @foreach (App\Services\Sla\Halaman::semua() as $kunci => $x)
-            <a href="{{ route('sla.halaman', $kunci) }}" @if ($halaman === $kunci) aria-current="page" @endif>{{ __($x['judul']) }}</a>
+    <nav class="nav-halaman" aria-label="{{ __($menu) }}">
+        @foreach ($semua as $kunci => $x)
+            <a href="{{ route($rute.'.halaman', $kunci) }}" @if ($halaman === $kunci) aria-current="page" @endif>{{ __($x['judul']) }}</a>
         @endforeach
     </nav>
 

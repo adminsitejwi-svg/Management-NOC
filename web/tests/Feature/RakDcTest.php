@@ -52,7 +52,7 @@ class RakDcTest extends TestCase
         $this->assertSame(0, DataCenter::count());
 
         $role->update(['halaman' => ['infrastruktur-rak-dc']]);
-        $this->actingAs($user->fresh())->get('/infrastructure')->assertOk()->assertSee('class="nav-halaman"', false);
+        $this->actingAs($user->fresh())->get('/infrastructure')->assertOk()->assertDontSee('class="nav-halaman"', false);
         $this->get('/menu/infrastructure')->assertRedirect('/infrastructure');
     }
 

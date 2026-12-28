@@ -1,4 +1,4 @@
-{{-- Daftar data satu halaman SLA. Saringan, tabel, dan ekspornya dikerjakan js/sla.js. --}}
+{{-- Daftar data satu halaman (HalamanDataController). Saringan, tabel, dan ekspornya dikerjakan js/sla.js. --}}
 @extends('sla.kerangka')
 
 @php
@@ -25,7 +25,7 @@
                 <h1>{{ $judul }}</h1>
                 <p>{{ __($h['keterangan']) }}</p>
             </div>
-            <a class="rak-biru" href="{{ route('sla.tambah', $halaman) }}"><x-ikon nama="tambah" /> {{ __('Tambah') }}</a>
+            <a class="rak-biru" href="{{ route($rute.'.tambah', $halaman) }}"><x-ikon nama="tambah" /> {{ __('Tambah') }}</a>
         </div>
 
         <section class="rak-panel" aria-label="{{ $judul }}">
@@ -102,7 +102,7 @@
     @endforeach
 
     <script type="application/json" id="data-sla">{!! json_encode([
-        'alamat' => route('sla.halaman', $halaman),
+        'alamat' => route($rute.'.halaman', $halaman),
         'judul' => $judul,
         'kolom' => array_map(fn ($k) => ['judul' => __($k['label']), 'jenis' => $k['jenis']], array_values($h['kolom'])),
         'baris' => $baris,

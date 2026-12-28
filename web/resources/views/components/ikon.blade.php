@@ -98,6 +98,7 @@
         @case('layar-grafik') <path d="M3 5a1 1 0 0 1 1 -1h16a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1zM7 20h10M9 16v4M15 16v4M9 12v-4M12 12v-1M15 12v-2"/> @break
         @case('ruter') <path d="M3 15a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2zM17 17l0 .01M13 17l0 .01M15 13l0 -2M11.75 8.75a4 4 0 0 1 6.5 0M8.5 6.5a8 8 0 0 1 13 0"/> @break
         @case('bumi-jaringan') <path d="M6 9a6 6 0 1 0 12 0a6 6 0 0 0 -12 0M12 3c1.333 .333 2 2.333 2 6s-.667 5.667 -2 6M12 3c-1.333 .333 -2 2.333 -2 6s.667 5.667 2 6M6 9h12M3 20h7M14 20h7M10 20a2 2 0 1 0 4 0a2 2 0 0 0 -4 0M12 15v3"/> @break
+        @case('truk') <path d="M5 17H3V6h11v11H9M14 9h4l3 4v4h-2M14 17h1"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/> @break
         @case('gawai') <path d="M13 9a1 1 0 0 1 1 -1h6a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-6a1 1 0 0 1 -1 -1v-10M18 8v-3a1 1 0 0 0 -1 -1h-13a1 1 0 0 0 -1 1v12a1 1 0 0 0 1 1h9M16 9h2"/> @break
         @case('jam-kilat') <path d="M20.984 12.53a9 9 0 1 0 -7.552 8.355M12 7v5l3 3M19 16l-2 3h4l-2 3"/> @break
         @case('gelombang') <path d="M3 12h5v8h4v-16h4v8h5"/> @break

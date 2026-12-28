@@ -8,6 +8,7 @@ use App\Http\Controllers\DudeController;
 use App\Http\Controllers\HakAksesController;
 use App\Http\Controllers\HalamanTerbukaController;
 use App\Http\Controllers\InsidenController;
+use App\Http\Controllers\InstallationReportController;
 use App\Http\Controllers\InterkoneksiController;
 use App\Http\Controllers\PemantauanController;
 use App\Http\Controllers\PemantauanJudulController;
@@ -15,18 +16,21 @@ use App\Http\Controllers\PemantauanSensorController;
 use App\Http\Controllers\PemantauanZteController;
 use App\Http\Controllers\PemeliharaanController;
 use App\Http\Controllers\PenggunaController;
+use App\Http\Controllers\PerubahanController;
+use App\Http\Controllers\PreventiveMaintenanceController;
 use App\Http\Controllers\ProfilController;
 use App\Http\Controllers\RakDcController;
 use App\Http\Controllers\SegeraHadirController;
-use App\Http\Controllers\SlaController;
+use App\Http\Controllers\SurveyReportController;
 use App\Http\Controllers\TopologiController;
 use App\Http\Controllers\TrafikController;
+use App\Http\Controllers\TroubleshootReportController;
 use App\Http\Middleware\JagaDataPortal;
 use App\Http\Middleware\KeluarOtomatis;
 use App\Http\Middleware\KeluarSaatDitutup;
 use App\Http\Middleware\PeriksaAkses;
+use App\Services\Perubahan\Halaman;
 use App\Services\Sinkron;
-use App\Services\Sla\Halaman;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/dashboard');
@@ -36,9 +40,15 @@ Route::redirect('/menu/network-monitoring', '/network-monitoring'); // alamat la
 Route::redirect('/menu/network-topology', '/network-topology'); // alamat lama
 Route::redirect('/menu/infrastructure', '/infrastructure'); // alamat lama
 Route::redirect('/menu/traffic-analytics', '/traffic-analytics'); // alamat lama
-Route::redirect('/menu/sla-management', '/sla-management'); // alamat lama
+Route::redirect('/menu/change-management', '/change-management'); // alamat lama
+Route::redirect('/standard-operating-procedures/{sisa?}', '/menu/standard-operating-procedures')->where('sisa', '.*'); // halamannya kembali "Coming soon"
+Route::redirect('/sla-management/{sisa?}', '/menu/sla-management')->where('sisa', '.*'); // halamannya kembali "Coming soon"
 Route::redirect('/menu/the-dude-senior', '/the-dude'); // alamat lama
 Route::redirect('/menu/incident-management', '/incident-management'); // alamat lama
+Route::redirect('/menu/survey-report', '/survey-report'); // alamat lama
+Route::redirect('/menu/installation-report', '/installation-report');
+Route::redirect('/menu/troubleshoot-report', '/troubleshoot-report');
+Route::redirect('/menu/preventive-maintenance', '/preventive-maintenance');
 Route::post('/bahasa', BahasaController::class)->name('bahasa');
 
 Route::middleware('guest')->group(function () {
@@ -197,20 +207,6 @@ Route::middleware(['auth', KeluarOtomatis::class, KeluarSaatDitutup::class, Peri
         Route::get('/ikon/{nama}', 'ikon')->where('nama', '[\w .-]+')->name('dude.ikon');
     });
 
-    Route::prefix('sla-management')->controller(SlaController::class)->group(function () {
-        Route::get('/', 'index')->name('sla');
-        Route::get('/laporan/hitung', 'hitung')->name('sla.hitung');
-        Route::get('/kontrak/{id}/dokumen', 'dokumen')->whereNumber('id')->name('sla.dokumen');
-        Route::prefix('{halaman}')->whereIn('halaman', array_keys(Halaman::semua()))->group(function () {
-            Route::get('/', 'index')->name('sla.halaman');
-            Route::get('/tambah', 'form')->name('sla.tambah');
-            Route::post('/', 'simpan')->name('sla.buat');
-            Route::get('/{id}/ubah', 'form')->whereNumber('id')->name('sla.edit');
-            Route::put('/{id}', 'simpan')->whereNumber('id')->name('sla.ubah');
-            Route::delete('/{id}', 'hapus')->whereNumber('id')->name('sla.hapus');
-        });
-    });
-
     Route::prefix('incident-management')->controller(InsidenController::class)->group(function () {
         Route::get('/', 'index')->name('insiden');
         Route::get('/tambah', 'form')->name('insiden.tambah');
@@ -234,6 +230,40 @@ Route::middleware(['auth', KeluarOtomatis::class, KeluarSaatDitutup::class, Peri
             Route::delete('/', 'hapus')->name('pemeliharaan.hapus');
         });
     });
+
+    Route::prefix('change-management')->controller(PerubahanController::class)->group(function () {
+        Route::get('/', 'index')->name('perubahan');
+        Route::prefix('{halaman}')->whereIn('halaman', array_keys(Halaman::semua()))->group(function () {
+            Route::get('/', 'index')->name('perubahan.halaman');
+            Route::get('/tambah', 'form')->name('perubahan.tambah');
+            Route::post('/', 'simpan')->name('perubahan.buat');
+            Route::get('/{id}/ubah', 'form')->whereNumber('id')->name('perubahan.edit');
+            Route::put('/{id}', 'simpan')->whereNumber('id')->name('perubahan.ubah');
+            Route::delete('/{id}', 'hapus')->whereNumber('id')->name('perubahan.hapus');
+        });
+    });
+
+    // Technical Support Report: alamat => [controller, nama rute]
+    foreach ([
+        'survey-report' => [SurveyReportController::class, 'survei'],
+        'installation-report' => [InstallationReportController::class, 'instalasi'],
+        'troubleshoot-report' => [TroubleshootReportController::class, 'troubleshoot'],
+        'preventive-maintenance' => [PreventiveMaintenanceController::class, 'preventif'],
+    ] as $alamat => [$controller, $rute]) {
+        Route::prefix($alamat)->controller($controller)->group(function () use ($rute) {
+            Route::get('/', 'index')->name($rute);
+            Route::get('/tambah', 'form')->name("{$rute}.tambah");
+            Route::post('/', 'simpan')->name("{$rute}.buat");
+            Route::prefix('{id}')->where(['id' => '[0-9]{1,9}'])->group(function () use ($rute) {
+                Route::get('/', 'lihat')->name("{$rute}.lihat");
+                Route::get('/ubah', 'form')->name("{$rute}.edit");
+                Route::put('/', 'simpan')->name("{$rute}.ubah");
+                Route::delete('/', 'hapus')->name("{$rute}.hapus");
+                Route::get('/pdf', 'pdf')->name("{$rute}.pdf");
+                Route::get('/foto/{nama}', 'foto')->where('nama', '[\w.-]+')->name("{$rute}.foto");
+            });
+        });
+    }
 
     Route::get('/menu/{slug}', SegeraHadirController::class)->name('segera-hadir');
 });

@@ -31,13 +31,14 @@
 .menu-panah { margin-left: auto; transition: transform .2s; }
 .menu-bagian summary > .menu-panah { width: 13px; height: 13px; }
 details[open] > summary > .menu-panah { transform: rotate(180deg); }
-.menu-anak { margin-left: 32px; }
+.menu-anak { margin-left: 28px; }
 .menu-anak a { color: var(--redup); }
+.menu-anak a:has(> .menu-segera) { gap: 4px; max-width: calc(100% + 26px); padding-right: 0; }
 .menu-anak img { width: 16px; height: 16px; border-radius: 3px; background: #fff; object-fit: cover; object-position: left; }
 /* Buka-tutup yang halus; browser lama langsung membuka tanpa gerakan. */
 @supports (interpolate-size: allow-keywords) {
     :root { interpolate-size: allow-keywords; }
-    .menu-bagian details::details-content, .tema-bawaan::details-content { height: 0; overflow: clip; transition: height .25s ease, content-visibility .25s allow-discrete; }
+    .menu-bagian details::details-content, .tema-bawaan::details-content { height: 0; overflow: visible clip; transition: height .25s ease, content-visibility .25s allow-discrete; }
     .menu-bagian details[open]::details-content, .tema-bawaan[open]::details-content { height: auto; }
 }
 

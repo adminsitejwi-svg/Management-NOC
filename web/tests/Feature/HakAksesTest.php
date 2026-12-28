@@ -58,6 +58,34 @@ class HakAksesTest extends TestCase
         $this->get('/menu/tidak-ada')->assertNotFound();
     }
 
+    public function test_infrastruktur_menjadi_dropdown(): void
+    {
+        $nyala = fn (string $alamat) => preg_match_all('~<a href="([^"]+)"\s+aria-current="page"~', $this->get($alamat)->assertOk()->getContent(), $m) ? $m[1] : [];
+        $this->actingAs($this->punyaHalaman(['infrastruktur-rak-dc', 'fttx']));
+
+        // Satu centang membuka dua halaman, dan hanya menu yang sedang dibuka yang menyala.
+        $this->assertSame([route('infrastruktur')], $nyala('/infrastructure'));
+        $this->assertSame([route('infrastruktur.interkoneksi')], $nyala('/infrastructure/interkoneksi'));
+        $this->assertSame([route('segera-hadir', 'fttx')], $nyala('/menu/fttx'));
+        $this->get('/menu/jartup')->assertRedirect('/infrastructure');
+
+        $this->actingAs(User::factory()->administrator()->create());
+        $this->get('/dashboard')->assertSeeInOrder(['Data Rak DC', 'Data Center &amp; Interkoneksi', 'Jalur Backbone', 'FTTX', 'Jartaplok', 'Jartup', 'Pelaporan Komdigi'], false);
+        foreach (['jalur-backbone', 'fttx', 'jartaplok', 'jartup', 'pelaporan-komdigi'] as $slug) {
+            $this->get("/menu/{$slug}")->assertOk()->assertSee('Coming soon');
+        }
+        $this->get('/hak-akses')->assertOk()->assertSee('Infrastruktur - Data Rak DC, Data Center &amp; Interkoneksi', false);
+    }
+
+    public function test_pengiriman_perangkat_dan_technical_support_report_segera_hadir(): void
+    {
+        $this->actingAs(User::factory()->administrator()->create());
+        $this->get('/dashboard')->assertSeeInOrder(['Operasional', 'Pengiriman Perangkat', 'Manajemen Laporan', 'Technical Support Report', 'Survey Report', 'Installation Report', 'Troubleshoot Report', 'Preventive Maintenance', 'Data Master']);
+        foreach (['device-delivery' => 'Pengiriman Perangkat', 'standard-operating-procedures' => 'Prosedur Operasional Standar'] as $slug => $nama) {
+            $this->get("/menu/{$slug}")->assertOk()->assertSee($nama.'</h1>', false)->assertSee('Coming soon');
+        }
+    }
+
     public function test_masuk_tanpa_dashboard_dan_tanpa_halaman(): void
     {
         $user = $this->punyaHalaman(['users']);

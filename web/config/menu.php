@@ -9,6 +9,7 @@
  * Halaman baru otomatis muncul di Hak Akses; sampai dicentang, hanya Administrator yang bisa membukanya.
  * Hak akses disimpan memakai slug, jadi jangan mengganti 'nama' tanpa menambahkan 'slug' lama.
  * 'anak' membuat sub menu yang bisa dibuka-tutup.
+ * 'kecuali' => 'pola.rute*': menu tidak ikut menyala di rute itu, karena rute itu punya menu sendiri.
  */
 return [
     'Main Menu' => [
@@ -18,11 +19,22 @@ return [
         // Slug baru dengan alasan yang sama.
         ['nama' => 'Network Topology', 'ikon' => 'bola', 'route' => 'topologi', 'jadi' => true, 'slug' => 'topologi-jaringan'],
         // Slug baru dengan alasan yang sama.
-        ['nama' => 'Infrastructure', 'ikon' => 'server', 'route' => 'infrastruktur', 'jadi' => true, 'slug' => 'infrastruktur-rak-dc'],
+        [
+            'nama' => 'Infrastructure', 'ikon' => 'server', 'jadi' => true,
+            'anak' => [
+                // Slug keduanya sengaja sama: satu centang di Hak Akses untuk dua halaman, seperti sebelum dipisah di sidebar.
+                ['nama' => 'Data Rak DC', 'route' => 'infrastruktur', 'kecuali' => 'infrastruktur.interkoneksi*', 'jadi' => true, 'slug' => 'infrastruktur-rak-dc'],
+                ['nama' => 'Data Center & Interkoneksi', 'route' => 'infrastruktur.interkoneksi', 'jadi' => true, 'slug' => 'infrastruktur-rak-dc'],
+                ['nama' => 'Jalur Backbone'],
+                ['nama' => 'FTTX'],
+                ['nama' => 'Jartaplok'],
+                ['nama' => 'Jartup'],
+                ['nama' => 'Pelaporan Komdigi'],
+            ],
+        ],
         // Slug baru dengan alasan yang sama.
         ['nama' => 'Traffic Analytics', 'ikon' => 'grafik', 'route' => 'trafik', 'jadi' => true, 'slug' => 'analisis-trafik'],
-        // Slug baru dengan alasan yang sama.
-        ['nama' => 'SLA Management', 'ikon' => 'perisai', 'route' => 'sla', 'jadi' => true, 'slug' => 'manajemen-sla'],
+        ['nama' => 'SLA Management', 'ikon' => 'perisai'],
     ],
     'Operations' => [
         ['nama' => 'Incident Management', 'ikon' => 'segitiga', 'route' => 'insiden', 'jadi' => true, 'slug' => 'manajemen-insiden'],
@@ -30,7 +42,8 @@ return [
         ['nama' => 'Trouble Ticket', 'ikon' => 'tiket'],
         // Slug baru: centang lama dibuat sewaktu halamannya masih "Coming soon", jadi hanya Administrator sampai dicentang lagi di Hak Akses.
         ['nama' => 'Maintenance Schedule', 'ikon' => 'kalender-jam', 'route' => 'pemeliharaan', 'jadi' => true, 'slug' => 'jadwal-pemeliharaan'],
-        ['nama' => 'Change Management', 'ikon' => 'riwayat'],
+        // Slug baru dengan alasan yang sama.
+        ['nama' => 'Change Management', 'ikon' => 'riwayat', 'route' => 'perubahan', 'jadi' => true, 'slug' => 'manajemen-perubahan'],
         ['nama' => 'Standard Operating Procedures', 'ikon' => 'dokumen'],
         ['nama' => 'Escalation Matrix', 'ikon' => 'papan'],
         // Slug baru dengan alasan yang sama.
@@ -42,6 +55,7 @@ return [
                 ['nama' => 'Corporate', 'slug' => 'downtime-all-customer-corporate', 'keterangan' => 'Rekap downtime pelanggan corporate: durasi gangguan, jumlah terdampak, penyebab, dan laporan insiden.'],
             ],
         ],
+        ['nama' => 'Device Delivery', 'ikon' => 'truk'],
     ],
     'Task Management' => [
         ['nama' => 'To-Do List', 'ikon' => 'daftar'],
@@ -50,6 +64,15 @@ return [
         ['nama' => 'Daily Report', 'ikon' => 'dokumen'],
         ['nama' => 'Weekly Report', 'ikon' => 'kalender'],
         ['nama' => 'Monthly Report', 'ikon' => 'kalender'],
+        [
+            'nama' => 'Technical Support Report', 'ikon' => 'papan', 'jadi' => true, // labelnya cukup di sub menunya; namanya tidak muat berdua
+            'anak' => [
+                ['nama' => 'Survey Report', 'route' => 'survei', 'jadi' => true],
+                ['nama' => 'Installation Report', 'route' => 'instalasi', 'jadi' => true],
+                ['nama' => 'Troubleshoot Report', 'route' => 'troubleshoot', 'jadi' => true],
+                ['nama' => 'Preventive Maintenance', 'route' => 'preventif', 'jadi' => true],
+            ],
+        ],
     ],
     'Master Data' => [
         ['nama' => 'Data Teknis', 'ikon' => 'database'],

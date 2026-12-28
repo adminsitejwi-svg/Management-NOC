@@ -1,5 +1,5 @@
 {{-- Data Center & Interkoneksi: daftar Data Center | tabel interkoneksi. Isinya digambar js/interkoneksi.js. --}}
-@extends('infrastruktur.kerangka', ['halaman' => 'infrastruktur.interkoneksi'])
+@extends('infrastruktur.kerangka')
 
 @section('judul', 'Data Center & Interkoneksi')
 

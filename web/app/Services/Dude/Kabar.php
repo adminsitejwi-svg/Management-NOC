@@ -202,7 +202,10 @@ class Kabar
     private static function pesan(string $peta, array $isi, string $jenis, int $lewat = 0): string
     {
         $down = $jenis !== 'up';
-        $judul = ['down' => ['🔴', 'DOWN'], 'masih' => ['🟠', 'MASIH DOWN '.mb_strtoupper(self::jamSaja($lewat))], 'up' => ['🟢', 'UP KEMBALI']][$jenis];
+        // Pesan down selalu merah; banyaknya 🔴 = jam down (permintaan user): 1 jam 1, 2 jam 2, 3 jam atau lebih 3.
+        $lama = $jenis === 'masih' && count($isi) > 1 ? $lewat : max(array_map(fn ($d) => self::kini() - $d['sejak'], $isi) ?: [0]);
+        $merah = str_repeat('🔴', max(1, min(3, intdiv(max(0, $lama), 3600))));
+        $judul = ['down' => [$merah, 'DOWN'], 'masih' => [$merah, 'MASIH DOWN '.mb_strtoupper(self::jamSaja($lewat))], 'up' => ['🟢', 'UP KEMBALI']][$jenis];
         $peta = e(mb_strimwidth($peta, 0, 80, '…'));
         $nama = fn (array $d) => e(mb_strimwidth($d['n'], 0, 80, '…'));
         if (count($isi) === 1) {
@@ -236,10 +239,16 @@ class Kabar
     public static function keadaan(array $struktur, array $status): array
     {
         $peta = $layanan = $hasil = [];
+        // Map yang tidak dikabarkan ke Telegram (permintaan user: ALFAMART-THC). Device yang juga ada di map lain tetap dikabarkan untuk map itu.
+        $kecuali = array_filter(array_map(fn ($n) => mb_strtolower(trim($n)), explode(',', (string) config('telegram.kecuali_map', ''))));
         foreach ($struktur['item'] ?? [] as $p => $isi) {
+            $namaPeta = $struktur['peta'][$p]['n'] ?? '-';
+            if (in_array(mb_strtolower(trim($namaPeta)), $kecuali, true)) {
+                continue;
+            }
             foreach ($isi as $i) {
                 if ($i['t'] === 0 && isset($i['o'])) {
-                    $peta[$i['o']][$struktur['peta'][$p]['n'] ?? '-'] = true;
+                    $peta[$i['o']][$namaPeta] = true;
                 }
             }
         }
