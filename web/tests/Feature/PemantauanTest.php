@@ -63,7 +63,7 @@ class PemantauanTest extends TestCase
         $this->get('/network-monitoring/pt/'.self::PT)->assertOk();
     }
 
-    public function test_navbar_dan_semua_halaman_terbuka(): void
+    public function test_sub_menu_dan_semua_halaman_terbuka(): void
     {
         $judul = $this->judul('POP');
         $this->admin();
@@ -71,10 +71,24 @@ class PemantauanTest extends TestCase
 
         $this->get('/menu/network-monitoring')->assertRedirect('/network-monitoring');
         $this->get('/network-monitoring')->assertRedirect('/network-monitoring/pt/'.self::PT);
-        $halaman = ['/network-monitoring/device/tambah', "/network-monitoring/device/{$id}", "/network-monitoring/device/{$id}/ubah", "/network-monitoring/device/{$id}/sensor/ping"];
-        foreach ([...$halaman, ...array_map(fn ($pt) => "/network-monitoring/pt/{$pt}", array_keys(Judul::PT))] as $alamat) {
-            $this->get($alamat)->assertOk()->assertSeeInOrder(['nav-halaman', 'Device Monitoring</a>', 'nav-pt', ...array_values(Judul::PT)], false)->assertDontSee('Semua Device')->assertDontSee('rahasia-uji');
+        $halaman = ["/network-monitoring/device/{$id}", "/network-monitoring/device/{$id}/ubah", "/network-monitoring/device/{$id}/sensor/ping"];
+        // Alamat => sub menu yang menyala; halaman device mengikuti PT device itu.
+        $menyala = ['/network-monitoring/netmon-zte' => route('pemantauan.zte'), '/network-monitoring/device/tambah' => null]
+            + array_fill_keys($halaman, route('pemantauan.pt', self::PT));
+        foreach (array_keys(Judul::PT) as $pt) {
+            $menyala["/network-monitoring/pt/{$pt}"] = route('pemantauan.pt', $pt);
+            $menyala["/network-monitoring/device/tambah?pt={$pt}"] = route('pemantauan.pt', $pt);
         }
+        foreach ($menyala as $alamat => $tujuan) {
+            $isi = $this->get($alamat)->assertOk()->assertSeeInOrder(['Pemantauan Jaringan', 'Device Monitoring', ...array_values(Judul::PT), 'NetMon ZTE'])
+                ->assertDontSee('class="nav-halaman', false)->assertDontSee('Semua Device')->assertDontSee('rahasia-uji')->getContent();
+            $sisi = strstr($isi, '</aside>', true);
+            preg_match_all('~<a href="([^"]+)"\s+aria-current="page"~', $sisi, $m);
+            $this->assertSame(array_filter([$tujuan]), $m[1], $alamat);
+            $this->assertMatchesRegularExpression('~<details\s+open\s*>\s*<summary title="Pemantauan Jaringan"~', $sisi, $alamat);
+            $this->assertSame($alamat === '/network-monitoring/netmon-zte' ? 0 : 1, preg_match('~<details\s+open\s*>\s*<summary title="Device Monitoring"~', $sisi), $alamat);
+        }
+        $this->get('/hak-akses')->assertSee('Pemantauan Jaringan - '.implode(', ', Judul::PT).', NetMon ZTE');
         $this->get('/network-monitoring/pt/tidak-ada')->assertNotFound();
         $this->get("/network-monitoring/device/{$id}/sensor/999")->assertNotFound();
         $this->get('/network-monitoring/device/999')->assertNotFound();

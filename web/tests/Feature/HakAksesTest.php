@@ -77,6 +77,22 @@ class HakAksesTest extends TestCase
         $this->get('/hak-akses')->assertOk()->assertSee('Infrastruktur - Data Rak DC, Data Center &amp; Interkoneksi', false);
     }
 
+    public function test_analisis_trafik_menjadi_dropdown(): void
+    {
+        $this->actingAs($this->punyaHalaman(['analisis-trafik']));
+
+        // Satu centang membuka keempat halaman, dan hanya menu yang sedang dibuka yang menyala.
+        foreach (['trafik', 'trafik.nms', 'trafik.layar', 'trafik.alert'] as $rute) {
+            $isi = $this->get(route($rute))->assertOk()->assertDontSee('class="nav-halaman"', false)
+                ->assertSeeInOrder(['Analisis Trafik', 'Traffic Monitoring', 'NMS Management', 'Screen', 'Alert'])->getContent();
+            preg_match_all('~<a href="([^"]+)"\s+aria-current="page"~', strstr($isi, '</aside>', true), $m);
+            $this->assertSame([route($rute)], $m[1]);
+        }
+
+        $this->actingAs(User::factory()->administrator()->create());
+        $this->get('/hak-akses')->assertOk()->assertSee('Analisis Trafik - Traffic Monitoring, NMS Management, Screen, Alert');
+    }
+
     public function test_pengiriman_perangkat_dan_technical_support_report_segera_hadir(): void
     {
         $this->actingAs(User::factory()->administrator()->create());

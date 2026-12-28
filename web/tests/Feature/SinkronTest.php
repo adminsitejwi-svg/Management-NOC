@@ -28,7 +28,7 @@ class SinkronTest extends TestCase
     {
         parent::setUp();
         Storage::fake('local');
-        config(['sinkron.url' => 'https://portal.test/index.php', 'sinkron.kunci' => self::KUNCI]);
+        config(['sinkron.aktif' => true, 'sinkron.url' => 'https://portal.test/index.php', 'sinkron.kunci' => self::KUNCI]);
         $this->portal = [
             'dc' => [['id' => 3, 'kode_dc' => 'DC001', 'nama_dc' => 'APJII', 'status' => 1]],
             'rak' => [['id' => 4, 'data_center_id' => 3, 'kode_rak' => 'R1', 'nama_rak' => 'Rak 1', 'ukuran_u' => '42.00', 'status' => 1]],
@@ -199,6 +199,24 @@ class SinkronTest extends TestCase
         unset($this->portal['lokasi_dc'], $this->portal['interkoneksi']);
         $this->assertTrue($this->sinkron(), (string) Sinkron::catatan('galat'));
         $this->assertSame(1, DB::table('d_interkoneksi')->count());
+    }
+
+    public function test_sinkron_dimatikan_datanya_tetap_ada_dan_bisa_diubah(): void
+    {
+        $this->assertTrue($this->sinkron());
+        $admin = User::factory()->administrator()->create();
+        $this->actingAs($admin)->get('/infrastructure')->assertSee('info-sinkron', false);
+
+        config(['sinkron.aktif' => false]);
+        $this->portal['dc'][0]['nama_dc'] = 'Berubah di portal';
+        $this->artisan('sinkron:portal --paksa')->assertSuccessful();
+        $this->assertFalse(Sinkron::jatuhTempo());
+        $this->assertFalse(Sinkron::milikPortal(3));
+        $this->assertSame('APJII', DB::table('md_data_center_dc')->where('id', 3)->value('nama_dc'));
+        foreach (['/infrastructure', '/infrastructure/interkoneksi', '/network-topology'] as $alamat) {
+            $this->get($alamat)->assertOk()->assertDontSee('info-sinkron', false);
+        }
+        $this->post('/sinkron')->assertNotFound();
     }
 
     public function test_tombol_sinkron_hanya_untuk_administrator(): void

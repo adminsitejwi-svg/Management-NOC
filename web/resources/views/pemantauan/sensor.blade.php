@@ -18,6 +18,7 @@
 
 @push('kepala')
     <link rel="stylesheet" href="{{ $berkas('css/pemantauan-sensor.css') }}">
+    <script src="{{ $berkas('js/grafik-garis.js') }}" defer></script>
     <script src="{{ $berkas('js/pemantauan-sensor.js') }}" defer></script>
     <link rel="stylesheet" href="{{ $berkas('css/laporan-sensor.css') }}">
     <script src="{{ $berkas('js/laporan-sensor.js') }}" defer></script>

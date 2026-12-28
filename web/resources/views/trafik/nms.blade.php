@@ -1,6 +1,6 @@
 {{-- NMS Management (Live Monitoring): ringkasan semua device, latency / packet loss / CPU / RAM device terpilih, traffic live satu interface,
      daftar interface, dan semua device. Isinya digambar js/nms.js. --}}
-@extends('trafik.kerangka', ['halaman' => 'trafik.nms'])
+@extends('trafik.kerangka')
 
 @section('judul', 'NMS Management')
 

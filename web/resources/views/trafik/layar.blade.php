@@ -1,6 +1,6 @@
 {{-- Screen / Network Wallboard: grafik traffic banyak interface dari banyak device dalam satu layar (layar NOC). Mengikuti halaman Screen di portal dev.jwi.id.
      Halaman ini hanya memuat daftar device; interface diambil js/layar.js saat device-nya dipilih. --}}
-@extends('trafik.kerangka', ['halaman' => 'trafik.layar', 'd' => $device])
+@extends('trafik.kerangka', ['d' => $device])
 
 @section('judul', 'Screen')
 

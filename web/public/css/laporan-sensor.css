@@ -1,15 +1,16 @@
 /* Laporan sensor gaya PRTG ("Report for ..."): tab History tiap sensor dan halaman Export PDF. Dipindahkan dari portal dev.jwi.id (Nms/_laporan_ping). */
 .lp {
     --lp-bg: #fff; --lp-kop: #ccc; --lp-garis: #8c8c8c; --lp-a: #f1f1f1; --lp-b: #f8f8f8; --lp-teks: #111; --lp-redup: #777;
-    --lp-navy: #00225a; --lp-plot: #fcfcfc; --lp-grid: #e4e4e4; --lp-bingkai: #111;
-    --lp-down: #d71920; --lp-ping: #5bc4bf; --lp-min: #00225a; --lp-maks: #f06eaa; --lp-loss: #78733c;
+    --lp-navy: #00225a; --lp-kartu: #fff; --lp-grid: #dfe5ec;
+    --lp-down: #e5484d; --lp-ping: #06aac8; --lp-min: #8b5cf6; --lp-maks: #e8662a; --lp-loss: #d6409f;
     position: relative; background: var(--lp-bg); color: var(--lp-teks); min-width: 0;
     font-family: 'Open Sans', 'Segoe UI', Tahoma, sans-serif; font-size: 12px; line-height: 1.35;
     -webkit-print-color-adjust: exact; print-color-adjust: exact;
 }
 [data-tema="gelap"] .lp {
     --lp-bg: transparent; --lp-kop: #2b3a56; --lp-garis: #3d4d6b; --lp-a: #17233a; --lp-b: #1a2740; --lp-teks: #e6ebf4; --lp-redup: #a3b0c6;
-    --lp-navy: #9cc0ff; --lp-plot: #0c1524; --lp-grid: #223049; --lp-bingkai: #8494b0; --lp-min: #7aa5ff; --lp-loss: #b5ad5c;
+    --lp-navy: #9cc0ff; --lp-kartu: var(--melayang); --lp-grid: var(--garis);
+    --lp-down: #eb6263; --lp-ping: #22d3ee; --lp-min: #a78bfa; --lp-maks: #e76624; --lp-loss: #d9559f;
 }
 .lp h2 { margin: 0 0 12px; font-size: 15px; font-weight: 400; color: var(--lp-navy); }
 .lp h2.lp-sub { margin: 18px 0 12px; text-transform: uppercase; }
@@ -28,11 +29,12 @@
 .lp-judul { margin: 18px 0 6px; text-align: center; line-height: 1.45; overflow-wrap: anywhere; }
 .lp-grafik { position: relative; }
 .lp-grafik svg { display: block; width: 100%; height: auto; }
-.lp-grafik text { fill: var(--lp-teks); }
+.lp-grafik text { fill: var(--lp-teks); font-variant-numeric: tabular-nums; }
+.lp-grafik text.lp-samar { fill: var(--lp-redup); }
 .lp-catat { display: flex; justify-content: space-between; gap: 12px; padding: 4px 6px; color: var(--lp-redup); }
 .lp-ket { display: flex; flex-wrap: wrap; gap: 5px 16px; margin: 2px 0 26px; font-size: 11px; }
 .lp-ket span { display: inline-flex; align-items: center; gap: 4px; }
-.lp-ket i { width: 11px; height: 11px; }
+.lp-ket i { width: 10px; height: 10px; border-radius: 50%; }
 .lp-ket em { margin-left: 10px; font-style: normal; color: var(--lp-redup); }
 .lp-data { min-width: 800px; table-layout: fixed; }
 .lp-data th:first-child, .lp-data td:first-child { width: 34%; }
@@ -47,8 +49,8 @@
 .lp-status small { font-size: inherit; color: var(--lp-redup); }
 .lp-redup { margin: 6px 0 0; color: var(--lp-redup); }
 .lp-kosong { padding: 40px 10px; text-align: center; color: var(--lp-redup); }
-.lp-tip { position: absolute; z-index: 5; pointer-events: none; padding: 7px 10px; border: 1px solid var(--lp-garis); background: var(--lp-b); color: var(--lp-teks); font-size: 11.5px; white-space: nowrap; box-shadow: 0 4px 14px rgba(0, 0, 0, .18); }
-.lp-tip i { display: inline-block; width: 9px; height: 9px; margin-right: 5px; }
+.lp-tip { position: absolute; z-index: 5; pointer-events: none; padding: 10px 13px; border: 1px solid var(--lp-grid); border-radius: 10px; background: var(--lp-kartu); color: var(--lp-teks); font-size: 12px; line-height: 1.6; white-space: nowrap; box-shadow: 0 10px 28px rgba(0, 0, 0, .16); }
+.lp-tip i { display: inline-block; width: 9px; height: 9px; margin-right: 7px; border-radius: 50%; }
 .lp [hidden] { display: none; }
 /* body.cetak dipasang sesaat sebelum mencetak (pemantauan/cetak): halaman 1 = kepala laporan, grafik & keterangan warna,
    tabel mulai di halaman 2. Aturannya di sini (bukan @media print) supaya tinggi grafik bisa diukur lebih dulu. */

@@ -1,6 +1,6 @@
 {{-- Alert Center: kartu ringkasan, daftar alert dengan Acknowledge / Resolve, dan interface yang dikecualikan dari alert.
      Bagian bertanda data-segar diperbarui js/alert.js tiap menit. --}}
-@extends('trafik.kerangka', ['halaman' => 'trafik.alert', 'd' => null])
+@extends('trafik.kerangka', ['d' => null])
 
 @section('judul', 'Alert Center')
 

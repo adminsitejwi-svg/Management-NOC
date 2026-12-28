@@ -1,5 +1,5 @@
 {{-- Analisis Trafik: kartu ringkasan, grafik RX/TX satu interface, dan tabel semua interface device itu. Isinya digambar js/trafik.js. --}}
-@extends('trafik.kerangka', ['halaman' => 'trafik'])
+@extends('trafik.kerangka')
 
 @section('judul', 'Traffic Monitoring')
 

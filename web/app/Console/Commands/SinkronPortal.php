@@ -14,6 +14,11 @@ class SinkronPortal extends Command
 
     public function handle(Sinkron $sinkron): int
     {
+        if (! config('sinkron.aktif')) {
+            $this->info('Sinkron dimatikan (SINKRON_AKTIF=false di web/.env).');
+
+            return self::SUCCESS;
+        }
         if (! Sinkron::diatur()) {
             $this->error('Isi SINKRON_URL dan SINKRON_KUNCI (minimal 32 karakter) di web/.env dulu.');
 

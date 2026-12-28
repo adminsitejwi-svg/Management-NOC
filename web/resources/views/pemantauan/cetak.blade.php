@@ -9,6 +9,7 @@
     <title>{{ __('Laporan Monitoring Jaringan') }} - {{ $device['hostname'] }} - {{ $sensor }}</title>
     <link rel="stylesheet" href="{{ $berkas('css/laporan-sensor.css') }}">
     <link rel="stylesheet" href="{{ $berkas('css/cetak-laporan.css') }}">
+    <script src="{{ $berkas('js/grafik-garis.js') }}" defer></script>
     <script src="{{ $berkas('js/laporan-sensor.js') }}" defer></script>
     <script src="{{ $berkas('js/cetak-laporan.js') }}" defer></script>
 </head>

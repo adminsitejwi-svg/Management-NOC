@@ -1,6 +1,6 @@
 {{-- Satu baris menu. Menu beranak bisa dibuka-tutup. --}}
 @isset($menu['anak'])
-    <details @if (collect($menu['anak'])->contains('aktif', true)) open @endif>
+    <details @if ($menu['buka']) open @endif>
         <summary title="{{ __($menu['nama']) }}">
             <x-ikon :nama="$menu['ikon']" />
             <span class="menu-nama">{{ __($menu['nama']) }}</span>
@@ -9,11 +9,7 @@
         </summary>
         <ul class="menu-anak">
             @foreach ($menu['anak'] as $anak)
-                <li><a href="{{ $anak['url'] }}" @if ($anak['aktif']) aria-current="page" @endif>
-                    @isset($anak['logo'])<img src="{{ asset($anak['logo']) }}" alt="">@endisset
-                    <span class="menu-nama">{{ __($anak['nama']) }}</span>
-                    @if (! ($anak['jadi'] ?? false))<span class="menu-baru menu-segera">{{ __('Coming soon') }}</span>@endif
-                </a></li>
+                <li>@include('kerangka.sub-menu', ['menu' => $anak])</li>
             @endforeach
         </ul>
     </details>

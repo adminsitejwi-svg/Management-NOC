@@ -25,7 +25,7 @@ class AppServiceProvider extends ServiceProvider
         // Sidebar hanya memuat halaman yang boleh dibuka akun ini.
         // Dipakai sidebar dan navbar di semua halaman setelah login.
         View::composer('layout', fn ($view) => $view->with([
-            'bagianMenu' => app(MenuSamping::class)->untuk(auth()->user()),
+            'bagianMenu' => app(MenuSamping::class)->untuk(auth()->user(), $view->getData()),
             // Lonceng berisi notifikasi alert, jadi hak aksesnya mengikuti halaman Alert.
             'lonceng' => auth()->user()->bisaMembuka(['slug' => 'analisis-trafik']),
         ]));

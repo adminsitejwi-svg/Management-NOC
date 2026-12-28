@@ -32,7 +32,9 @@
 .menu-bagian summary > .menu-panah { width: 13px; height: 13px; }
 details[open] > summary > .menu-panah { transform: rotate(180deg); }
 .menu-anak { margin-left: 28px; }
-.menu-anak a { color: var(--redup); }
+.menu-anak :is(a, summary) { color: var(--redup); }
+.menu-anak .menu-anak { margin-left: 18px; }
+.menu-anak .menu-anak a { padding-inline: 6px; }
 .menu-anak a:has(> .menu-segera) { gap: 4px; max-width: calc(100% + 26px); padding-right: 0; }
 .menu-anak img { width: 16px; height: 16px; border-radius: 3px; background: #fff; object-fit: cover; object-position: left; }
 /* Buka-tutup yang halus; browser lama langsung membuka tanpa gerakan. */
@@ -76,6 +78,8 @@ details[open] > summary > .menu-panah { transform: rotate(180deg); }
 }
 .menu-lepas { position: fixed; left: calc(var(--sisi) - 9px); z-index: 45; min-width: 196px; padding: 8px; border-radius: 8px; background: var(--melayang); box-shadow: var(--bayang); }
 .menu-lepas a { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 8px; border-radius: 6px; color: var(--redup); font-size: 12px; font-weight: 500; }
+.menu-lepas b { display: block; padding: 8px 8px 4px; color: var(--pudar); font-size: 11px; font-weight: 700; }
+.menu-lepas a.dalam { padding-left: 20px; }
 .menu-lepas a:hover { background: var(--isi); }
 .menu-lepas a[aria-current] { background: var(--pilih); color: var(--utama-teks); }
 .menu-lepas img { width: 16px; height: 16px; border-radius: 3px; background: #fff; object-fit: cover; object-position: left; }

@@ -1,5 +1,5 @@
-{{-- Kerangka semua halaman Network Monitoring: navbar di dalam halaman + skrip bersama. $halaman = 'zte' di NetMon ZTE.
-     $pt = slug PT yang sedang dibuka (null = device yang belum punya PT). --}}
+{{-- Kerangka semua halaman Network Monitoring: berkas, dialog, dan skrip bersama. Pindah halaman lewat sub menu di sidebar.
+     $pt = slug PT yang sedang dibuka (null = device yang belum punya PT); menentukan sub menu yang menyala. --}}
 @extends('layout')
 
 @php
@@ -18,19 +18,6 @@
 @endprepend
 
 @section('isi')
-    <nav class="nav-halaman" aria-label="{{ __('Network Monitoring') }}">
-        {{-- Halaman lain di menu ini ditambahkan di sini. --}}
-        <a href="{{ route('pemantauan') }}" @if (! isset($halaman)) aria-current="true" @endif>Device Monitoring</a>
-        <a href="{{ route('pemantauan.zte') }}" @if (($halaman ?? null) === 'zte') aria-current="page" @endif>NetMon ZTE</a>
-    </nav>
-    @unless (isset($halaman))
-    <nav class="nav-halaman nav-pt" aria-label="Device Monitoring">
-        @foreach (App\Services\Pemantauan\Judul::PT as $slug => $nama)
-            <a href="{{ route('pemantauan.pt', $slug) }}" @if (($pt ?? null) === $slug) aria-current="page" @endif>{{ $nama }}</a>
-        @endforeach
-    </nav>
-    @endunless
-
     <div class="pengguna pantau">
         @yield('pantau')
     </div>

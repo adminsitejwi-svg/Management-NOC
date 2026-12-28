@@ -36,7 +36,7 @@
     // Menu yang sedang dibuka langsung terlihat walau ada di bawah; sub menu tidak tampil di sidebar ikon, jadi induknya.
     const gulirKeAktif = () => {
         const aktif = id('sidebar').querySelector('[aria-current]');
-        (aktif?.offsetParent ? aktif : aktif?.closest('details'))?.scrollIntoView({ block: 'nearest' });
+        (aktif?.offsetParent ? aktif : aktif?.closest('.menu-bagian > ul > li'))?.scrollIntoView({ block: 'nearest' });
     };
     gulirKeAktif();
 
@@ -81,7 +81,17 @@
         tutupLepas();
         induk = summary;
         summary.classList.add('terbuka');
-        lepas.replaceChildren(...[...summary.parentElement.querySelectorAll('.menu-anak a')].map((a) => a.cloneNode(true)));
+        // Sub menu bertingkat tampil sebagai judul kecil dengan isinya di bawahnya.
+        lepas.replaceChildren(...[...summary.parentElement.querySelectorAll('.menu-anak :is(a, summary)')].map((e) => {
+            if (e.matches('summary')) {
+                const judul = document.createElement('b');
+                judul.textContent = e.textContent.trim();
+                return judul;
+            }
+            const a = e.cloneNode(true);
+            a.classList.toggle('dalam', e.matches('.menu-anak .menu-anak a'));
+            return a;
+        }));
         lepas.hidden = false;
         lepas.style.top = `${Math.max(8, Math.min(summary.getBoundingClientRect().top, innerHeight - lepas.offsetHeight - 8))}px`;
     };

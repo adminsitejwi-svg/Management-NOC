@@ -45,9 +45,10 @@ class Sinkron
 
     // ================= STATUS =================
 
+    /** Alamat dan kuncinya terisi, dan tidak dimatikan lewat SINKRON_AKTIF=false. */
     public static function diatur(): bool
     {
-        return config('sinkron.url') !== '' && strlen(config('sinkron.kunci')) >= 32;
+        return config('sinkron.aktif') && config('sinkron.url') !== '' && strlen(config('sinkron.kunci')) >= 32;
     }
 
     /** Data portal sudah mulai masuk; sebelum itu semua halaman bekerja seperti biasa. */

@@ -312,22 +312,23 @@
                 return;
             }
             const maks = Math.max(...titik.map((x) => x[1]), 0) || 1;
-            let d = '';
-            titik.forEach((x, i) => {
-                const y = (23.5 - x[1] / maks * 22).toFixed(1);
-                const lanjut = titik[i + 1];
-                d += `${!i || x[0] - titik[i - 1][0] > 3 ? `M${x[0]} 23.5` : ''}L${x[0]} ${y}`;
-                if (!lanjut || lanjut[0] - x[0] > 3) {
-                    d += `L${x[0] + 1} ${y}${lanjut ? `L${x[0] + 1} 23.5` : ''}`;
+            // jeda data memutus garis; titik yang berdiri sendiri digambar sebagai garis pendek
+            const ruas = [];
+            titik.forEach(([x, v], i) => {
+                if (!i || x - titik[i - 1][0] > 3) {
+                    ruas.push([]);
                 }
+                ruas.at(-1).push([x, 22.5 - v / maks * 20]);
             });
+            const garis = ruas.map((r) => window.GrafikGaris.halus(r.length > 1 ? r : [r[0], [r[0][0] + 1, r[0][1]]]));
+            const isi = ruas.map((r, i) => `${garis[i]}V24H${r[0][0]}Z`);
             const svg = e.querySelector('svg');
             svg.setAttribute('viewBox', `0 0 ${S.lebar[e.dataset.kunci]} 24`);
-            svg.innerHTML = `<path class="isi" d="${d}L${titik.at(-1)[0] + 1} 23.5"/><path class="garis" d="${d}"/>`;
+            svg.innerHTML = `<path class="isi" d="${isi.join('')}"/><path class="garis" d="${garis.join('')}"/>`;
         });
     }
 
-    const sensorDariAwal = () => { S.hal = 0; gambarSensor(); };
+    const sensorDariAwal = () => { S.hal = 0; gambarSensor(); id('tabel-sensor').parentElement.scrollTop = 0; };
     id('sensor-cari').addEventListener('input', sensorDariAwal);
     id('sensor-jenis').addEventListener('change', sensorDariAwal);
     id('sensor-jumlah').addEventListener('change', sensorDariAwal);
@@ -341,6 +342,7 @@
     document.querySelectorAll('[data-sensor-halaman]').forEach((b) => b.addEventListener('click', () => {
         S.hal += Number(b.dataset.sensorHalaman);
         gambarSensor();
+        id('tabel-sensor').parentElement.scrollTop = 0;
     }));
     id('tabel-sensor').tHead.addEventListener('click', (event) => {
         const urut = event.target.closest('[data-urut]')?.dataset.urut;

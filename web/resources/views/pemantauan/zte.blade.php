@@ -1,6 +1,5 @@
 {{-- NetMon ZTE: ONU & redaman tiap PON, dibaca lewat SSH ke OLT. Isinya digambar js/pemantauan-zte.js. --}}
 @extends('pemantauan.kerangka', [
-    'halaman' => 'zte',
     'isi' => ['zte' => $d ? [
         'akun' => $akun !== null, 'pon' => $pon, 'terakhir' => $akun['pon'] ?? null, 'olt' => $d['hostname'],
         'alamat' => collect(['akun', 'pon', 'onu', 'nama', 'detail', 'riwayat', 'live'])->mapWithKeys(fn ($k) => [$k => route('pemantauan.zte.'.$k, $d['id'])]),

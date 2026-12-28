@@ -19,27 +19,25 @@ class MenuSamping
     public function semua(): Collection
     {
         return collect($this->bagian())->flatten(1)
-            ->flatMap(fn (array $m) => $m['anak'] ?? [$m])
+            ->flatMap($this->datar(...))
             ->values();
     }
 
-    /** Isi sidebar untuk satu akun: hanya halaman yang boleh dibukanya. */
-    public function untuk(User $user): array
+    /**
+     * Isi sidebar untuk satu akun: hanya halaman yang boleh dibukanya.
+     *
+     * @param  array<string, mixed>  $data  data halaman yang sedang dibuka, untuk menu yang memakai 'parameter'
+     */
+    public function untuk(User $user, array $data = []): array
     {
-        $boleh = fn (array $m) => $user->bisaMembuka($m);
-
-        return collect($this->bagian())->map(fn (array $daftar) => collect($daftar)
-            ->map(fn (array $m) => isset($m['anak']) ? ['anak' => array_values(array_filter($m['anak'], $boleh))] + $m : $m)
-            ->filter(fn (array $m) => isset($m['anak']) ? $m['anak'] !== [] : $boleh($m))
-            ->values()->all()
-        )->filter()->all();
+        return collect($this->bagian())->map(fn (array $daftar) => $this->saring($daftar, $user, $data))->filter()->all();
     }
 
     /** Halaman yang bisa diatur di Hak Akses: [bagian => [slug => nama]]. */
     public function pilihan(): array
     {
         return collect($this->bagian())->map(fn (array $daftar) => collect($daftar)
-            ->flatMap(fn (array $m) => $m['anak'] ?? [$m])
+            ->flatMap($this->datar(...))
             ->reject(fn (array $m) => $m['admin'] ?? false)
             ->groupBy('slug') // slug yang sama = satu centang untuk beberapa halaman
             ->map(fn ($m) => (isset($m[0]['induk']) ? __($m[0]['induk']).' - ' : '').$m->map(fn (array $h) => __($h['nama']))->join(', '))
@@ -53,10 +51,31 @@ class MenuSamping
         return array_merge(...array_map(array_keys(...), array_values($this->pilihan())));
     }
 
+    /** Membuang menu yang tidak boleh dibuka, termasuk kelompok yang jadi kosong, dan menandai yang menyala. */
+    private function saring(array $daftar, User $user, array $data): array
+    {
+        return collect($daftar)->map(function (array $m) use ($user, $data) {
+            if (isset($m['anak'])) {
+                $anak = $this->saring($m['anak'], $user, $data);
+
+                return $anak === [] ? null : ['anak' => $anak, 'buka' => collect($this->datar($m))->contains('aktif', true)] + $m;
+            }
+            $cocok = collect($m['parameter'] ?? [])->every(fn ($v, $k) => ($data[$k] ?? null) === $v);
+
+            return $user->bisaMembuka($m) ? ['aktif' => $m['aktif'] && $cocok] + $m : null;
+        })->filter()->values()->all();
+    }
+
+    /** @return list<array<string, mixed>> halaman di dalam satu menu, sampai tingkat terdalam */
+    private function datar(array $menu): array
+    {
+        return isset($menu['anak']) ? array_merge(...array_map($this->datar(...), $menu['anak'])) : [$menu];
+    }
+
     private function lengkapi(array $menu): array
     {
         if (isset($menu['anak'])) {
-            $warisan = ['induk' => $menu['nama'], 'ikon' => $menu['ikon']];
+            $warisan = ['induk' => $menu['induk'] ?? $menu['nama'], 'ikon' => $menu['ikon']];
 
             return ['anak' => array_map(fn ($m) => $this->lengkapi($m + $warisan), $menu['anak'])] + $menu;
         }
@@ -65,7 +84,7 @@ class MenuSamping
 
         return $menu + [
             'slug' => $slug,
-            'url' => isset($menu['route']) ? route($menu['route']) : route('segera-hadir', $slug),
+            'url' => isset($menu['route']) ? route($menu['tujuan'] ?? $menu['route'], $menu['parameter'] ?? []) : route('segera-hadir', $slug),
             'aktif' => isset($menu['route']) ? request()->routeIs($menu['route'], $menu['route'].'.*') && ! request()->routeIs($menu['kecuali'] ?? []) : request()->is("menu/{$slug}"),
         ];
     }

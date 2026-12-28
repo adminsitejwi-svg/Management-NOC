@@ -77,6 +77,7 @@ Route::middleware(['auth', KeluarOtomatis::class, KeluarSaatDitutup::class, Peri
 
     // Tombol "Sinkronkan sekarang"; tidak punya menu, jadi hanya untuk Administrator.
     Route::post('/sinkron', function () {
+        abort_unless(Sinkron::diatur(), 404);
         Sinkron::bangunkan(true);
 
         return back()->with('sukses', __('Sinkron sedang berjalan. Muat ulang halaman ini sebentar lagi.'));

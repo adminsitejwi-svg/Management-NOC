@@ -18,6 +18,7 @@
 @section('judul', $namaPt)
 
 @push('kepala')
+    <script src="{{ $berkas('js/grafik-garis.js') }}" defer></script>
     <script src="{{ $berkas('js/pemantauan-pt.js') }}" defer></script>
 @endpush
 

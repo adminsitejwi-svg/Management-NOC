@@ -21,7 +21,7 @@
 
 /* ---------- Grafik ---------- */
 .sw-grid { display: grid; grid-template-columns: repeat(var(--sw-kolom, 2), minmax(0, 1fr)); gap: 14px; }
-.sw-kartu { display: flex; flex-direction: column; min-width: 0; padding: 14px; border: 1px solid var(--gfx-garis); border-radius: 6px; background: var(--gfx-panel); }
+.sw-kartu { display: flex; flex-direction: column; min-width: 0; padding: 16px 18px; border: 1px solid var(--rf-border); border-radius: 16px; background: var(--rf-card); box-shadow: 0 6px 24px rgb(31 42 68 / .06); }
 .sw-kartu header { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
 .sw-kartu header > div { min-width: 0; }
 .sw-kartu strong { display: block; color: var(--gfx-teks); font-size: 13.5px; line-height: 1.35; overflow-wrap: anywhere; }

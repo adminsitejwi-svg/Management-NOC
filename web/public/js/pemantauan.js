@@ -36,14 +36,6 @@ window.Pantau = (() => {
 
     document.querySelectorAll('[data-tutup]').forEach((t) => t.addEventListener('click', () => t.closest('dialog').close()));
 
-    // ===== Navbar di dalam halaman: yang aktif selalu terlihat di layar kecil =====
-    document.querySelectorAll('.nav-halaman').forEach((nav) => {
-        const aktif = nav.querySelector('[aria-current]');
-        if (aktif) {
-            nav.scrollLeft = aktif.offsetLeft - (nav.clientWidth - aktif.offsetWidth) / 2;
-        }
-    });
-
     // ===== Status berkala =====
     const device = new Map((data.device ?? []).map((d) => [d.id, d]));
     const pendengar = [];
@@ -187,6 +179,7 @@ window.Pantau = (() => {
         document.querySelectorAll('[data-halaman]').forEach((b) => b.addEventListener('click', () => {
             s.hal += Number(b.dataset.halaman);
             gambar();
+            t.parentElement.scrollTop = 0;
         }));
         // Pembaruan status tidak boleh menggeser tombol yang sedang dipakai.
         pendengar.push(() => t.contains(document.activeElement) && document.activeElement !== t ? perbaruiSel() : gambar());

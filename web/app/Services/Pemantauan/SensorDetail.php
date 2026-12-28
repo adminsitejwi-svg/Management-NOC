@@ -23,19 +23,19 @@ class SensorDetail
     /** Kanal per jenis: kunci kolom => [ID, nama, satuan, warna, pembagi ke satuan tampilan]. */
     private const KANAL = [
         'port' => [
-            'total' => [-1, 'Traffic Total', 'Mbit/s', '#5bc4bf', 1e6],
-            'rx'    => [0, 'Traffic In', 'Mbit/s', '#00225a', 1e6],
-            'tx'    => [1, 'Traffic Out', 'Mbit/s', '#f06eaa', 1e6],
+            'total' => [-1, 'Traffic Total', 'Mbit/s', 'var(--sd-1)', 1e6],
+            'rx'    => [0, 'Traffic In', 'Mbit/s', 'var(--sd-2)', 1e6],
+            'tx'    => [1, 'Traffic Out', 'Mbit/s', 'var(--sd-3)', 1e6],
         ],
         'ping' => [
-            'ping' => [0, 'Ping Time', 'msec', '#5bc4bf', 1],
-            'loss' => [1, 'Packet Loss', '%', '#f06eaa', 1],
+            'ping' => [0, 'Ping Time', 'msec', 'var(--sd-1)', 1],
+            'loss' => [1, 'Packet Loss', '%', 'var(--sd-3)', 1],
         ],
-        'uptime' => ['uptime' => [0, 'System Uptime', 'd', '#5bc4bf', 8640000]],
-        'cpu'    => ['cpu' => [0, 'Total', '%', '#5bc4bf', 1]],
+        'uptime' => ['uptime' => [0, 'System Uptime', 'd', 'var(--sd-1)', 8640000]],
+        'cpu'    => ['cpu' => [0, 'Total', '%', 'var(--sd-1)', 1]],
         'memory' => [
-            'mem'  => [0, 'Percent Available', '%', '#5bc4bf', 1],
-            'free' => [1, 'Available Memory', 'MByte', '#f06eaa', 1048576],
+            'mem'  => [0, 'Percent Available', '%', 'var(--sd-1)', 1],
+            'free' => [1, 'Available Memory', 'MByte', 'var(--sd-3)', 1048576],
         ],
     ];
 

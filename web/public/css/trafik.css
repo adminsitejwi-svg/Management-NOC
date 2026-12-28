@@ -72,7 +72,7 @@ button.tr-stat[aria-pressed="true"] { border-color: #6d8dff; box-shadow: 0 0 0 3
 .tr-mini b.is-dua { font-size: 15px; transition: opacity .2s; }
 .tr-mini .is-dua > span { display: block; }
 .tr-mini small { display: block; margin-top: 3px; color: var(--rf-muted); font-size: 11.5px; }
-.tr-grafik { position: relative; height: 320px; padding: 14px; border: 1px solid var(--gfx-garis); border-radius: 6px; background: var(--gfx-panel); }
+.tr-grafik { position: relative; height: 360px; }
 .tr-grafik canvas { transition: opacity .2s; }
 .tr-grafik p { position: absolute; inset: 0; display: grid; place-items: center; padding: 16px; color: var(--gfx-redup); text-align: center; pointer-events: none; }
 .tr #grafik-muat { color: var(--gfx-teks); font-size: 13px; font-weight: 700; }

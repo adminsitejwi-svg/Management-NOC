@@ -1,4 +1,4 @@
-{{-- Kerangka halaman Analisis Trafik: navbar di dalam halaman, gayanya sama dengan Infrastructure. $halaman = nama rute yang sedang dibuka. --}}
+{{-- Kerangka halaman Analisis Trafik: berkas dan dialog bersama. Perpindahan antarhalamannya lewat sub menu di sidebar. --}}
 @extends('layout')
 
 @php
@@ -13,13 +13,6 @@
 @endprepend
 
 @section('isi')
-    <nav class="nav-halaman" aria-label="{{ __('Traffic Analytics') }}">
-        {{-- Halaman lain di menu ini ditambahkan di sini. Device & interface yang dipilih ikut terbawa (js/trafik-umum.js). --}}
-        @foreach (['trafik' => 'Traffic Monitoring', 'trafik.nms' => 'NMS Management', 'trafik.layar' => 'Screen', 'trafik.alert' => 'Alert'] as $rute => $nama)
-            <a href="{{ route($rute) }}" @if ($halaman === $rute) aria-current="page" @endif>{{ $nama }}</a>
-        @endforeach
-    </nav>
-
     @yield('trafik')
 
     @if ($d)

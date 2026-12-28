@@ -6,9 +6,9 @@
     const DEVICE = ISI.sensor.device;
     const INDUK = ISI.sensor.induk;
     const PORT = ISI.sensor.port;
-    // biru tua memakai variabel supaya tetap terlihat di mode gelap
-    const KANAL = ISI.sensor.kanal.map(k => Object.assign(k, { warna: k.warna === '#00225a' ? 'var(--sd-navy)' : k.warna }));
-    const DOWN = { id: -4, nama: 'Downtime', satuan: '%', warna: '#d71920' };
+    const KANAL = ISI.sensor.kanal; // warnanya var(--sd-1) dst. dari SensorDetail::KANAL, supaya ikut mode gelap
+    const { halus, pita, titik: bulat } = window.GrafikGaris;
+    const DOWN = { id: -4, nama: 'Downtime', satuan: '%', warna: 'var(--sd-down)' };
     const WARNA = { Up: ['#b4cc38', '#111', '✓'], Down: ['#d71920', '#fff', '!!'], Warning: ['#ffcb05', '#111', 'W'], Paused: ['#447fc1', '#fff', 'II'], Unknown: ['#808282', '#fff', '?'] };
     const JUDUL = { live: 'Live Graph, 5 minutes', '24h': '24 hours', '30d': '30 days', '365d': '365 days' };
     const RATA = { live: '', '24h': '5 m Average - ', '30d': '1 h Average - ', '365d': '24 h Average - ' };
@@ -97,94 +97,96 @@
         return { atas: maks * 1.06, hasil };
     }
 
-    /** Satu grafik sebagai SVG, gayanya sama dengan assets/theme/nms-grafik.js (public/d/tampilan Graffik.jpg). */
+    /** Satu grafik sebagai SVG: garis halus, isian rata di bawah garis, dan downtime sebagai pita merah. */
+    let ukuran = null; // letak grafik besar, dipakai garis bantu saat ditunjuk kursor
     function grafik(rentang, w, h, kecil) {
         const D = S.data[rentang];
         const [a, b] = !kecil && S.jendela ? S.jendela : [D.dari, D.sampai];
         const rapat = kecil && w < 480; // grafik Overview yang lebar memakai ukuran huruf grafik besar
-        const f = rapat ? 9 : 11;
+        const f = rapat ? 10 : 11.5;
         const baris = D.baris.filter(r => r[0] >= a - D.bucket * 1000 && r[0] <= b).reverse();
         const semuaPersen = KANAL.every(k => k.satuan === '%');
-        const lihat = k => kecil || !S.sembunyi.has(k.id);
         const seri = KANAL.map((k, i) => ({ k, ambil: r => r[1][i], kanan: !semuaPersen && k.satuan === '%' }));
-        seri.push({ k: DOWN, ambil: r => r[2], kanan: true });
-        const tampil = seri.filter(s => lihat(s.k));
-        const maks = kanan => Math.max(0, ...tampil.filter(s => s.kanan === kanan).flatMap(s => baris.map(r => s.ambil(r) ?? 0)));
+        const tampil = seri.filter(s => kecil || !S.sembunyi.has(s.k.id));
+        const maks = Math.max(0, ...tampil.filter(s => !s.kanan).flatMap(s => baris.map(r => s.ambil(r) ?? 0)));
         const satuanKiri = (KANAL.find(k => semuaPersen || k.satuan !== '%')).satuan;
 
-        const kiri = tandaY(maks(false), Math.max(2, Math.min(10, Math.round(h / (rapat ? 45 : 35)))), satuanKiri);
-        // Downtime (& kanal persen) selalu 0 - 100 %
-        const kanan = { atas: 106, hasil: (h < 190 ? [0, 50, 100] : [0, 20, 40, 60, 80, 100]).map(v => [v, angka(v, 2)]) };
-        const lebarKiri = Math.max(...kiri.hasil.map(t => t[1].length)) * f * .56;
-        const L = lebarKiri + (rapat ? 20 : 28), R = rapat ? 48 : 60, T = rapat ? 6 : 8;
-        const pw = w - L - R;
-        const X = tandaX(a, b, pw / (b - a), Math.max(rapat ? (rentang === 'live' ? 13 : 19) : 21, pw / 32)); // paling banyak 32 tanda: 24 jam = per jam, 30 hari = per hari
-        const B = X.hari && !kecil ? f * 5.6 + 10 : f * 2.9 + 8;
-        const ph = h - T - B;
+        const T = f + 18, B = f + 16, ph = h - T - B;
+        const kiri = tandaY(maks, Math.max(3, Math.min(6, Math.round(ph / (rapat ? 34 : 46)))), satuanKiri);
+        const adaKanan = seri.some(s => s.kanan); // kanal persen di samping satuan lain: selalu 0 - 100 %
+        const L = Math.max(...kiri.hasil.map(t => t[1].length)) * f * .58 + 12, R = adaKanan ? f * 2.4 + 12 : 12;
+        const pw = w - L - R, minPx = f * 5;
+        const X = tandaX(a, b, pw / (b - a), minPx);
+        X.hasil = X.hasil.filter((_, i) => i % Math.max(1, Math.ceil(minPx * X.hasil.length / pw)) === 0);
         const x = t => L + (Math.min(b, Math.max(a, t)) - a) / (b - a) * pw;
-        const nol = T + ph * .976; // garis nol sedikit di atas bingkai bawah
-        const y = (v, kn) => nol - v / (kn ? kanan : kiri).atas * (nol - T);
+        const nol = T + ph;
+        const y = (v, kn) => nol - v / (kn ? 106 : kiri.atas) * ph;
         const n = v => v.toFixed(1);
+        const redup = 'style="fill:var(--sd-redup)"';
 
-        let o = `<rect x="${L}" y="${T}" width="${pw}" height="${ph}" fill="var(--sd-plot)"/>`;
-        o += X.hasil.map(t => `<path d="M${n(x(t))} ${T}v${ph}" stroke="var(--sd-grid)"/><path d="M${n(x(t))} ${T + ph}v4" stroke="var(--sd-bingkai)"/>` +
-            `<text transform="translate(${n(x(t) + f * .36)} ${T + ph + 7}) rotate(-90)" text-anchor="end">${X.hari ? tanggal(t).slice(0, kecil ? 5 : 10) : b - a > 1.5 * HARI && new Date(t).getHours() === 0 ? tanggal(t).slice(0, 5) : jam(t)}</text>`).join('');
-        o += kiri.hasil.map(([v, l]) => `<path d="M${L} ${n(y(v))}h${pw}" stroke="var(--sd-grid)"/><path d="M${L - 4} ${n(y(v))}h4" stroke="var(--sd-bingkai)"/><text x="${L - 7}" y="${n(y(v) + f * .36)}" text-anchor="end">${l}</text>`).join('');
-        o += `<text transform="translate(${f} ${T + ph / 2}) rotate(-90)" text-anchor="middle">${satuanKiri}</text>`;
-        if (kecil) o += `<text x="${L + 6}" y="${T + 18}" font-size="16" style="fill:var(--sd-cap)">${JUDUL[rentang]}</text>`;
+        let o = '';
+        if (kecil) o += `<text x="2" y="${f + 3}" font-size="${f + 2}" font-weight="700">${JUDUL[rentang]}</text><text x="${w - 2}" y="${f + 3}" text-anchor="end" ${redup}>${satuanKiri}${adaKanan ? ' · %' : ''}</text>`;
+        else o += `<text x="2" y="${f + 1}" font-weight="600" ${redup}>${satuanKiri}</text>${adaKanan ? `<text x="${w - 2}" y="${f + 1}" text-anchor="end" font-weight="600" ${redup}>%</text>` : ''}`;
+        o += kiri.hasil.map(([v, l]) => `<path d="M${n(L)} ${n(y(v))}h${n(pw)}" stroke="var(--sd-grid)" opacity=".7"/><text x="${n(L - 9)}" y="${n(y(v) + f * .36)}" text-anchor="end" ${redup}>${l}</text>`).join('');
+        if (adaKanan) o += (ph < 130 ? [0, 50, 100] : [0, 25, 50, 75, 100]).map(v => `<text x="${n(L + pw + 9)}" y="${n(y(v, true) + f * .36)}" ${redup}>${v}</text>`).join('');
+        o += X.hasil.map(t => {
+            const isi = X.hari ? tanggal(t).slice(0, 5) : b - a > 1.5 * HARI && new Date(t).getHours() === 0 ? tanggal(t).slice(0, 5) : jam(t);
+            return `<path d="M${n(x(t))} ${n(T)}v${n(ph)}" stroke="var(--sd-grid)" opacity=".7"/><text x="${n(Math.min(w - f * 1.6, x(t)))}" y="${n(nol + f + 9)}" text-anchor="middle" ${redup}>${isi}</text>`;
+        }).join('');
+        if (kecil || !S.sembunyi.has(DOWN.id)) o += pita(baris.map(r => [x(r[0]), x(r[0] + D.bucket * 1000), r[2] ?? 0]), T, ph, DOWN.warna);
 
-        o += `<path d="M${L} ${n(nol)}h${pw}" stroke="${DOWN.warna}"/>`;
-
-        // garis selalu menyatu: waktu tanpa data disambung ke titik berikutnya
-        let titik = '';
-        tampil.forEach((s, ke) => {
+        // kanal utama digambar paling dulu; waktu tanpa data disambung ke titik berikutnya
+        tampil.forEach((s) => {
             const p = [];
-            let tinggi = null, rendah = null;
             baris.forEach(r => {
                 const v = s.ambil(r);
                 if (v === null) return;
                 p.push([x(r[0]), y(v, s.kanan)]);
-                if (tinggi === null || v > tinggi[1]) tinggi = [r[0], v];
-                if (rendah === null || v <= rendah[1]) rendah = [r[0], v];
             });
-            const warna = s.k.warna;
-            if (p.length) {
-                const d = 'M' + p.map(q => n(q[0]) + ' ' + n(q[1])).join('L');
-                if (s.k.id === KANAL[0].id) o += `<path d="${d}L${n(p[p.length - 1][0])} ${n(nol)}L${n(p[0][0])} ${n(nol)}Z" fill="${warna}" opacity=".25"/>`;
-                o += p.length > 1 ? `<path d="${d}" fill="none" stroke="${warna}" stroke-width="${rapat ? 1.1 : 1.5}" stroke-linejoin="round"/>` : `<circle cx="${n(p[0][0])}" cy="${n(p[0][1])}" r="1.5" fill="${warna}"/>`;
-            }
-            if (!tinggi) return;
-            titik += [tinggi, rendah].map(q => `<circle cx="${n(x(q[0]))}" cy="${n(y(q[1], s.kanan))}" r="${rapat ? 2 : 3}" fill="${warna}"/>`).join('');
-            if (s.k.id === DOWN.id || tampil.findIndex(q => q.k.id !== DOWN.id) !== ke) return;
-            // Max & Min seri utama, dengan kotak tembus di belakang tulisan
-            const tulis = (awal, [t, v], py) => {
-                const isi = awal + angka(v, v > 0 && v < 10 ? 2 : v > 0 && v < 100 ? 1 : 0) + ' ' + s.k.satuan;
-                const l = isi.length * f * .52 + 8, px = Math.min(L + pw - l / 2 - 2, Math.max(L + l / 2 + 2, x(t)));
-                py = Math.min(T + ph - 4, Math.max(T + f + 2, py));
-                return `<rect x="${n(px - l / 2)}" y="${n(py - f)}" width="${n(l)}" height="${f + 3}" fill="var(--sd-plot)" opacity=".72"/><text x="${n(px)}" y="${n(py)}" text-anchor="middle">${isi}</text>`;
-            };
-            if (rendah[1] < tinggi[1]) titik += tulis('Min: ', rendah, y(rendah[1], s.kanan) + f + 5);
-            titik += tulis('Max: ', tinggi, y(tinggi[1], s.kanan) - (rapat ? 5 : 8));
+            if (!p.length) return;
+            const warna = s.k.warna, d = halus(p);
+            // kanal oranye hanya garis, supaya isiannya tetap satu nada
+            if (warna !== 'var(--sd-3)') o += `<path d="${d}L${n(p[p.length - 1][0])} ${n(nol)}L${n(p[0][0])} ${n(nol)}Z" fill="${warna}" opacity=".13"/>`;
+            o += `<path d="${d}" fill="none" stroke="${warna}" stroke-width="${rapat ? 1.3 : 1.6}" stroke-linejoin="round" stroke-linecap="round"/>`;
         });
-
-        o += `<rect x="${L}" y="${T}" width="${pw}" height="${ph}" fill="none" stroke="var(--sd-bingkai)" stroke-width="1.3"/>`;
-        o += `<path d="M${L + pw} ${T}v${ph}" stroke="${DOWN.warna}" stroke-width="1.5"/>`;
-        o += kanan.hasil.map(([v, l]) => `<path d="M${L + pw} ${n(y(v, true))}h4" stroke="${DOWN.warna}"/><text x="${L + pw + 7}" y="${n(y(v, true) + f * .36)}">${l}</text>`).join('');
-        o += `<text transform="translate(${w - 3} ${T + ph / 2}) rotate(-90)" text-anchor="middle">%</text>`;
-        if (!baris.length) o += `<text x="${L + pw / 2}" y="${T + ph / 2 + 4}" text-anchor="middle" style="fill:var(--sd-redup)">No data</text>`;
-        return `<svg viewBox="0 0 ${w} ${h}" font-size="${f}" style="fill:var(--sd-teks)" role="img" aria-label="Graph ${JUDUL[rentang]}">${o}${titik}</svg>`;
+        if (!baris.length) o += `<text x="${n(L + pw / 2)}" y="${n(T + ph / 2 + 4)}" text-anchor="middle" ${redup}>No data</text>`;
+        if (!kecil) ukuran = { baris, tampil, x, y, w, T, ph };
+        return `<svg viewBox="0 0 ${w} ${n(h)}" font-size="${f}" style="fill:var(--sd-teks)" role="img" aria-label="Graph ${JUDUL[rentang]}">${o}${kecil ? '' : '<g class="sd-tanda"></g>'}</svg>`;
     }
 
-    // jarum & cincin: skala 0 sampai nilai tertinggi yang pernah tercatat (persen: sampai 100)
-    function meter(v, maks, satuan, besar) {
+    // garis bantu dan nilai saat grafik besar ditunjuk kursor / disentuh; tetap di tempatnya saat data live masuk
+    let kursor = null;
+    function tunjuk() {
+        const tip = $('sdTip'), tanda = document.querySelector('.sd-tanda'), g = $('sdGrafik');
+        if (!tip || !tanda) return;
+        const U = ukuran;
+        tip.hidden = kursor === null || !U.baris.length;
+        if (tip.hidden) { tanda.innerHTML = ''; return; }
+        const k = g.getBoundingClientRect(), px = (kursor - k.left) / k.width * U.w;
+        const r = U.baris.reduce((s, q) => Math.abs(U.x(q[0]) - px) < Math.abs(U.x(s[0]) - px) ? q : s), gx = U.x(r[0]);
+        tanda.innerHTML = `<path d="M${gx.toFixed(1)} ${U.T}v${U.ph.toFixed(1)}" stroke="var(--sd-redup)" stroke-dasharray="4 4"/>` +
+            U.tampil.filter(s => s.ambil(r) !== null).map(s => bulat(gx, U.y(s.ambil(r), s.kanan), 4, s.k.warna, 'var(--sd-kartu)')).join('');
+        const detail = [...U.tampil.map(s => [s.k, s.ambil(r)]), ...(S.sembunyi.has(DOWN.id) ? [] : [[DOWN, r[2]]])];
+        tip.innerHTML = `<small>${tanggal(r[0])} ${jam(r[0], S.tab === 'live')}</small>` + detail.map(([c, v]) => `<div><i style="background:${c.warna}"></i>${aman(c.nama)}<b>${nilai(v, c.satuan) || '-'}</b></div>`).join('');
+        const kiri = gx / U.w * k.width;
+        tip.style.left = Math.max(0, kiri + 16 + tip.offsetWidth > k.width ? kiri - 16 - tip.offsetWidth : kiri + 16) + 'px';
+    }
+    ['pointermove', 'pointerdown'].forEach(j => $('sd').addEventListener(j, e => {
+        const x = e.target.closest('#sdGrafik') ? e.clientX : null;
+        if (x === kursor) return;
+        kursor = x;
+        tunjuk();
+    }));
+    $('sd').addEventListener('pointerleave', () => { kursor = null; tunjuk(); });
+
+    // cincin: skala 0 sampai nilai tertinggi yang pernah tercatat (persen: sampai 100)
+    function meter(v, maks, { satuan, warna }, besar) {
         const bagian = maks > 0 && v !== null ? Math.min(1, Math.max(0, v / maks)) : 0;
-        const sudut = (225 - 270 * bagian) * Math.PI / 180;
-        const px = (r, s) => (80 + r * Math.cos(s)).toFixed(1) + ' ' + (74 - r * Math.sin(s)).toFixed(1);
-        const s0 = 225 * Math.PI / 180, s1 = -45 * Math.PI / 180;
-        return `<svg viewBox="0 0 160 ${besar ? 165 : 148}" aria-hidden="true">
-            <path d="M${px(72, s0)}A72 72 0 1 1 ${px(72, s1)}L${px(43, s1)}A43 43 0 1 0 ${px(43, s0)}Z" fill="#b4cc38"/>
-            <path d="M${px(76, sudut)}L${px(5, sudut + Math.PI / 2)}L${px(8, sudut + Math.PI)}L${px(5, sudut - Math.PI / 2)}Z" fill="var(--sd-teks)" stroke="var(--sd-teks)" stroke-width="2" stroke-linejoin="round"/>
-            ${besar ? `<text x="28" y="152" text-anchor="middle" font-size="11" style="fill:var(--sd-teks)">0</text><text x="158" y="152" text-anchor="end" font-size="11" style="fill:var(--sd-teks)">${maks === null ? '' : nilai(maks, satuan)}</text>` : ''}
+        const busur = (panjang, warna) => `<circle cx="80" cy="76" r="60" fill="none" stroke="${warna}" stroke-width="${besar ? 13 : 18}" stroke-linecap="round" pathLength="100" stroke-dasharray="${panjang.toFixed(2)} 100" transform="rotate(135 80 76)"/>`;
+        const isi = nilai(v, satuan) || 'No data';
+        return `<svg viewBox="0 0 160 ${besar ? 150 : 144}" aria-hidden="true">${busur(75, 'var(--sd-grid)')}${bagian > 0 ? busur(75 * bagian, warna) : ''}
+            ${besar ? `<text x="80" y="83" text-anchor="middle" font-weight="700" font-size="${Math.min(24, 98 / (isi.length * .56)).toFixed(1)}" style="fill:var(--sd-teks)">${isi}</text>
+            <text x="37" y="146" text-anchor="middle" font-size="11" style="fill:var(--sd-redup)">0</text><text x="123" y="146" text-anchor="middle" font-size="11" style="fill:var(--sd-redup)">${maks === null ? '' : nilai(maks, satuan)}</text>` : ''}
         </svg>`;
     }
 
@@ -194,7 +196,7 @@
         const nk = i => k ? k.kanal[i] : [null, null, null];
         const kotak = i => {
             const [akhir, , maks] = nk(i);
-            return `${KANAL[i].nama}<p>${nilai(akhir, KANAL[i].satuan) || 'No data'}</p>${meter(akhir, KANAL[i].satuan === '%' ? 100 : maks, KANAL[i].satuan, i === 0)}`;
+            return `${KANAL[i].nama}${i ? `<p>${nilai(akhir, KANAL[i].satuan) || 'No data'}</p>` : ''}${meter(akhir, KANAL[i].satuan === '%' ? 100 : maks, KANAL[i], i === 0)}`;
         };
         const kecil = KANAL.slice(1).map((_, i) => `<div>${kotak(i + 1)}</div>`);
         while (kecil.length < 2) kecil.push('<div></div>');
@@ -207,7 +209,7 @@
         </tbody></table></div>`;
 
         $('sdIsi').innerHTML = `<div class="sd-ov">
-            <div class="sd-meter"><div class="is-utama">${kotak(0)}</div>${kecil.join('')}<div class="is-lebar"></div><div class="is-lebar"></div></div>
+            <div class="sd-meter-wadah"><div class="sd-meter"><div class="is-utama">${kotak(0)}</div>${kecil.join('')}<div class="is-lebar"></div><div class="is-lebar"></div></div></div>
             <div>${tabel}</div>
             <div class="sd-mini-wadah">
                 ${Object.keys(JUDUL).map(r => `<div class="sd-mini" data-buka="${r}" role="button" tabindex="0" title="${JUDUL[r]}"><div class="sd-kosong">${kata('Memuat data...')}</div></div>`).join('')}
@@ -221,8 +223,8 @@
     function gambarMini(r) {
         const m = document.querySelector(`[data-buka="${r}"]`);
         if (!m || !S.data[r]) return;
-        const w = Math.max(240, Math.round(m.clientWidth - 6)); // 6 = jarak tepi .sd-mini
-        m.innerHTML = r === 'live' ? grafik(r, w, Math.max(168, Math.min(260, w * .3)), true) : grafik(r, w, Math.max(112, Math.min(210, w * .24)), true);
+        const w = Math.max(240, Math.round(m.clientWidth - 28)); // 28 = jarak tepi .sd-mini
+        m.innerHTML = r === 'live' ? grafik(r, w, Math.max(180, Math.min(270, w * .3)), true) : grafik(r, w, Math.max(150, Math.min(230, w * .25)), true);
     }
 
     // lebar berubah (layar diputar, jendela diubah, sidebar dibuka / ditutup): digambar ulang, tulisannya tidak ikut mengecil
@@ -245,7 +247,7 @@
             return;
         }
         $('sdIsi').innerHTML = `<div class="sd-besar">
-                <div id="sdGrafik"></div>
+                <div class="sd-bidang"><div id="sdGrafik"></div><div class="sd-tip" id="sdTip" hidden></div></div>
                 <div class="sd-catat"><span>Management NOC</span><span id="sdWaktu">${keterangan(r)}</span></div>
                 <div class="sd-nav">${[['awal', '«', 'Ke data paling awal'], ['mundur', '‹', 'Geser ke kiri'], ['besar', '+', 'Perbesar'], ['reset', '×', 'Tampilan awal'], ['kecil', '-', 'Perkecil'], ['maju', '›', 'Geser ke kanan'], ['akhir', '»', 'Ke data terbaru']].map(([a, t, j]) => `<button type="button" data-nav="${a}" title="${kata(j)}" aria-label="${kata(j)}">${t}</button>`).join('')}</div>
                 <div class="sd-pilih">
@@ -260,9 +262,10 @@
 
     function gambarBesar() {
         const D = S.data[S.tab];
-        // selebar tempatnya; makin lebar, makin tinggi. Tab bertanggal butuh ruang lebih untuk tulisan tegaknya
+        // selebar tempatnya; makin lebar, makin tinggi
         const w = Math.max(280, $('sdGrafik').clientWidth || 830);
-        $('sdGrafik').innerHTML = grafik(S.tab, w, Math.max(270, Math.min(400, w * .27)) + (S.tab === 'live' || S.tab === '24h' ? 0 : 20), false);
+        $('sdGrafik').innerHTML = grafik(S.tab, w, Math.max(270, Math.min(400, w * .27)), false);
+        tunjuk();
         const [a, b] = S.jendela || [D.dari, D.sampai];
         document.querySelectorAll('[data-nav]').forEach(t => t.disabled = {
             awal: a <= D.dari, mundur: a <= D.dari, akhir: b >= D.sampai, maju: b >= D.sampai,

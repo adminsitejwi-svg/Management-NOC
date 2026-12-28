@@ -1,5 +1,7 @@
 <?php
 
+use App\Services\Pemantauan\Judul;
+
 /*
  * Isi sidebar. Menu tanpa 'route' membuka halaman "Segera hadir"; setelah halamannya jadi,
  * cukup tambahkan 'route' => 'nama.route'. Alamat halaman diambil dari 'nama', kecuali ada 'slug'.
@@ -8,14 +10,25 @@
  * 'admin' => true: hanya untuk Administrator dan tidak bisa dibagikan lewat Hak Akses.
  * Halaman baru otomatis muncul di Hak Akses; sampai dicentang, hanya Administrator yang bisa membukanya.
  * Hak akses disimpan memakai slug, jadi jangan mengganti 'nama' tanpa menambahkan 'slug' lama.
- * 'anak' membuat sub menu yang bisa dibuka-tutup.
- * 'kecuali' => 'pola.rute*': menu tidak ikut menyala di rute itu, karena rute itu punya menu sendiri.
+ * 'anak' membuat sub menu yang bisa dibuka-tutup; isinya boleh punya 'anak' lagi.
+ * 'kecuali' => 'pola.rute*' (atau daftar pola): menu tidak ikut menyala di rute itu, karena rute itu punya menu sendiri.
+ * 'tujuan' + 'parameter': beberapa menu memakai 'route' yang sama; alamatnya route(tujuan, parameter), dan yang menyala
+ * hanya yang parameternya sama dengan data halaman yang sedang dibuka.
  */
 return [
     'Main Menu' => [
         ['nama' => 'Dashboard', 'ikon' => 'dasbor', 'route' => 'dashboard'],
         // Slug baru: centang lama dibuat sewaktu halamannya masih "Coming soon". Isinya data jaringan & pelanggan, jadi dibuka lagi lewat Hak Akses.
-        ['nama' => 'Network Monitoring', 'ikon' => 'denyut', 'route' => 'pemantauan', 'jadi' => true, 'slug' => 'pemantauan-jaringan'],
+        [
+            'nama' => 'Network Monitoring', 'ikon' => 'denyut', 'jadi' => true,
+            'anak' => [
+                // Slug semuanya sengaja sama: satu centang di Hak Akses, seperti sebelum dipisah di sidebar.
+                ['nama' => 'Device Monitoring', 'jadi' => true, 'anak' => array_map(fn (string $pt, string $nama) => [
+                    'nama' => $nama, 'route' => 'pemantauan', 'kecuali' => 'pemantauan.zte*', 'tujuan' => 'pemantauan.pt', 'parameter' => ['pt' => $pt], 'jadi' => true, 'slug' => 'pemantauan-jaringan',
+                ], array_keys(Judul::PT), Judul::PT)],
+                ['nama' => 'NetMon ZTE', 'route' => 'pemantauan.zte', 'jadi' => true, 'slug' => 'pemantauan-jaringan'],
+            ],
+        ],
         // Slug baru dengan alasan yang sama.
         ['nama' => 'Network Topology', 'ikon' => 'bola', 'route' => 'topologi', 'jadi' => true, 'slug' => 'topologi-jaringan'],
         // Slug baru dengan alasan yang sama.
@@ -33,7 +46,16 @@ return [
             ],
         ],
         // Slug baru dengan alasan yang sama.
-        ['nama' => 'Traffic Analytics', 'ikon' => 'grafik', 'route' => 'trafik', 'jadi' => true, 'slug' => 'analisis-trafik'],
+        [
+            'nama' => 'Traffic Analytics', 'ikon' => 'grafik', 'jadi' => true,
+            'anak' => [
+                // Slug keempatnya sengaja sama: satu centang di Hak Akses, seperti sebelum dipisah di sidebar.
+                ['nama' => 'Traffic Monitoring', 'route' => 'trafik', 'kecuali' => ['trafik.nms*', 'trafik.layar*', 'trafik.alert*'], 'jadi' => true, 'slug' => 'analisis-trafik'],
+                ['nama' => 'NMS Management', 'route' => 'trafik.nms', 'jadi' => true, 'slug' => 'analisis-trafik'],
+                ['nama' => 'Screen', 'route' => 'trafik.layar', 'jadi' => true, 'slug' => 'analisis-trafik'],
+                ['nama' => 'Alert', 'route' => 'trafik.alert', 'jadi' => true, 'slug' => 'analisis-trafik'],
+            ],
+        ],
         ['nama' => 'SLA Management', 'ikon' => 'perisai'],
     ],
     'Operations' => [

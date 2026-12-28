@@ -102,7 +102,7 @@ html:has(#dialog-onu[open]) { overflow: hidden; scrollbar-gutter: stable; }
 [data-tema="gelap"] .onu-kartu [data-mutu="sangat"] { color: #f87171; }
 [data-tema="gelap"] .onu-kartu [data-mutu="kuat"] { color: #f472b6; }
 .onu-kartu small { display: block; color: var(--p-redup); font-size: 11px; line-height: 1.5; }
-.onu-grafik { position: relative; height: 300px; padding: 14px; border: 1px solid var(--gfx-garis); border-radius: 6px; background: var(--gfx-panel); }
+.onu-grafik { position: relative; height: 320px; }
 .onu-grafik canvas { transition: opacity .2s; }
 .onu-kosong, .onu-muat { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0; padding: 0 16px; color: var(--gfx-redup); font-size: 14px; pointer-events: none; }
 .onu-muat { display: none; color: var(--gfx-teks); font-size: 13px; font-weight: 700; }
