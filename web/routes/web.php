@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AksesPerangkatController;
 use App\Http\Controllers\AlertController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\BahasaController;
@@ -206,6 +207,15 @@ Route::middleware(['auth', KeluarOtomatis::class, KeluarSaatDitutup::class, Peri
         Route::get('/gangguan', 'gangguan')->name('dude.gangguan');
         Route::get('/riwayat/{layanan}/{rentang}', 'riwayat')->whereNumber('layanan')->whereAlpha('rentang')->name('dude.riwayat');
         Route::get('/ikon/{nama}', 'ikon')->where('nama', '[\w .-]+')->name('dude.ikon');
+    });
+
+    Route::prefix('device-access')->controller(AksesPerangkatController::class)->group(function () {
+        Route::get('/', 'index')->name('akses-perangkat');
+        Route::post('/simpan', 'simpan')->name('akses-perangkat.simpan');
+        Route::post('/hapus', 'hapus')->name('akses-perangkat.hapus');
+        Route::post('/kolom', 'simpanKolom')->name('akses-perangkat.kolom');
+        Route::post('/kolom/hapus', 'hapusKolom')->name('akses-perangkat.kolom.hapus');
+        Route::post('/password', 'password')->middleware('throttle:30,1,akses-password')->name('akses-perangkat.password');
     });
 
     Route::prefix('incident-management')->controller(InsidenController::class)->group(function () {

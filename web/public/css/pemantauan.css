@@ -67,25 +67,41 @@
 .pantau-isi .tabel-gulir { max-height: max(320px, calc(100dvh - 220px)); overflow: auto; }
 .pantau-isi .tabel-gulir thead th { position: sticky; top: 0; z-index: 2; border-radius: 0; background: linear-gradient(var(--lembut), var(--lembut)), var(--melayang); }
 .pantau-pohon .cari-tabel { width: 100%; height: 38px; }
+.pohon { --baris: 32px; overflow-x: auto; }
 .pohon ul { margin: 0; padding: 0; list-style: none; }
-.pohon ul ul { display: none; margin-left: 13px; padding-left: 7px; border-left: 1px solid var(--garis); }
+.pohon ul ul { display: none; margin-left: 21px; }
 .pohon .terbuka > ul { display: block; }
-.pohon-grup > div { display: flex; align-items: center; }
-.pohon-buka { display: grid; place-items: center; flex: none; width: 26px; height: 38px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--redup); cursor: pointer; }
+/* Sub judul bisa sangat dalam: pohon digulir ke samping, bukan dipersempit. */
+.pohon-grup > div, .pohon li:not(.pohon-grup) > .pohon-item { display: flex; align-items: center; width: max-content; min-width: 100%; border-radius: 8px; }
+.pohon-grup > div:hover, .pohon li:not(.pohon-grup) > .pohon-item:hover { background: var(--isi); }
+/* Kotak + (tertutup) / - (terbuka); area kliknya lebih besar dari kotaknya. */
+.pohon-buka { position: relative; z-index: 1; display: flex; align-items: center; flex: none; width: 25px; min-height: var(--baris); padding: 0 6px 0 8px; border: 0; border-radius: 6px; background: none; cursor: pointer; }
+.pohon-buka::before { content: ""; box-sizing: border-box; width: 11px; height: 11px; border: 1px solid #868686; background: linear-gradient(#777, #777) center / 5px 1px no-repeat, linear-gradient(#777, #777) center / 1px 5px no-repeat #fff; }
+.terbuka > div > .pohon-buka::before { background: linear-gradient(#777, #777) center / 5px 1px no-repeat #fff; }
 .pohon-buka:disabled { visibility: hidden; }
-.pohon-buka svg { width: 15px; height: 15px; transition: transform .15s; }
-.terbuka > div > .pohon-buka svg { transform: rotate(90deg); }
-.pohon-item { display: flex; flex: 1; align-items: center; gap: 8px; width: 100%; min-width: 0; min-height: 38px; padding: 5px 8px; border: 0; border-radius: 8px; background: none; color: var(--tinta); font: inherit; font-size: 13.5px; text-align: left; cursor: pointer; }
-.pohon-item:hover { background: var(--isi); }
-.pohon-item[aria-current] { background: color-mix(in srgb, var(--utama) 12%, transparent); color: var(--utama-teks); font-weight: 600; }
-.pohon-item > svg { flex: none; width: 18px; height: 18px; color: var(--redup); }
+/* Garis penghubung: lurus lewat tengah kotak + / -, berhenti di isi terakhir. */
+.pohon ul ul > li { position: relative; }
+.pohon ul ul > li::before { content: ""; position: absolute; top: 0; bottom: 0; left: 13px; width: 1px; background: var(--redup); opacity: .45; pointer-events: none; }
+.pohon ul ul > li:last-child::before { bottom: auto; height: calc(var(--baris) / 2); }
+.pohon ul ul > li:not(.pohon-grup):last-child::before { height: 50%; }
+.pohon-item { display: flex; flex: 1; align-items: center; gap: 6px; min-width: 0; min-height: var(--baris); padding: 6px 8px 6px 0; border: 0; background: none; color: var(--tinta); font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
+.pohon-item[data-jenis="pt"] { font-size: 12px; font-weight: 800; letter-spacing: .2px; }
+.pohon-item[data-jenis="device"] { padding-left: 26px; font-size: 12.5px; }
+.pohon-item > svg { flex: none; width: 15px; height: 15px; color: var(--redup); }
+.pohon-item > .ikon-judul { shape-rendering: crispEdges; }
 .pohon-item[data-status="Up"] > svg { color: var(--baik); }
 .pohon-item[data-status="Down"] > svg { color: var(--bahaya); }
 .pohon-item[data-status="Unknown"] > svg { color: var(--waspada); }
-.pohon-item > span { flex: 1; min-width: 0; overflow-wrap: anywhere; line-height: 1.35; }
-.pohon-item small { display: block; color: var(--redup); font-size: 12px; font-weight: 400; }
-.pohon-item em { flex: none; min-width: 22px; padding: 1px 7px; border-radius: 99px; background: var(--isi); color: var(--redup); font-size: 12px; font-style: normal; font-weight: 600; text-align: center; }
-.pohon-item em.ada-down { background: color-mix(in srgb, var(--bahaya) 15%, transparent); color: var(--bahaya); }
+.pohon-item > span { flex: 1; min-width: 0; max-width: 190px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.5; }
+.pohon-item small { display: block; overflow: hidden; margin-top: 1px; color: var(--redup); font: 400 11px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; text-overflow: ellipsis; }
+.pohon-item em { flex: none; min-width: 22px; padding: 0 6px; border-radius: 99px; background: var(--isi); color: var(--redup); font-size: 11px; font-style: normal; font-weight: 700; letter-spacing: 0; line-height: 1.5; text-align: center; }
+/* Yang dipilih: satu baris penuh biru, termasuk kotak + / -. */
+.pohon-grup > div:has(> [aria-current]), .pohon li:not(.pohon-grup) > .pohon-item[aria-current] { background: linear-gradient(135deg, #4f8cff, #2f6bff); }
+.pohon-item[aria-current], .pohon-item[aria-current] > svg { color: #fff; }
+.pohon-item[aria-current] > .ikon-judul { color: #1e293b; }
+.pohon-item[aria-current] small { color: rgb(255 255 255 / .85); }
+.pohon-item[aria-current] em { background: rgb(255 255 255 / .25); color: #fff; }
+.pohon-item em.ada-down { background: #dc2626; color: #fff; }
 
 .pantau-kop { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 16px; }
 .pantau-kop h2 { flex: 1 1 200px; min-width: 0; }
@@ -97,7 +113,7 @@
 .kartu-nama { display: flex; flex: 1; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; min-height: 44px; padding: 0 8px; border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
 .kartu-nama:hover strong { color: var(--utama-teks); }
 .kartu-nama strong { font-weight: 600; overflow-wrap: anywhere; min-width: 0; }
-.kartu-nama svg { flex: none; width: 20px; height: 20px; color: var(--utama-teks); }
+.kartu-nama svg { flex: none; width: 22px; height: 22px; color: var(--redup); }
 .pantau-kosong { padding: 36px 16px; border: 1px dashed var(--garis); border-radius: 12px; text-align: center; }
 .pantau-kosong p { margin: 0 0 16px; color: var(--redup); }
 
@@ -196,7 +212,7 @@
     .kartu-judul li { flex-wrap: wrap; }
     .kartu-judul .aksi-baris { width: 100%; justify-content: flex-end; }
     .pantau .aksi-baris .tombol { width: 44px; min-height: 44px; }
-    .pohon-item, .pohon-buka { min-height: 44px; }
+    .pohon { --baris: 44px; }
     .sensor-chip button { min-height: 40px; }
     .pantau-form :is(input:not([type="checkbox"], [type="radio"]), select, textarea), .pantau .pilih { font-size: 16px; }
     }

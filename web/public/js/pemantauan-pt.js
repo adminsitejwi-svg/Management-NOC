@@ -13,17 +13,25 @@
     const termasuk = (j, dipilih) => dipilih === 0 || j === dipilih || Boolean(judul.get(j)?.leluhur.includes(dipilih));
     const isiJudul = (j) => [...device.values()].filter((d) => termasuk(d.judul, j));
 
+    // Ikon PT, judul, dan sub judul: gambar piksel 15 x 15, sama dengan Device Monitoring di dev.jwi.id.
+    const IKON_JUDUL = '<svg class="ikon-judul" viewBox="0 0 15 15" aria-hidden="true">'
+        + '<path fill="none" stroke="currentColor" d="M.5 5V.5h10V3"/>'
+        + '<path fill="#fff" d="M4 4h11v6H4z"/><path fill="none" stroke="currentColor" d="M4.5 8V4.5h10v5H13"/>'
+        + '<path fill="#e58fb0" d="M6 6h5v2H6z"/><path fill="#b5b5b5" d="M12 6h1v2h-1z"/>'
+        + '<path fill="#fff" stroke="currentColor" d="M.5 9.5h10v5H.5z"/>'
+        + '<path fill="#b0607f" d="M2 11h3v2H2z"/><path fill="#8f8f8f" d="M7 11h2v2H7z"/></svg>';
+
     // ===== Pohon =====
     const cabang = (induk) => {
-        const isi = anakDari(induk).map((j) => grup('judul', j.id, ikon('folder'), j.nama, cabang(j.id)))
+        const isi = anakDari(induk).map((j) => grup('judul', j.id, j.nama, cabang(j.id)))
             .concat([...device.values()].filter((d) => d.judul === induk).map((d) =>
-                `<li><button type="button" class="pohon-item" data-jenis="device" data-id="${d.id}">${ikonGrup(d.grup)}<span>${aman(d.hostname)}<small>${aman(d.ip)}</small></span></button></li>`));
+                `<li><button type="button" class="pohon-item" data-jenis="device" data-id="${d.id}" title="${aman(d.hostname)} - ${aman(d.ip)}">${ikonGrup(d.grup)}<span>${aman(d.hostname)}<small>${aman(d.ip)}</small></span></button></li>`));
         return isi.length ? `<ul>${isi.join('')}</ul>` : '';
     };
-    const grup = (jenis, nomor, gambar, nama, isi) => `<li class="pohon-grup"><div>
-        <button type="button" class="pohon-buka" aria-expanded="false" aria-label="${aman(kata('Buka atau tutup isi :nama', { nama }))}"${isi ? '' : ' disabled'}>${ikon('kanan')}</button>
-        <button type="button" class="pohon-item" data-jenis="${jenis}" data-id="${nomor}" title="${aman(nama)}">${gambar}<span>${aman(nama)}</span><em></em></button></div>${isi}</li>`;
-    pohon.innerHTML = `<ul>${grup('pt', 0, ikon('gedung'), data.namaPt, cabang(0))}</ul>`;
+    const grup = (jenis, nomor, nama, isi) => `<li class="pohon-grup"><div>
+        <button type="button" class="pohon-buka" aria-expanded="false" aria-label="${aman(kata('Buka atau tutup isi :nama', { nama }))}"${isi ? '' : ' disabled'}></button>
+        <button type="button" class="pohon-item" data-jenis="${jenis}" data-id="${nomor}" title="${aman(nama)}">${IKON_JUDUL}<span>${aman(nama)}</span><em></em></button></div>${isi}</li>`;
+    pohon.innerHTML = `<ul>${grup('pt', 0, data.namaPt, cabang(0))}</ul>`;
 
     const buka = (li, ya) => {
         li.classList.toggle('terbuka', ya);
@@ -145,7 +153,7 @@
             return `<h3>${kata(nomor ? 'Daftar Sub Judul' : 'Daftar Judul')}</h3><ul class="kartu-judul">${isi.map((j) => {
                 const sub = anakDari(j.id).length;
                 const n = isiJudul(j.id).length;
-                return `<li><button type="button" class="kartu-nama" data-aksi="buka" data-id="${j.id}">${ikon('folder')}<strong>${aman(j.nama)}</strong>
+                return `<li><button type="button" class="kartu-nama" data-aksi="buka" data-id="${j.id}">${IKON_JUDUL}<strong>${aman(j.nama)}</strong>
                     ${sub ? `<span class="lencana">${kata(':n sub judul', { n: sub })}</span>` : ''}${n ? `<span class="lencana lencana-biru">${kata(':n device', { n })}</span>` : ''}</button>
                     <span class="aksi-baris">${tombol('device-baru', 'tambah', 'Tambah Device', j.id)}${tombol('sub-baru', 'folder-tambah', 'Tambah Sub Judul', j.id)}${tombol('judul-ubah', 'ubah', 'Ubah', j.id)}${tombol('judul-hapus', 'sampah', 'Hapus', j.id, 'tombol-bahaya')}</span></li>`;
             }).join('')}</ul>`;

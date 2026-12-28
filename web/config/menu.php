@@ -70,6 +70,7 @@ return [
         ['nama' => 'Escalation Matrix', 'ikon' => 'papan'],
         // Slug baru dengan alasan yang sama.
         ['nama' => 'The Dude Senior', 'ikon' => 'jaringan', 'route' => 'dude', 'jadi' => true, 'slug' => 'the-dude'],
+        ['nama' => 'Device Access', 'ikon' => 'anak-kunci', 'route' => 'akses-perangkat', 'jadi' => true, 'slug' => 'akses-perangkat'],
         [
             'nama' => 'Downtime All Customer', 'ikon' => 'jam', 'baru' => true,
             'anak' => [

@@ -58,6 +58,7 @@
         @case('lipat') <rect x="4" y="5" width="16" height="14" rx="2"/><path d="M9 5v14M15 10l-2 2 2 2"/> @break
         @case('orang-atur') <circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.5 2.5-6 6-6 1 0 1.8.2 2.6.5"/><circle cx="17" cy="17" r="2"/><path d="M17 13v1.5M17 19.5V21M13 17h1.5M19.5 17H21"/> @break
         @case('kunci') <rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4M12 15v2"/> @break
+        @case('anak-kunci') <path d="M16.555 3.843l3.602 3.602a2.877 2.877 0 0 1 0 4.069l-2.643 2.643a2.877 2.877 0 0 1 -4.069 0l-.301 -.301l-6.558 6.558a2 2 0 0 1 -1.239 .578l-.175 .008h-1.172a1 1 0 0 1 -.993 -.883l-.007 -.117v-1.172a2 2 0 0 1 .467 -1.284l.119 -.13l.414 -.414h2v-2h2v-2l2.144 -2.144l-.301 -.301a2.877 2.877 0 0 1 0 -4.069l2.643 -2.643a2.877 2.877 0 0 1 4.069 0zM15 9h.01"/> @break
         @case('sampah') <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/> @break
         @case('kartu') <rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.4-1.4 1.5-2 3-2s2.6.6 3 2M15 10h3M15 14h3"/> @break
         @case('permata') <path d="M7 4h10l4 5-9 11L3 9ZM3 9h18M9 9l3 11 3-11-3-5Z"/> @break
