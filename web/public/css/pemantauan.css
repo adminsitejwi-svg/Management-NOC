@@ -89,9 +89,6 @@
 .pohon-item[data-jenis="device"] { padding-left: 26px; font-size: 12.5px; }
 .pohon-item > svg { flex: none; width: 15px; height: 15px; color: var(--redup); }
 .pohon-item > .ikon-judul { shape-rendering: crispEdges; }
-.pohon-item[data-status="Up"] > svg { color: var(--baik); }
-.pohon-item[data-status="Down"] > svg { color: var(--bahaya); }
-.pohon-item[data-status="Unknown"] > svg { color: var(--waspada); }
 .pohon-item > span { flex: 1; min-width: 0; max-width: 190px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.5; }
 .pohon-item small { display: block; overflow: hidden; margin-top: 1px; color: var(--redup); font: 400 11px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; text-overflow: ellipsis; }
 .pohon-item em { flex: none; min-width: 22px; padding: 0 6px; border-radius: 99px; background: var(--isi); color: var(--redup); font-size: 11px; font-style: normal; font-weight: 700; letter-spacing: 0; line-height: 1.5; text-align: center; }

@@ -31,8 +31,6 @@ window.Pantau = (() => {
 
     const LENCANA = { Up: 'baik', Down: 'bahaya', Unknown: 'waspada' };
     const lencana = (status) => `<span class="lencana${LENCANA[status] ? ` lencana-${LENCANA[status]}` : ''}">${aman(status)}</span>`;
-    const IKON_GRUP = { Backbone: 'jaringan', Firewall: 'perisai', OLT: 'server', Router: 'bola', Server: 'database', Switch: 'server' };
-    const ikonGrup = (grup) => ikon(IKON_GRUP[grup] ?? 'layar');
 
     document.querySelectorAll('[data-tutup]').forEach((t) => t.addEventListener('click', () => t.closest('dialog').close()));
 
@@ -277,5 +275,5 @@ window.Pantau = (() => {
         saring();
     }
 
-    return { id, data, kata, bahasa, aman, ikon, ikonGrup, lencana, alamatDevice, ambil, info, device, pendengar, mulaiCek, cek, tabel, ringkasan, ekspor, eksporBaris, tombolDevice, pilihJudul, lokal };
+    return { id, data, kata, bahasa, aman, ikon, lencana, alamatDevice, ambil, info, device, pendengar, mulaiCek, cek, tabel, ringkasan, ekspor, eksporBaris, tombolDevice, pilihJudul, lokal };
 })();

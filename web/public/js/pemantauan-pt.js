@@ -1,6 +1,6 @@
 // Halaman satu PT: pohon judul di kiri; sub judul, device, dan sensornya di kanan.
 (() => {
-    const { id, data, kata, bahasa, aman, ikon, ikonGrup, lencana, alamatDevice, ambil, info, device, pendengar, mulaiCek, tabel, ringkasan, ekspor, pilihJudul } = Pantau;
+    const { id, data, kata, bahasa, aman, ikon, lencana, alamatDevice, ambil, info, device, pendengar, mulaiCek, tabel, ringkasan, ekspor, pilihJudul } = Pantau;
     const judul = new Map(data.judul.map((j) => [j.id, j]));
     const angka = (n) => n.toLocaleString(bahasa);
     const pohon = id('pohon');
@@ -20,12 +20,17 @@
         + '<path fill="#e58fb0" d="M6 6h5v2H6z"/><path fill="#b5b5b5" d="M12 6h1v2h-1z"/>'
         + '<path fill="#fff" stroke="currentColor" d="M.5 9.5h10v5H.5z"/>'
         + '<path fill="#b0607f" d="M2 11h3v2H2z"/><path fill="#8f8f8f" d="M7 11h2v2H7z"/></svg>';
+    // Ikon device: kotak 15 x 8 piksel dengan satu titik merah dan dua abu-abu, sama dengan dev.jwi.id.
+    const IKON_DEVICE = '<svg class="ikon-judul" viewBox="0 0 15 15" aria-hidden="true">'
+        + '<path fill="#fff" stroke="currentColor" d="M.5 4.5h14v7H.5z"/>'
+        + '<path fill="#f0bdd3" d="M2 6h4v4H2z"/><path fill="#e07ba3" d="M3 6h2v4H3zM2 7h4v2H2z"/><path fill="#b02c5e" d="M3 7h2v2H3z"/>'
+        + '<path fill="#c6c9cb" d="M7 6h5v4H7z"/><path fill="#6e7374" d="M7 7h1v2H7zM10 7h2v2h-2z"/></svg>';
 
     // ===== Pohon =====
     const cabang = (induk) => {
         const isi = anakDari(induk).map((j) => grup('judul', j.id, j.nama, cabang(j.id)))
             .concat([...device.values()].filter((d) => d.judul === induk).map((d) =>
-                `<li><button type="button" class="pohon-item" data-jenis="device" data-id="${d.id}" title="${aman(d.hostname)} - ${aman(d.ip)}">${ikonGrup(d.grup)}<span>${aman(d.hostname)}<small>${aman(d.ip)}</small></span></button></li>`));
+                `<li><button type="button" class="pohon-item" data-jenis="device" data-id="${d.id}" title="${aman(d.hostname)} - ${aman(d.ip)}">${IKON_DEVICE}<span>${aman(d.hostname)}<small>${aman(d.ip)}</small></span></button></li>`));
         return isi.length ? `<ul>${isi.join('')}</ul>` : '';
     };
     const grup = (jenis, nomor, nama, isi) => `<li class="pohon-grup"><div>
