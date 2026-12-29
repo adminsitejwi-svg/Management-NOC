@@ -83,7 +83,7 @@ class DowntimeController extends Controller
             'backup_start' => ['nullable', 'required_with:backup_finish', $waktu],
             'backup_finish' => ['nullable', 'required_with:backup_start', $waktu, 'after_or_equal:backup_start'],
         ], [
-            'vendor.in' => __('Pilih vendor dari Data Pelanggan.'),
+            'vendor.in' => __('Pilih vendor dari Data Vendor.'),
             '*.after_or_equal' => __('Finish Time tidak boleh sebelum Start Time.'),
             '*.required_with' => __('Isi Start Time dan Finish Time backup, atau kosongkan keduanya.'),
         ], [

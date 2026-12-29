@@ -171,7 +171,7 @@ class DudeTest extends TestCase
         // Centang lama 'the-dude-senior' dibuat sewaktu halamannya masih "Coming soon", jadi tidak membuka halaman ini.
         $biasa = User::factory()->create(['role_id' => Role::create(['nama' => 'Tamu', 'admin' => false, 'bawaan' => false, 'halaman' => ['dashboard', 'the-dude-senior']])->id]);
         $this->actingAs($biasa)->get('/the-dude')->assertRedirect(route('dashboard'));
-        foreach (['data', 'gangguan', 'riwayat/1/jam', 'ikon/router.svg'] as $x) {
+        foreach (['data', 'toko', 'gangguan', 'riwayat/1/jam', 'ikon/router.svg'] as $x) {
             $this->actingAs($biasa)->getJson('/the-dude/'.$x)->assertForbidden();
         }
         $isi = $this->actingAs($this->admin())->get('/the-dude')->assertOk()->assertSee('Jumlah device yang down')->getContent();
@@ -191,6 +191,34 @@ class DudeTest extends TestCase
         $this->isi();
         $this->getJson('/the-dude/data')->assertOk()->assertJsonPath('struktur.device.1.n', 'TOKO A')->assertJsonPath('status.11.0', 2);
         $this->getJson('/the-dude/data?struktur=s1&status=t0')->assertOk()->assertJsonMissingPath('struktur')->assertJsonPath('status.11.0', 2)->assertJsonPath('info.struktur', 's1');
+    }
+
+    public function test_persen_toko_up_dan_down_di_dashboard(): void
+    {
+        config(['dude.peta_toko' => ['toko a ', 'TOKO B']]);
+        $device = fn (int ...$id) => array_map(fn ($i) => ['i' => $i, 't' => 0, 'o' => $i], $id);
+        Simpanan::tulis('struktur.json', Simpanan::json([
+            'peta' => [9 => ['n' => 'TOKO A'], 8 => ['n' => 'TOKO B'], 7 => ['n' => 'BACKBONE']],
+            // Device 1 ada dua kali di satu map dan juga di map lain: dihitung sekali.
+            'item' => [9 => [...$device(1, 1, 2, 3, 5, 6), ['i' => 90, 't' => 1, 'o' => 4]], 8 => $device(1, 4), 7 => $device(7)],
+            'device' => [1 => ['n' => 'SATU'], 2 => ['n' => 'DUA'], 3 => ['n' => 'TIGA', 'mati' => true], 4 => ['n' => 'EMPAT'], 5 => ['n' => 'LIMA'], 6 => ['n' => 'BELUM'], 7 => ['n' => 'BUKAN TOKO']],
+            'layanan' => [11 => [1, 5, 1], 12 => [2, 5, 1], 13 => [3, 5, 1], 14 => [4, 5, 1], 15 => [4, 6, 1], 16 => [5, 5, 1], 17 => [6, 5, 1], 18 => [7, 5, 1]],
+        ]));
+        // EMPAT masih membalas di satu layanan; BELUM belum pernah diperiksa.
+        Simpanan::tulis('status.json', Simpanan::json([11 => [2, 100], 12 => [1, 50], 13 => [2, 1], 14 => [2, 90], 15 => [1, 80], 16 => [3, 200], 17 => [0, 0], 18 => [2, 300]]));
+        Simpanan::catat(['struktur' => 's1', 'status' => 't1', 'dibaca' => time()]);
+
+        $this->actingAs($this->admin())->getJson('/the-dude/toko')->assertOk()
+            ->assertJsonPath('jumlah', 4)->assertJsonPath('up', 2)->assertJsonPath('down', 2)
+            ->assertJsonPath('peta', [['nama' => 'TOKO A', 'jumlah' => 3, 'up' => 1, 'down' => 2], ['nama' => 'TOKO B', 'jumlah' => 2, 'up' => 1, 'down' => 1]])
+            ->assertJsonPath('down_baru.0', ['nama' => 'LIMA', 'peta' => 'TOKO A', 'sejak' => 200])->assertJsonPath('up_baru.0.nama', 'EMPAT');
+        $this->getJson('/the-dude/toko?versi=s1t1')->assertOk()->assertJsonMissingPath('peta')->assertJsonStructure(['dibaca', 'sekarang']);
+        $this->get('/dashboard')->assertOk()->assertSee('Toko up')->assertSee('data-dasbor-dude', false)->assertDontSee('Uptime jaringan')->assertDontSee('Trafik puncak');
+
+        config(['dude.sandi' => '']);
+        $this->get('/dashboard')->assertOk()->assertSee('Server The Dude belum diatur.')->assertDontSee('data-dasbor-dude', false);
+        $biasa = User::factory()->create(['role_id' => Role::create(['nama' => 'Tamu', 'admin' => false, 'bawaan' => false, 'halaman' => ['dashboard']])->id]);
+        $this->actingAs($biasa)->get('/dashboard')->assertOk()->assertSee('Akun Anda belum diberi akses ke The Dude.')->assertDontSee('data-dasbor-dude', false);
     }
 
     public function test_daftar_gangguan_disaring_dan_diekspor(): void

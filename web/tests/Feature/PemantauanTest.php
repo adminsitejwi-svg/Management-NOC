@@ -80,18 +80,19 @@ class PemantauanTest extends TestCase
             $menyala["/network-monitoring/device/tambah?pt={$pt}"] = route('pemantauan.pt', $pt);
         }
         foreach ($menyala as $alamat => $tujuan) {
-            $isi = $this->get($alamat)->assertOk()->assertSeeInOrder(['Pemantauan Jaringan', 'Device Monitoring', 'class="nav-halaman"', ...array_values(Judul::PT)], false)
+            $isi = $this->get($alamat)->assertOk()->assertSeeInOrder(['Pemantauan Jaringan', 'class="nav-halaman"', ...array_values(Judul::PT)], false)
                 ->assertDontSee('NetMon ZTE')->assertDontSee('Semua Device')->assertDontSee('rahasia-uji')->getContent();
             $sisi = strstr(strstr($isi, '<aside'), '</aside>', true);
             $nav = strstr(strstr($isi, 'class="nav-halaman"'), '</nav>', true);
             foreach ([[$sisi, route('pemantauan')], [$nav, $tujuan]] as [$bagian, $nyala]) {
-                preg_match_all('~<a href="([^"]+)"\s+aria-current="page"~', $bagian, $m);
+                preg_match_all('~<a href="([^"]+)"[^>]*\saria-current="page"~', $bagian, $m);
                 $this->assertSame(array_filter([$nyala]), $m[1], $alamat);
             }
             $this->assertStringNotContainsString(Judul::PT[self::PT], $sisi);
-            $this->assertMatchesRegularExpression('~<details\s+open\s*>\s*<summary title="Pemantauan Jaringan"~', $sisi, $alamat);
+            $this->assertStringNotContainsString('<summary title="Pemantauan Jaringan"', $sisi, $alamat); // langsung, tanpa dropdown
+            $this->assertStringNotContainsString('Device Monitoring', $sisi);
         }
-        $this->get('/hak-akses')->assertSee('Pemantauan Jaringan - Device Monitoring')->assertDontSee('NetMon ZTE');
+        $this->get('/hak-akses')->assertSee('Pemantauan Jaringan')->assertDontSee('Pemantauan Jaringan - ')->assertDontSee('NetMon ZTE');
         $this->get('/network-monitoring/pt/tidak-ada')->assertNotFound();
         $this->get("/network-monitoring/device/{$id}/sensor/999")->assertNotFound();
         $this->get('/network-monitoring/device/999')->assertNotFound();

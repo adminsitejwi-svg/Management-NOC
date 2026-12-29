@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Services\Dude\Server;
 use App\Services\Dude\Simpanan;
+use App\Services\Dude\Toko;
 use App\Services\Pemantauan\Waktu;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -47,6 +48,19 @@ class DudeController extends Controller
         }
 
         return response('{'.implode(',', $isi).'}', 200, ['Content-Type' => 'application/json', 'Cache-Control' => 'no-store']);
+    }
+
+    /** Persen toko up dan down di dashboard. Dihitung ulang hanya kalau versinya berbeda dari yang dipegang browser. */
+    public function toko(Request $request): JsonResponse
+    {
+        Simpanan::bangunkan();
+        $info = Simpanan::data('info.json');
+        $isi = ['sekarang' => time(), 'dibaca' => $info['dibaca'] ?? 0, 'versi' => ($info['struktur'] ?? '').($info['status'] ?? '')];
+        if ($isi['versi'] !== '' && $isi['versi'] !== $request->query('versi')) {
+            $isi += Toko::hitung(Simpanan::data('struktur.json'), Simpanan::data('status.json'));
+        }
+
+        return response()->json($isi)->header('Cache-Control', 'no-store');
     }
 
     public function gangguan(Request $request): JsonResponse|StreamedResponse

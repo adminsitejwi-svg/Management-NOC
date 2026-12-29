@@ -15,16 +15,12 @@
  */
 return [
     'Main Menu' => [
-        ['nama' => 'Dashboard', 'ikon' => 'dasbor', 'route' => 'dashboard'],
+        ['nama' => 'Dashboard', 'ikon' => 'dasbor', 'route' => 'dashboard', 'jadi' => true],
         // Slug baru: centang lama dibuat sewaktu halamannya masih "Coming soon". Isinya data jaringan & pelanggan, jadi dibuka lagi lewat Hak Akses.
-        [
-            'nama' => 'Network Monitoring', 'ikon' => 'denyut', 'jadi' => true,
-            'anak' => [
-                // Pindah PT lewat navbar di dalam halamannya. Slug keduanya sengaja sama: satu centang di Hak Akses.
-                ['nama' => 'Device Monitoring', 'route' => 'pemantauan', 'kecuali' => 'pemantauan.zte*', 'jadi' => true, 'slug' => 'pemantauan-jaringan'],
-                ...(env('NETMON_ZTE_AKTIF', false) ? [['nama' => 'NetMon ZTE', 'route' => 'pemantauan.zte', 'jadi' => true, 'slug' => 'pemantauan-jaringan']] : []),
-            ],
-        ],
+        // Langsung membuka Device Monitoring, tanpa dropdown; pindah PT lewat navbar di dalam halamannya.
+        ['nama' => 'Network Monitoring', 'ikon' => 'denyut', 'route' => 'pemantauan', 'kecuali' => 'pemantauan.zte*', 'jadi' => true, 'slug' => 'pemantauan-jaringan'],
+        // Slug sengaja sama dengan di atas: satu centang di Hak Akses.
+        ...(env('NETMON_ZTE_AKTIF', false) ? [['nama' => 'NetMon ZTE', 'ikon' => 'denyut', 'route' => 'pemantauan.zte', 'jadi' => true, 'slug' => 'pemantauan-jaringan']] : []),
         // Slug baru dengan alasan yang sama.
         ['nama' => 'Network Topology', 'ikon' => 'bola', 'route' => 'topologi', 'jadi' => true, 'slug' => 'topologi-jaringan'],
         // Slug baru dengan alasan yang sama.
@@ -99,8 +95,9 @@ return [
     ],
     'Master Data' => [
         ['nama' => 'Data Teknis', 'ikon' => 'database'],
-        // Slug baru: centang lama dibuat sewaktu halamannya masih "Coming soon", jadi hanya Administrator sampai dicentang lagi di Hak Akses.
-        ['nama' => 'Data Pelanggan', 'ikon' => 'orang', 'route' => 'pelanggan', 'jadi' => true, 'slug' => 'pelanggan-vendor'],
+        ['nama' => 'Data Pelanggan', 'ikon' => 'orang'],
+        // Dulu bagian dari Data Pelanggan; slugnya tetap, supaya centang di Hak Akses tidak hilang.
+        ['nama' => 'Data Vendor', 'ikon' => 'gedung', 'route' => 'vendor', 'jadi' => true, 'slug' => 'pelanggan-vendor'],
         ['nama' => 'Data Toko', 'ikon' => 'toko', 'anak' => [
             ['nama' => 'Alfamidi', 'logo' => 'img/alfamidi.png'],
             ['nama' => 'Lawson', 'logo' => 'img/lawson.png'],

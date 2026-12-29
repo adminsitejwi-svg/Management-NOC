@@ -40,8 +40,7 @@
     const gambar = (wadah) => {
         const jenis = wadah.dataset.grafik;
         const kotak = wadah.querySelector('.grafik');
-        const semua = JSON.parse(wadah.dataset.isi);
-        const data = wadah.dataset.pilih ? semua[id(wadah.dataset.pilih).value] : semua;
+        const data = JSON.parse(wadah.dataset.isi);
         const satuan = wadah.dataset.satuan;
         const seri = [['lalu', data.lalu], ['kini', data.kini]].filter(([, n]) => n);
         const ada = seri.flatMap(([, n]) => n).filter((n) => n !== null);
@@ -53,9 +52,8 @@
             return;
         }
 
-        const besar = jenis === 'garis';
         const batang = jenis === 'batang';
-        const tepi = besar ? { kiri: 44, kanan: 12, atas: 12, bawah: 28 } : batang ? { kiri: 4, kanan: 4, atas: 24, bawah: 46 } : { kiri: 3, kanan: 3, atas: 4, bawah: 4 };
+        const tepi = batang ? { kiri: 4, kanan: 4, atas: 24, bawah: 46 } : { kiri: 3, kanan: 3, atas: 4, bawah: 4 };
         const banyak = data.label.length;
         const lebar = L - tepi.kiri - tepi.kanan;
         const tinggi = T - tepi.atas - tepi.bawah;
@@ -68,16 +66,6 @@
 
         if (jenis.includes('garis')) {
             x = (i) => +(tepi.kiri + (i / (banyak - 1)) * lebar).toFixed(1);
-            if (besar) {
-                const tiap = Math.ceil(banyak / Math.max(2, Math.floor(lebar / (data.label[0].length * 12 + 24))));
-                data.label.forEach((label, i) => {
-                    isi += `<path class="kisi" d="M${x(i)} ${tepi.atas}V${tepi.atas + tinggi}"/>`;
-                    if ((banyak - 1 - i) % tiap === 0) {
-                        isi += `<text x="${x(i)}" y="${T - 8}" text-anchor="${i === banyak - 1 ? 'end' : i ? 'middle' : 'start'}">${label}</text>`;
-                    }
-                });
-                [0, 0.5, 1].forEach((b) => { isi += `<text x="${tepi.kiri - 10}" y="${y(atas * b) + 4}" text-anchor="end">${angka(atas * b)}</text>`; });
-            }
             seri.forEach(([nama, nilai]) => {
                 isi += `<path class="garis garis-${nama}" d="${jalurGaris(nilai, x, y)}"/>`;
                 // Titik yang diapit jam tanpa data tidak punya garis, jadi digambar sendiri.
@@ -190,9 +178,12 @@
     const saringAktivitas = () => {
         const jenis = id('jenis-aktivitas')?.value;
         document.querySelectorAll('.aktivitas li').forEach((b) => { b.hidden = Boolean(jenis) && b.dataset.jenis !== jenis; });
+        const kosong = id('aktivitas-kosong');
+        if (kosong) {
+            kosong.hidden = Boolean(document.querySelector('.aktivitas li:not([hidden])'));
+        }
     };
     id('jenis-aktivitas')?.addEventListener('change', saringAktivitas);
-    id('periode')?.addEventListener('change', () => gambar(id('grafik-trafik')));
 
     // ---------- Spanduk ----------
     const spanduk = id('spanduk');

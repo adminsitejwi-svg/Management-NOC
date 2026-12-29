@@ -45,7 +45,7 @@
                             <option value="">{{ __('-- Pilih Vendor --') }}</option>
                             @foreach ($daftarVendor as $v)<option @selected(old('vendor', $d?->vendor ?? $vendor) === $v)>{{ $v }}</option>@endforeach
                         </select>
-                        @if ($daftarVendor->isEmpty())<small>{{ __('Belum ada vendor. Tambahkan dulu di Data Master > Data Pelanggan.') }}</small>@endif
+                        @if ($daftarVendor->isEmpty())<small>{{ __('Belum ada vendor. Tambahkan dulu di Data Master > Data Vendor.') }}</small>@endif
                         @error('vendor')<p class="sla-galat" id="galat-vendor">{{ $message }}</p>@enderror
                     </div>
                 @endif

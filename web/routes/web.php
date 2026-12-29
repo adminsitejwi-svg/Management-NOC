@@ -15,7 +15,6 @@ use App\Http\Controllers\InstallationReportController;
 use App\Http\Controllers\InterkoneksiController;
 use App\Http\Controllers\LinkGdocController;
 use App\Http\Controllers\PapanTugasController;
-use App\Http\Controllers\PelangganController;
 use App\Http\Controllers\PemantauanController;
 use App\Http\Controllers\PemantauanJudulController;
 use App\Http\Controllers\PemantauanSensorController;
@@ -31,6 +30,7 @@ use App\Http\Controllers\SurveyReportController;
 use App\Http\Controllers\TopologiController;
 use App\Http\Controllers\TrafikController;
 use App\Http\Controllers\TroubleshootReportController;
+use App\Http\Controllers\VendorController;
 use App\Http\Controllers\WikiController;
 use App\Http\Middleware\JagaDataPortal;
 use App\Http\Middleware\KeluarOtomatis;
@@ -210,6 +210,7 @@ Route::middleware(['auth', KeluarOtomatis::class, KeluarSaatDitutup::class, Peri
     Route::prefix('the-dude')->controller(DudeController::class)->group(function () {
         Route::get('/', 'index')->name('dude');
         Route::get('/data', 'data')->name('dude.data');
+        Route::get('/toko', 'toko')->name('dude.toko');
         Route::get('/gangguan', 'gangguan')->name('dude.gangguan');
         Route::get('/riwayat/{layanan}/{rentang}', 'riwayat')->whereNumber('layanan')->whereAlpha('rentang')->name('dude.riwayat');
         Route::get('/ikon/{nama}', 'ikon')->where('nama', '[\w .-]+')->name('dude.ikon');
@@ -256,14 +257,14 @@ Route::middleware(['auth', KeluarOtomatis::class, KeluarSaatDitutup::class, Peri
         });
     });
 
-    Route::prefix('customer-data')->controller(PelangganController::class)->group(function () {
-        Route::get('/', 'index')->name('pelanggan');
-        Route::get('/tambah', 'form')->name('pelanggan.tambah');
-        Route::post('/', 'simpan')->name('pelanggan.buat');
-        Route::prefix('{pelanggan}')->whereNumber('pelanggan')->group(function () {
-            Route::get('/ubah', 'form')->name('pelanggan.edit');
-            Route::put('/', 'simpan')->name('pelanggan.ubah');
-            Route::delete('/', 'hapus')->name('pelanggan.hapus');
+    Route::prefix('vendor-data')->controller(VendorController::class)->group(function () {
+        Route::get('/', 'index')->name('vendor');
+        Route::get('/tambah', 'form')->name('vendor.tambah');
+        Route::post('/', 'simpan')->name('vendor.buat');
+        Route::prefix('{data}')->whereNumber('data')->group(function () {
+            Route::get('/ubah', 'form')->name('vendor.edit');
+            Route::put('/', 'simpan')->name('vendor.ubah');
+            Route::delete('/', 'hapus')->name('vendor.hapus');
         });
     });
 

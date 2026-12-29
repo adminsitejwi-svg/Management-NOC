@@ -68,7 +68,8 @@ class PantauDude extends Command
                 $kabar->putus();
             }
             if (! $sekali) {
-                sleep($berhasil ? 3 : 15);
+                // Yang ditanya tiap detik hanya waktu tulis dude.db; isinya dibaca kalau berubah.
+                sleep($berhasil ? 1 : 15);
             }
         } while (! $sekali && time() < $selesai && (Simpanan::dilihat() || Telegram::aktif()) && Simpanan::masihGiliran());
         Simpanan::lepasGiliran();

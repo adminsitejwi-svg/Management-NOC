@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class BarisInsiden extends Model
 {
@@ -16,6 +17,11 @@ class BarisInsiden extends Model
     protected $fillable = ['urutan', 'waktu', 'informasi'];
 
     protected $casts = ['waktu' => 'immutable_datetime'];
+
+    public function laporan(): BelongsTo
+    {
+        return $this->belongsTo(LaporanInsiden::class, 'laporan_id');
+    }
 
     public function wib(): CarbonImmutable
     {

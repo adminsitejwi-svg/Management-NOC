@@ -5,14 +5,14 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 
-/** Satu pelanggan di Data Pelanggan: nama vendor, CID, dan catatan. */
-class Pelanggan extends Model
+/** Satu baris di Data Vendor: nama vendor, CID, dan catatan. Tabelnya masih bernama d_pelanggan (dulu bagian dari Data Pelanggan). */
+class Vendor extends Model
 {
     protected $table = 'd_pelanggan';
 
     protected $fillable = ['nama_vendor', 'cid', 'note'];
 
-    /** Nama vendor tanpa kembar, urut abjad: navbar Data Pelanggan dan pilihan di Downtime Corporate. */
+    /** Nama vendor tanpa kembar, urut abjad: saran di form Data Vendor, serta navbar dan pilihan di Downtime Corporate. */
     public static function daftarVendor(): Collection
     {
         return self::distinct()->pluck('nama_vendor')

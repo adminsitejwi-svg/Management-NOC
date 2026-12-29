@@ -8,6 +8,8 @@ return [
     'sandi' => (string) env('DUDE_PASSWORD', ''),
     // Sidik kunci server yang sudah dicocokkan; tanpa ini password tidak dikirim.
     'sidik' => (string) env('DUDE_SIDIK', ''),
+    // Map berisi toko, untuk persen toko up dan down di dashboard (dipisah koma).
+    'peta_toko' => explode(',', (string) env('DUDE_PETA_TOKO', 'ALFAMIDI - GMT,LASWON - GMT,ALFAMART-THC')),
     // Salinan data untuk halaman web.
     'folder' => storage_path('app/private/dude'),
 ];

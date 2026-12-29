@@ -75,7 +75,7 @@ class AuthTest extends TestCase
 
         foreach ([User::factory()->create(), User::factory()->administrator()->create()] as $user) {
             $this->actingAs($user);
-            $this->get('/dashboard')->assertOk()->assertSee('masih contoh')->assertSee('Pemantauan Jaringan');
+            $this->get('/dashboard')->assertOk()->assertDontSee('masih contoh')->assertSee('Pemantauan Jaringan');
         }
         $this->get('/hosts')->assertRedirect('/dashboard');
 
@@ -88,7 +88,7 @@ class AuthTest extends TestCase
         $this->get('/menu/help-center')->assertNotFound();
 
         $this->from('/dashboard')->post('/bahasa', ['bahasa' => 'en'])->assertRedirect('/dashboard')->assertCookie('bahasa', 'en');
-        $this->withCookie('bahasa', 'en')->get('/dashboard')->assertSee('sample data')->assertSee('No notifications yet.')->assertSee('Network Monitoring')->assertSee('Store Data')->assertDontSee('masih contoh');
+        $this->withCookie('bahasa', 'en')->get('/dashboard')->assertSee('No notifications yet.')->assertSee('Network Monitoring')->assertSee('Store Data')->assertDontSee('masih contoh');
         $this->post('/bahasa', ['bahasa' => 'xx'])->assertSessionHasErrors('bahasa');
     }
 

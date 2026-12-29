@@ -1,28 +1,28 @@
-{{-- Form tambah / edit pelanggan; tampilannya sama dengan form Downtime Retail. $p kosong = tambah. --}}
+{{-- Form tambah / edit vendor; tampilannya sama dengan form Downtime Retail. $p kosong = tambah. --}}
 @extends('insiden.kerangka', ['ikon' => $p ? 'sunting' : 'tambah'])
 
 @php
-    $kembali = route('pelanggan', array_filter(['vendor' => $p?->nama_vendor ?? $vendor]));
+    $kembali = route('vendor');
     $isian = fn (string $k, bool $wajib = true) => new Illuminate\View\ComponentAttributeBag(array_filter([
         'id' => $k, 'name' => $k, 'required' => $wajib,
         'aria-invalid' => $errors->has($k) ? 'true' : null, 'aria-describedby' => $errors->has($k) ? "galat-{$k}" : null,
     ]));
 @endphp
 
-@section('judul', __($p ? 'Edit :x' : 'Tambah :x', ['x' => __('Data Pelanggan')]))
+@section('judul', __($p ? 'Edit :x' : 'Tambah :x', ['x' => __('Data Vendor')]))
 
 @section('tombol')
     <a class="rak-abu" href="{{ $kembali }}"><x-ikon nama="panah-kiri" /> {{ __('Kembali') }}</a>
 @endsection
 
 @section('insiden')
-    <form class="rak-panel" method="post" action="{{ $p ? route('pelanggan.ubah', $p) : route('pelanggan.buat') }}">
+    <form class="rak-panel" method="post" action="{{ $p ? route('vendor.ubah', $p) : route('vendor.buat') }}">
         @csrf
         @if ($p) @method('put') @endif
         <div class="rak-isian">
             <div>
                 <label for="nama_vendor">{{ __('Nama Vendor') }} <b>*</b></label>
-                <input type="text" maxlength="150" list="saran-vendor" autocomplete="off" value="{{ old('nama_vendor', $p?->nama_vendor ?? $vendor) }}" {{ $isian('nama_vendor') }}>
+                <input type="text" maxlength="150" list="saran-vendor" autocomplete="off" value="{{ old('nama_vendor', $p?->nama_vendor) }}" {{ $isian('nama_vendor') }}>
                 <datalist id="saran-vendor">@foreach ($saran as $s)<option value="{{ $s }}"></option>@endforeach</datalist>
                 @error('nama_vendor')<p class="sla-galat" id="galat-nama_vendor">{{ $message }}</p>@enderror
             </div>

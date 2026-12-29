@@ -98,6 +98,24 @@ class InsidenTest extends TestCase
         $this->assertSame('IR-01/01/2027-001', LaporanInsiden::nomorBaru());
     }
 
+    public function test_dashboard_mengambil_insiden_terbuka_dan_kronologinya(): void
+    {
+        $buka = LaporanInsiden::create(['nomor' => 'IR-1', 'pelanggan' => 'PT Masih Down', 'perusahaan' => 'PT Juragan Wifi Indonesia', 'nama_head' => 'Head', 'status' => 'Pending']);
+        $buka->baris()->create(['urutan' => 1, 'waktu' => '2026-12-20 02:00:00', 'informasi' => '<b>Kabel putus</b>']);
+        $selesai = LaporanInsiden::create(['nomor' => 'IR-2', 'pelanggan' => 'PT Sudah Normal', 'status' => 'Resolved'] + $buka->only('perusahaan', 'nama_head'));
+        foreach (range(1, 12) as $n) {
+            $selesai->baris()->create(['urutan' => $n, 'waktu' => "2026-12-21 {$n}:00:00", 'informasi' => "Catatan ke-{$n}."]);
+        }
+
+        // Setiap status tetap ikut walau catatan status lain lebih baru.
+        $this->admin()->get('/dashboard')->assertOk()->assertSee('<strong>1</strong> <span>Insiden terbuka</span>', false)
+            ->assertSeeInOrder(['Catatan ke-12.', 'Catatan ke-3.', 'PT Masih Down', '<b>Kabel putus</b>', 'Pending', '20 Des 2026, 09:00'])->assertDontSee('Catatan ke-2.')
+            ->assertSeeInOrder(['<option>On Progress</option>', '<option>Monitoring</option>', '<option>Pending</option>', '<option>Resolved</option>', 'data-jenis="Resolved"', 'data-jenis="Pending"'], false);
+
+        $tamu = User::factory()->create(['role_id' => Role::create(['nama' => 'Tamu', 'admin' => false, 'bawaan' => false, 'halaman' => ['dashboard']])->id]);
+        $this->actingAs($tamu)->get('/dashboard')->assertOk()->assertSee('belum diberi akses ke Manajemen Insiden')->assertDontSee('PT Masih Down');
+    }
+
     public function test_isian_salah(): void
     {
         $this->admin();

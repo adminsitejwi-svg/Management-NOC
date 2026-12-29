@@ -3,9 +3,9 @@
 namespace Tests\Feature;
 
 use App\Models\DowntimePelanggan;
-use App\Models\Pelanggan;
 use App\Models\Role;
 use App\Models\User;
+use App\Models\Vendor;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -76,17 +76,17 @@ class DowntimeTest extends TestCase
         $this->actingAs($akun(['downtime-retail']))->get(self::ALAMAT)->assertOk();
     }
 
-    public function test_corporate_memakai_vendor_dari_data_pelanggan(): void
+    public function test_corporate_memakai_vendor_dari_data_vendor(): void
     {
         $alamat = '/downtime-all-customer/corporate';
         $this->get($alamat)->assertOk()->assertDontSee('nav-halaman')->assertDontSee('menu-baru">New', false);
         $this->get("{$alamat}/tambah")->assertOk()->assertSee('Belum ada vendor.');
         $this->post($alamat, self::ISI)->assertSessionHasErrors('vendor');
 
-        Pelanggan::create(['nama_vendor' => 'Telkom & Co', 'cid' => 'A1']);
-        Pelanggan::create(['nama_vendor' => 'Telkom & Co', 'cid' => 'A2']);
-        Pelanggan::create(['nama_vendor' => 'Biznet', 'cid' => 'B1']);
-        $this->post($alamat, ['vendor' => 'Lain'] + self::ISI)->assertSessionHasErrors(['vendor' => 'Pilih vendor dari Data Pelanggan.']);
+        Vendor::create(['nama_vendor' => 'Telkom & Co', 'cid' => 'A1']);
+        Vendor::create(['nama_vendor' => 'Telkom & Co', 'cid' => 'A2']);
+        Vendor::create(['nama_vendor' => 'Biznet', 'cid' => 'B1']);
+        $this->post($alamat, ['vendor' => 'Lain'] + self::ISI)->assertSessionHasErrors(['vendor' => 'Pilih vendor dari Data Vendor.']);
         $this->post($alamat, ['vendor' => 'Telkom & Co'] + self::ISI)->assertRedirect("{$alamat}?vendor=Telkom%20%26%20Co&bulan=2026-12");
         $this->assertDatabaseHas('d_downtime_pelanggan', ['segmen' => 'corporate', 'vendor' => 'Telkom & Co']);
 
@@ -97,8 +97,8 @@ class DowntimeTest extends TestCase
         $this->get("{$alamat}?bulan=2026-12&vendor=".urlencode('Telkom & Co'))->assertViewHas('baris', fn ($b) => count($b) === 1)->assertSee('Downtime Corporate - Telkom \\u0026 Co - Desember 2026', false);
         $this->get("{$alamat}?vendor[]=x&bulan=2026-12")->assertOk()->assertViewHas('baris', fn ($b) => count($b) === 1);
 
-        // Vendor yang sudah dihapus dari Data Pelanggan tetap bisa dibuka dan disimpan.
-        Pelanggan::query()->delete();
+        // Vendor yang sudah dihapus dari Data Vendor tetap bisa dibuka dan disimpan.
+        Vendor::query()->delete();
         $id = DowntimePelanggan::value('id');
         $this->get("{$alamat}/{$id}/ubah")->assertOk()->assertSee('<option selected>Telkom &amp; Co</option>', false);
         $this->put("{$alamat}/{$id}", ['vendor' => 'Telkom & Co', 'solver' => 'Ani'] + self::ISI)->assertSessionHasNoErrors();

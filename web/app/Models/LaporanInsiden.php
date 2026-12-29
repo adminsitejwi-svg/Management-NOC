@@ -9,6 +9,8 @@ class LaporanInsiden extends Model
 {
     public const STATUS = ['On Progress', 'Monitoring', 'Pending', 'Resolved'];
 
+    public const SELESAI = 'Resolved';
+
     protected $table = 'insiden_laporan';
 
     protected $fillable = ['nomor', 'pelanggan', 'perusahaan', 'nama_head', 'tanda_tangan', 'stempel', 'status'];

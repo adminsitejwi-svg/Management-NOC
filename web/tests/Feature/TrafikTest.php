@@ -4,8 +4,8 @@ namespace Tests\Feature;
 
 use App\Models\Role;
 use App\Models\User;
-use App\Services\Pemantauan\PerDetik;
 use App\Services\Pemantauan\Perangkat;
+use App\Services\Pemantauan\PerDetik;
 use App\Services\Pemantauan\Waktu;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -80,6 +80,17 @@ class TrafikTest extends TestCase
         $this->getJson(self::ALAMAT.'/device/999')->assertNotFound();
         $this->getJson(self::ALAMAT.'/interface/999/grafik')->assertNotFound();
         $this->getJson(self::ALAMAT.'/interface/999/detik')->assertNotFound();
+    }
+
+    public function test_analisis_trafik_di_dashboard(): void
+    {
+        $akun = fn (array $halaman) => User::factory()->create(['role_id' => Role::create(['nama' => implode($halaman), 'halaman' => $halaman])->id]);
+        $this->actingAs($akun(['dashboard']))->get('/dashboard')->assertOk()->assertSee('Akun Anda belum diberi akses ke Analisis Trafik.')->assertDontSee('BPKAD')->assertDontSee('dasbor-trafik.js');
+        $this->actingAs($akun(['dashboard', 'analisis-trafik']))->get('/dashboard')->assertOk()->assertDontSee('Periode sebelumnya')->assertDontSee('Trafik jaringan')
+            ->assertSeeInOrder(['id="dt-judul">Analisis Trafik', 'dt-buka', 'interface/0/detik', 'Traffic Monitoring', 'nms/0/detik', 'NMS Management', 'AAA (192.0.2.25)', 'BPKAD (192.0.2.24)', 'dt-vlan', '<canvas id="dt-grafik"'], false)->assertDontSee('rata-rata tiap 5 menit');
+
+        DB::table(Perangkat::TABEL)->delete();
+        $this->get('/dashboard')->assertOk()->assertSee('Belum ada device.')->assertDontSee('dasbor-trafik.js');
     }
 
     public function test_nms(): void
