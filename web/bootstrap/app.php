@@ -16,6 +16,10 @@ return Application::configure(basePath: dirname(__DIR__))
         // Lewat ngrok: alamat https dan IP pengguna diambil dari X-Forwarded-*, hanya bila dikirim agen ngrok di komputer ini.
         $middleware->trustProxies(at: ['127.0.0.1', '::1']);
         $middleware->web(append: [PilihBahasa::class]);
+        // Isian Wiki disimpan apa adanya (indentasi Markdown, isian yang sengaja dikosongkan).
+        $wiki = fn (Request $request) => $request->is('wiki/*');
+        $middleware->trimStrings(except: [$wiki]);
+        $middleware->convertEmptyStringsToNull(except: [$wiki]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

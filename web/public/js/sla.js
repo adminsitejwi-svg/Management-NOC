@@ -1,5 +1,6 @@
-// Tabel dengan saringan, cari, urut, ekspor, pop up lihat, dan hapus. Dipakai Manajemen Insiden, Perubahan, dan Jadwal Pemeliharaan.
-// D.aksi = tombol tiap baris (bawaan: lihat, ubah, hapus).
+// Tabel dengan saringan, cari, urut, ekspor, pop up lihat, dan hapus. Dipakai Manajemen Insiden, Perubahan, Jadwal Pemeliharaan, Downtime Retail, dan Data Pelanggan.
+// D.aksi = tombol tiap baris (bawaan: lihat, ubah, hapus); D.berteks = tombolnya bertulisan seperti di Data Center & Interkoneksi.
+// D.kolom[].grup = [judul bersama, judul pendek] untuk judul kolom bertingkat.
 (() => {
     const id = (nama) => document.getElementById(nama);
     const D = JSON.parse(id('data-sla').textContent);
@@ -55,15 +56,16 @@
 
     const aksi = (b) => {
         const atribut = (teks) => `title="${kata(teks)}" aria-label="${kata(teks)} ${aman(nama(b))}"`;
-        const tombol = (cara, teks, gambarnya) => `<button type="button" data-aksi="${cara}" data-id="${b.id}" ${atribut(teks)}>${ikon(gambarnya)}</button>`;
-        const tautan = (cara, alamat, teks, gambarnya) => `<a data-aksi="${cara}" href="${D.alamat}/${b.id}${alamat}" ${atribut(teks)}>${ikon(gambarnya)}</a>`;
+        const isi = (teks, gambarnya) => ikon(gambarnya) + (D.berteks ? ` ${{ Lihat: 'View', Edit: 'Edit' }[teks] ?? kata(teks)}` : '');
+        const tombol = (cara, teks, gambarnya) => `<button type="button" data-aksi="${cara}" data-id="${b.id}" ${atribut(teks)}>${isi(teks, gambarnya)}</button>`;
+        const tautan = (cara, alamat, teks, gambarnya) => `<a data-aksi="${cara}" href="${D.alamat}/${b.id}${alamat}" ${atribut(teks)}>${isi(teks, gambarnya)}</a>`;
         const buat = {
             lihat: () => tombol('lihat', 'Lihat', 'mata'),
             buka: () => tautan('lihat', '', 'Lihat', 'mata'),
             ubah: () => tautan('ubah', '/ubah', 'Edit', 'sunting'),
             hapus: () => tombol('hapus', 'Hapus', 'sampah'),
         };
-        return `<span class="rak-aksi">${(D.aksi ?? ['lihat', 'ubah', 'hapus']).map((cara) => buat[cara]()).join('')}</span>`;
+        return `<span class="rak-aksi${D.berteks ? ' is-teks' : ''}">${(D.aksi ?? ['lihat', 'ubah', 'hapus']).map((cara) => buat[cara]()).join('')}</span>`;
     };
 
     const gambar = () => {
@@ -75,14 +77,24 @@
         const mulai = S.hal * per;
         const tampak = baris.slice(mulai, mulai + per);
 
-        t.tHead.rows[0].innerHTML = `<th scope="col">${kata('No')}</th><th scope="col">${kata('Aksi')}</th>` + D.kolom.map((k, n) =>
-            `<th scope="col"${S.urut === n ? ` aria-sort="${S.arah > 0 ? 'ascending' : 'descending'}"` : ''}><button type="button" data-urut="${n}">${aman(k.judul)} ${ikon('bawah')}</button></th>`).join('');
+        const dua = D.kolom.some((k) => k.grup) ? ' rowspan="2"' : '';
+        const judulKolom = (k, n) => `<th scope="col"${k.grup ? '' : dua}${S.urut === n ? ` aria-sort="${S.arah > 0 ? 'ascending' : 'descending'}"` : ''}><button type="button" data-urut="${n}">${aman(k.grup?.[1] ?? k.judul)} ${ikon('bawah')}</button></th>`;
+        const samping = (k, n) => k.grup && D.kolom[n - 1]?.grup?.[0] === k.grup[0]; // sudah tercakup judul bersama di kirinya
+        t.tHead.innerHTML = `<tr><th scope="col"${dua}>${kata('No')}</th><th scope="col"${dua}>${kata('Aksi')}</th>${D.kolom.map((k, n) => {
+            if (!k.grup) {
+                return judulKolom(k, n);
+            }
+            return samping(k, n) ? '' : `<th scope="colgroup" class="grup" colspan="${D.kolom.filter((x) => x.grup?.[0] === k.grup[0]).length}">${aman(k.grup[0])}</th>`;
+        }).join('')}</tr>${dua && `<tr>${D.kolom.map((k, n) => (k.grup ? judulKolom(k, n) : '')).join('')}</tr>`}`;
         t.tBodies[0].innerHTML = tampak.map((b, n) => `<tr><td>${mulai + n + 1}</td><td>${aksi(b)}</td>${b.isi.map((s, i) => {
             const kelas = i === 0 ? 'tebal' : LEBAR[D.kolom[i].jenis];
             return `<td${kelas ? ` class="${kelas}"` : ''}>${isiSel(s, D.kolom[i].jenis, b)}</td>`;
         }).join('')}</tr>`).join('')
             || `<tr><td class="kosong" colspan="${D.kolom.length + 2}">${aman(kata(D.baris.length ? 'Tidak ada data yang cocok' : 'kosong'))}</td></tr>`;
 
+        if (id('jumlah-data')) {
+            id('jumlah-data').textContent = kata(':n data', { n: baris.length });
+        }
         id('info').textContent = kata('Menampilkan :a - :b dari :n data', { a: tampak.length ? mulai + 1 : 0, b: mulai + tampak.length, n: baris.length })
             + (baris.length < D.baris.length ? ` ${kata('(disaring dari :n data)', { n: D.baris.length })}` : '');
         // Halaman pertama, terakhir, dan sekitar yang sedang dibuka: 1 … 4 5 6 … 12
@@ -160,7 +172,7 @@
             if (x.aksi === 'lihat') {
                 lihat(b);
             } else {
-                tanya(kata('Hapus :x?', { x: D.judul }), kata(':x akan dihapus dan tidak dapat dikembalikan.', { x: nama(b) }), `${D.alamat}/${b.id}`);
+                tanya(kata('Hapus :x?', { x: D.sebutan ?? D.judul }), kata(':x akan dihapus dan tidak dapat dikembalikan.', { x: nama(b) }), `${D.alamat}/${b.id}`);
             }
         } else if (x.ekspor) {
             t.closest('details').removeAttribute('open');
@@ -190,6 +202,11 @@
     });
     addEventListener('resize', batasiTinggi);
     document.fonts?.ready.then(batasiTinggi);
+
+    // Vendor bisa banyak: yang sedang dibuka digeser ke tengah navbar.
+    const navVendor = document.querySelector('.nav-vendor');
+    const vendorIni = navVendor?.querySelector('[aria-current]');
+    if (vendorIni) navVendor.scrollLeft = vendorIni.offsetLeft - (navVendor.clientWidth - vendorIni.offsetWidth) / 2;
 
     S.per = Number(id('per').value); // browser bisa mengembalikan pilihan terakhir
     gambar();

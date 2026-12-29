@@ -18,6 +18,14 @@ use Throwable;
 /** Halaman NetMon ZTE: ONU & redaman OLT ZTE, dibaca lewat SSH (perintah show saja, tidak mengubah OLT). */
 class PemantauanZteController extends Controller
 {
+    /** Semua alamatnya tertutup selama NETMON_ZTE_AKTIF mati. */
+    public function callAction(string $method, array $parameters): mixed
+    {
+        abort_unless(config('pemantauan.zte'), 404);
+
+        return $this->{$method}(...array_values($parameters));
+    }
+
     /** ?id = device OLT yang dibuka. */
     public function index(Request $request): View
     {

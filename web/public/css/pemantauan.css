@@ -86,7 +86,7 @@
 .pohon ul ul > li:not(.pohon-grup):last-child::before { height: 50%; }
 .pohon-item { display: flex; flex: 1; align-items: center; gap: 6px; min-width: 0; min-height: var(--baris); padding: 6px 8px 6px 0; border: 0; background: none; color: var(--tinta); font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
 .pohon-item[data-jenis="pt"] { font-size: 12px; font-weight: 800; letter-spacing: .2px; }
-.pohon-item[data-jenis="device"] { padding-left: 26px; font-size: 12.5px; }
+.pohon li:not(.pohon-grup) > .pohon-item { padding-left: 26px; font-size: 12.5px; }
 .pohon-item > svg { flex: none; width: 15px; height: 15px; color: var(--redup); }
 .pohon-item > .ikon-judul { shape-rendering: crispEdges; }
 .pohon-item > span { flex: 1; min-width: 0; max-width: 190px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.5; }

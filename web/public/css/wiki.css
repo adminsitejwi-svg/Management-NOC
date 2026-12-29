@@ -1,0 +1,43 @@
+/* Wiki JWI dan Link GDOC. Gaya aslinya ada di wiki-isi.css, wiki-rfo.css, dan link-gdoc.css (sama dengan portal-toko3);
+   di sini hanya warna tema aplikasi ini dan gaya umum portal yang dipakai keduanya. */
+html:root {
+    --rf-card: var(--melayang); --rf-border: color-mix(in srgb, var(--garis) 60%, transparent); --rf-soft: var(--isi);
+    --rf-text: var(--tinta); --rf-head: var(--tinta); --rf-muted: var(--redup); --rf-shadow: 0 6px 24px rgb(31 42 68 / .06);
+}
+/* Penyamaan dasar elemen, seperti di portal. :where supaya gaya wiki dari portal selalu menang. */
+:where(.wk, .wk-dialog, .wk-besar) :where(button) { padding: 0; border: 0; background: none; text-align: inherit; }
+:where(.wk, .wk-dialog) :where(h1, h2, h3, h4, h5, h6, p, figure, blockquote, pre, dl, dd, fieldset) { margin: 0; }
+:where(.wk, .wk-dialog) :where(fieldset) { padding: 0; border: 0; }
+:where(.wk) :where(img) { max-width: 100%; height: auto; vertical-align: middle; }
+:where(.wk, .wk-dialog) :where(textarea) { font: inherit; color: inherit; }
+.wk.p-6 { padding: 24px 24px 8px; }
+.wk .card { border-radius: 14px; }
+.rfo-title-ic { display: grid; place-items: center; flex: none; width: 56px; height: 56px; border-radius: 16px; background: linear-gradient(135deg, #4f8cff, #2f6bff); box-shadow: 0 8px 20px rgb(47 107 255 / .35); color: #fff; font-size: 28px; }
+.wk .rfo-title { font-size: 24px; font-weight: 800; line-height: 1.2; }
+.rfo-subtitle { margin-top: 4px; color: var(--rf-muted); }
+
+/* Link GDOC: kelas bantu Tailwind yang dipakai halamannya di portal. Dibungkus :where supaya gaya dari portal selalu menang. */
+:where(.portal-isi) :where(h1, h2, h3, p) { margin: 0; }
+:where(.gd-layout, .portal-isi > .fixed) :where(button) { padding: 0; border: 0; background: none; text-align: inherit; }
+:where(.portal-isi) :where(textarea) { font: inherit; color: inherit; }
+.portal-isi > .rfo-page:not(.wk) { padding: 24px 24px 8px; }
+.gd-layout .card { border-radius: 14px; background: var(--melayang); }
+:where(.portal-isi) {
+    & :where(.flex) { display: flex; } & :where(.grid) { display: grid; } & :where(.flex-wrap) { flex-wrap: wrap; } & :where(.flex-1) { flex: 1; }
+    & :where(.items-center) { align-items: center; } & :where(.justify-between) { justify-content: space-between; } & :where(.justify-center) { justify-content: center; }
+    & :where(.gap-2) { gap: 8px; } & :where(.gap-3) { gap: 12px; } & :where(.gap-4) { gap: 16px; } & :where(.gap-x-4) { column-gap: 16px; }
+    & :where(.min-w-0) { min-width: 0; } & :where(.truncate) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    & :where(.mt-1) { margin-top: 4px; } & :where(.mb-5) { margin-bottom: 20px; } & :where(.mb-6) { margin-bottom: 24px; }
+    & :where(.font-bold) { font-weight: 700; } & :where(.text-sm) { font-size: 14px; } & :where(.text-lg) { font-size: 18px; } & :where(.text-xl) { font-size: 20px; }
+    & :where(.text-amber-500) { color: #f59e0b; }
+}
+.portal-isi > .fixed { position: fixed; inset: 0; z-index: 500; padding: 16px; background: rgb(0 0 0 / .5); }
+.portal-isi > .fixed > div { width: 100%; max-width: 576px; max-height: 92dvh; padding: 24px; border-radius: 14px; background: var(--melayang); box-shadow: 0 20px 50px rgb(0 0 0 / .25); overflow-y: auto; }
+.portal-isi > .fixed > .max-w-2xl { max-width: 672px; }
+.portal-isi > .hidden { display: none; }
+@media (min-width: 768px) { :where(.portal-isi) :where(.md\:grid-cols-2) { grid-template-columns: 1fr 1fr; } }
+.portal-isi .rfo-btn { border: 0; }
+.swal2-container { z-index: 600; }
+.swal2-container .swal2-popup { border-radius: 14px; background: var(--melayang); color: var(--tinta); }
+
+@media print { .sidebar, .kaki, .info-sinkron { display: none; } }

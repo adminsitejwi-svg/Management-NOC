@@ -273,7 +273,7 @@ class Olt
     public static function bangunkan(): void
     {
         $php = config('pemantauan.php');
-        if (DB::getDriverName() !== 'mysql' || PHP_OS_FAMILY !== 'Windows' || ! is_file($php) || ! self::jatuhTempo()
+        if (! config('pemantauan.zte') || DB::getDriverName() !== 'mysql' || PHP_OS_FAMILY !== 'Windows' || ! is_file($php) || ! self::jatuhTempo()
             || (int) DB::scalar('SELECT IS_FREE_LOCK(?)', [self::kunci()]) !== 1) {
             return;
         }

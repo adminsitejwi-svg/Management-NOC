@@ -21,7 +21,7 @@ class PemantauanJudulController extends Controller
         $nama = Str::squish((string) $request->input('nama'));
         $induk = $request->integer('parent_id');
 
-        if ($galat = $this->periksa($pohon, $nama, $induk, $judul)) {
+        if ($galat = Judul::periksa($pohon, $nama, $induk, $judul)) {
             return $this->kembali($pt, $judul ?? $induk)->with('gagal', $galat);
         }
 
@@ -34,29 +34,6 @@ class PemantauanJudulController extends Controller
         }
 
         return $this->kembali($pt, $judul ?? $baru)->with('sukses', __($judul ? 'Judul :nama berhasil diperbarui.' : 'Judul :nama berhasil ditambahkan.', ['nama' => $nama]));
-    }
-
-    private function periksa(array $pohon, string $nama, int $induk, ?int $id): ?string
-    {
-        if ($nama === '') {
-            return __('Nama judul wajib diisi.');
-        }
-        if (mb_strlen($nama) > 150) {
-            return __('Nama judul maksimal 150 karakter.');
-        }
-        if ($induk && ! isset($pohon[$induk])) {
-            return __('Induk judul tidak ditemukan.');
-        }
-        if ($id && $induk && ($induk === $id || in_array($id, $pohon[$induk]['leluhur'], true))) {
-            return __('Judul tidak bisa dipindah ke dirinya sendiri atau ke sub judul di bawahnya.');
-        }
-        foreach ($pohon as $j) {
-            if ($j['id'] !== $id && (int) $j['parent_id'] === $induk && mb_strtolower($j['nama']) === mb_strtolower($nama)) {
-                return __('":nama" sudah ada di tempat yang sama.', ['nama' => $nama]);
-            }
-        }
-
-        return null;
     }
 
     /** Hanya judul yang sudah kosong. */

@@ -43,7 +43,7 @@ class PemantauanController extends Controller
     {
         $pt = isset(Judul::PT[$request->query('pt')]) ? $request->query('pt') : null;
 
-        return $this->form(null, $pt, $pt ? $request->integer('judul') : 0, $request->query('asal') === 'zte');
+        return $this->form(null, $pt, $pt ? $request->integer('judul') : 0, config('pemantauan.zte') && $request->query('asal') === 'zte');
     }
 
     public function ubah(int $device): View
@@ -159,7 +159,7 @@ class PemantauanController extends Controller
                 : __('Namun SNMP belum membalas: :pesan', ['pesan' => __((string) $d['last_error'])]));
         }
 
-        $tujuan = $request->input('asal') === 'zte' && Olt::olt($d) ? route('pemantauan.zte', ['id' => $d['id']]) : $this->alamatDaftar($d['pt'], $d['judul_id']);
+        $tujuan = config('pemantauan.zte') && $request->input('asal') === 'zte' && Olt::olt($d) ? route('pemantauan.zte', ['id' => $d['id']]) : $this->alamatDaftar($d['pt'], $d['judul_id']);
 
         return redirect()->to($tujuan)->with('sukses', __(
             $lama ? 'Device :nama berhasil diperbarui.' : 'Device :nama berhasil ditambahkan.', ['nama' => $d['hostname']]).$catatan);

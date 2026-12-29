@@ -1,12 +1,14 @@
-{{-- Kerangka semua halaman Network Monitoring: berkas, dialog, dan skrip bersama. Pindah halaman lewat sub menu di sidebar.
-     $pt = slug PT yang sedang dibuka (null = device yang belum punya PT); menentukan sub menu yang menyala. --}}
+{{-- Kerangka semua halaman Network Monitoring: navbar PT, dialog, dan skrip bersama.
+     $isi['alamat'] menimpa alamat bawaan.
+     $pt = slug PT yang sedang dibuka (null = device yang belum punya PT); menentukan PT yang menyala di navbar. --}}
 @extends('layout')
 
 @php
     $berkas = fn (string $f) => asset($f).'?v='.filemtime(public_path($f));
     $kataBersama = ['Aksi', 'Judul / Sub Judul', 'Belum pernah di-poll', 'Terakhir dicek', 'Menampilkan :a - :b dari :n device', 'Menampilkan :a - :b dari :n sensor', 'Sebelumnya', 'Berikutnya',
         'Tidak ada device yang cocok.', 'Belum ada device.', 'Detail', 'Baca sekarang', 'Ubah', 'Hapus', 'Terhubung', 'Tidak terhubung', 'Gagal', 'Permintaan gagal, coba lagi.',
-        'Tidak ada data yang bisa diekspor.', 'detik', ':n device'];
+        'Tidak ada data yang bisa diekspor.', 'detik', ':n device', 'Daftar Judul', 'Daftar Sub Judul', ':n sub judul', 'Tambah Judul', 'Tambah Sub Judul', 'Ubah Judul', 'Ubah Sub Judul', 'Judul', 'Sub Judul',
+        'Langsung di bawah Judul', 'Pilih Judul dulu', 'Tanpa Sub Judul', 'Pilih Judul', 'Buka atau tutup isi :nama'];
 @endphp
 
 @prepend('kepala')
@@ -18,6 +20,14 @@
 @endprepend
 
 @section('isi')
+    @if (! request()->routeIs('pemantauan.zte'))
+        <nav class="nav-halaman" aria-label="Device Monitoring">
+            @foreach (App\Services\Pemantauan\Judul::PT as $slug => $nama)
+                <a href="{{ route('pemantauan.pt', $slug) }}" @if (($pt ?? null) === $slug) aria-current="page" @endif>{{ $nama }}</a>
+            @endforeach
+        </nav>
+    @endif
+
     <div class="pengguna pantau">
         @yield('pantau')
     </div>
@@ -44,7 +54,7 @@
 
     {{-- Alamat dengan 0 diganti nomor device oleh skrip. --}}
     <script type="application/json" id="data-pantau">{!! json_encode([
-        'alamat' => [
+        'alamat' => ($isi['alamat'] ?? []) + [
             'status' => route('pemantauan.status'),
             'device' => route('pemantauan.detail', 0),
             'tambah' => route('pemantauan.tambah'),

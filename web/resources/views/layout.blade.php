@@ -6,7 +6,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@yield('judul') - {{ config('app.name') }}</title>
+    <title>@yield('judul')</title>
     <link rel="icon" type="image/png" href="{{ asset('img/favicon.png') }}?v={{ filemtime(public_path('img/favicon.png')) }}">
     {{-- ?v= supaya browser tidak memakai berkas lama dengan susunan halaman yang baru. --}}
     <link rel="preload" href="{{ asset('fonts/plus-jakarta-latin.woff2') }}" as="font" type="font/woff2" crossorigin>

@@ -130,7 +130,7 @@ class SinkronTest extends TestCase
         $this->assertSame([5], array_column(Perangkat::jatuhTempo(), 'id'));
 
         $this->get(route('pemantauan.ubah', 5))->assertOk();
-        foreach (['pemantauan', 'pemantauan.zte', 'trafik'] as $rute) {
+        foreach (['pemantauan', 'trafik'] as $rute) {
             $this->followingRedirects()->get(route($rute))->assertOk()->assertDontSee('Data dari portal.test');
         }
         $this->delete(route('pemantauan.hapus', 5));

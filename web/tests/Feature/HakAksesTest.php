@@ -42,11 +42,11 @@ class HakAksesTest extends TestCase
 
     public function test_akses_khusus_membatasi_sidebar_dan_alamat(): void
     {
-        $this->actingAs($this->punyaHalaman(['trouble-ticket', 'downtime-all-customer-retail']));
+        $this->actingAs($this->punyaHalaman(['trouble-ticket', 'device-delivery']));
 
         $this->get('/menu/trouble-ticket')->assertOk()
-            ->assertSee('/menu/downtime-all-customer-retail"', false)
-            ->assertDontSee('/menu/downtime-all-customer-corporate"', false)
+            ->assertSee('/menu/device-delivery"', false)
+            ->assertDontSee('/downtime-all-customer/retail"', false)
             ->assertDontSee('/menu/daily-report"', false)
             ->assertDontSee('href="'.route('pengguna').'"', false)
             ->assertDontSee('href="'.route('profil').'"', false);
@@ -149,8 +149,8 @@ class HakAksesTest extends TestCase
         [$roleAdmin, $roleUser] = [$admin->role_id, $user->role_id];
         $this->actingAs($admin);
 
-        $this->put("/hak-akses/akun/{$user->id}", ['role_id' => $roleUser, 'khusus' => 1, 'halaman' => ['to-do-list']])->assertSessionHas('sukses');
-        $this->assertSame(['to-do-list'], $user->refresh()->halaman);
+        $this->put("/hak-akses/akun/{$user->id}", ['role_id' => $roleUser, 'khusus' => 1, 'halaman' => ['daily-report']])->assertSessionHas('sukses');
+        $this->assertSame(['daily-report'], $user->refresh()->halaman);
         $this->put("/hak-akses/akun/{$user->id}", ['role_id' => $roleUser, 'halaman' => ['dashboard']]);
         $this->assertNull($user->refresh()->halaman);
         $this->assertSame(app(MenuSamping::class)->kunci(), $user->halamanBoleh());

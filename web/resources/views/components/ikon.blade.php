@@ -107,5 +107,19 @@
         @case('meteran') <path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M13.41 10.59l2.59 -2.59M7 12a5 5 0 0 1 5 -5"/> @break
         @case('daftar-angka') <path d="M11 6h9M11 12h9M12 18h8M4 16a2 2 0 1 1 4 0c0 .591 -.5 1 -1 1.5l-3 2.5h4M6 10v-6l-2 2"/> @break
         @case('layar-kecil') <path d="M15 19v-2a2 2 0 0 1 2 -2h2M15 5v2a2 2 0 0 0 2 2h2M5 15h2a2 2 0 0 1 2 2v2M5 9h2a2 2 0 0 0 2 -2v-2"/> @break
+        @case('kanban') <rect x="3" y="5" width="18" height="14" rx="2"/><path d="M9 5v14M15 5v14"/> @break
+        @case('baris') <rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9.500h16M4 14.500h16"/> @break
+        @case('label') <path d="M4 6h11l5 6-5 6H4Z"/> @break
+        @case('bendera') <path d="M6 21V4h12l-2.500 4.500L18 13H6"/> @break
+        @case('ulangi') <path d="M4 12V9a3 3 0 0 1 3-3h13M17 3l3 3-3 3M20 12v3a3 3 0 0 1-3 3H4M7 21l-3-3 3-3"/> @break
+        @case('cabang') <path d="M6 4v8a3 3 0 0 0 3 3h11M16 11l4 4-4 4"/> @break
+        @case('cetak') <path d="M7 9V4h10v5M7 17H4V9h16v8h-3M7 14h10v6H7Z"/> @break
+        @case('bagi') <circle cx="10" cy="8" r="3.500"/><path d="M3.500 20c0-3.500 2.700-6 6.500-6 1 0 2 .2 2.800.5M18 14v6M15 17h6"/> @break
+        @case('salin') <rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/> @break
+        @case('kuas') <path d="M20 4 10 13M4 20c0-3 1-6 4-6a2.500 2.500 0 0 1 2.500 2.500C10.500 19 8 20 4 20Z"/> @break
+        @case('urut') <path d="M4 7h16M4 12h11M4 17h6"/> @break
+        @case('rumah') <path d="M4 11 12 4l8 7v9h-5v-6H9v6H4Z"/> @break
+        @case('target') <circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12h.01"/> @break
+        @case('bulat') <circle cx="12" cy="12" r="9"/> @break
     @endswitch
 </svg>

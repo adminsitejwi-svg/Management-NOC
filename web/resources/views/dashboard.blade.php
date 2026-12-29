@@ -16,7 +16,12 @@
         'proses' => ['Dikerjakan', 'lencana-biru', 'segar'],
         'selesai' => ['Selesai', 'lencana-baik', 'centang'],
     ];
-    $menu = fn (string $slug) => $slug === 'pemantauan-jaringan' ? route('pemantauan') : route('segera-hadir', $slug);
+    $menu = fn (string $slug) => match ($slug) {
+        'pemantauan-jaringan' => route('pemantauan'),
+        'downtime-all-customer-retail' => route('downtime-retail'),
+        'downtime-all-customer-corporate' => route('downtime-corporate'),
+        default => route('segera-hadir', $slug),
+    };
     $totalTiket = array_sum($statusTiket);
     $totalPenyebab = array_sum(array_column($penyebab, 'jumlah'));
 @endphp

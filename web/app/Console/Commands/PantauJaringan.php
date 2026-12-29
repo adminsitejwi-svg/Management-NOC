@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Services\Pemantauan\Olt;
 use App\Services\Pemantauan\Perangkat;
 use App\Services\Sinkron;
+use App\Services\Wiki\WikiSinkron;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -48,6 +49,8 @@ class PantauJaringan extends Command
                     $berikutnya = time() + 10;
                     Olt::bangunkan(); // NetMon ZTE, di proses terpisah
                     Sinkron::bangunkan(); // data dari dev.jwi.id, di proses terpisah juga
+                    Sinkron::bangunkanGdoc();
+                    WikiSinkron::bangunkan(); // Wiki JWI dari wiki.jwi.id
                 }
                 sleep(2);
             } catch (Throwable $e) {

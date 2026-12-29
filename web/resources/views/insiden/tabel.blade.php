@@ -1,6 +1,9 @@
 {{-- Kartu angka, saringan, dan tabel (js/sla.js) untuk daftar laporan.
      $kartu = [[tautan, sedang dibuka, warna, ikon, judul, angka, keterangan]], $kolom = judul kolom, $saring = nomor kolom yang punya saringan.
-     $jenisKolom (boleh tidak ada) = [nomor kolom => jenis di js/sla.js], mis. 'area' untuk teks panjang. --}}
+     $jenisKolom (boleh tidak ada) = [nomor kolom => jenis di js/sla.js], mis. 'area' untuk teks panjang.
+     Boleh tidak ada: $kartu, $berteks (tombol bertulisan), $sisipan = view saringan tambahan, $sebutan = nama satu data di pertanyaan hapus, $kosong = tulisan tabel kosong,
+     $kop = [judul, keterangan] di atas judul kolom beserta jumlah datanya,
+     $grup = [nomor kolom => [judul bersama, judul pendek]] untuk judul kolom bertingkat. --}}
 @php
     $berkas = fn (string $f) => asset($f).'?v='.filemtime(public_path($f));
     $jenisKolom ??= [];
@@ -10,6 +13,7 @@
     @foreach (['ekspor', 'sla'] as $f)<script src="{{ $berkas("js/{$f}.js") }}" defer></script>@endforeach
 @endpush
 
+@isset($kartu)
 <div class="insiden-kartu">
     @foreach ($kartu as [$tautan, $buka, $warna, $ikonKartu, $teks, $angka, $catatan])
         <a href="{{ $tautan }}" class="{{ $warna }}" @if ($buka) aria-current="true" @endif>
@@ -18,6 +22,7 @@
         </a>
     @endforeach
 </div>
+@endisset
 
 <section class="rak-panel" aria-label="{{ $judulTabel }}">
     <div class="rak-alat">
@@ -28,6 +33,7 @@
                 @endforeach
                 <option value="0">{{ __('Semua') }}</option>
             </select>
+            @isset($sisipan) @include($sisipan) @endisset
             @foreach ($saring as $ke)
                 <select class="rak-pilih sla-saring" data-saring="{{ $ke }}" aria-label="{{ $kolom[$ke] }}">
                     <option value="">{{ __('Semua :x', ['x' => $kolom[$ke]]) }}</option>
@@ -50,7 +56,12 @@
             </details>
         </div>
     </div>
-    <div class="rak-gulir" id="gulir" tabindex="0" role="region" aria-label="{{ $judulTabel }}"><table><thead><tr></tr></thead><tbody></tbody></table></div>
+    @isset($kop)
+    <div class="sla-bingkai">
+        <header><div><h2>{{ $kop[0] }}</h2><p>{{ $kop[1] }}</p></div><span id="jumlah-data"></span></header>
+    @endisset
+    <div class="rak-gulir" id="gulir" tabindex="0" role="region" aria-label="{{ $judulTabel }}"><table><thead></thead><tbody></tbody></table></div>
+    @isset($kop)</div>@endisset
     <div class="rak-kaki"><span id="info" role="status"></span><nav id="nomor-halaman" aria-label="{{ __('Halaman') }}"></nav></div>
 </section>
 
@@ -62,9 +73,11 @@
     'alamat' => $alamat,
     'judul' => $judulTabel,
     'aksi' => $aksi,
-    'kolom' => array_map(fn ($k, $n) => ['judul' => $k, 'jenis' => $jenisKolom[$n] ?? (in_array($n, $lebar, true) ? 'relasi' : 'teks')], $kolom, array_keys($kolom)),
+    'berteks' => $berteks ?? false,
+    'sebutan' => $sebutan ?? $judulTabel,
+    'kolom' => array_map(fn ($k, $n) => ['judul' => $k, 'jenis' => $jenisKolom[$n] ?? (in_array($n, $lebar, true) ? 'relasi' : 'teks'), 'grup' => $grup[$n] ?? null], $kolom, array_keys($kolom)),
     'baris' => $baris,
     'kata' => collect(['No', 'Aksi', 'Lihat', 'Edit', 'Hapus', 'Dibuat', 'Diperbarui', 'Hapus :x?', ':x akan dihapus dan tidak dapat dikembalikan.', 'Batal', 'Belum Bisa', 'Data Kosong', 'Tidak ada data yang bisa diexport.',
-        'Data disalin', ':n baris disalin.', 'Data gagal disalin.', 'Sebelumnya', 'Selanjutnya', 'Menampilkan :a - :b dari :n data', '(disaring dari :n data)', 'Tidak ada data yang cocok'])
-        ->mapWithKeys(fn ($k) => [$k => __($k)])->put('kosong', __('Data :x belum tersedia', ['x' => $judulTabel])),
+        'Data disalin', ':n baris disalin.', 'Data gagal disalin.', 'Sebelumnya', 'Selanjutnya', 'Menampilkan :a - :b dari :n data', '(disaring dari :n data)', 'Tidak ada data yang cocok', ':n data'])
+        ->mapWithKeys(fn ($k) => [$k => __($k)])->put('kosong', $kosong ?? __('Data :x belum tersedia', ['x' => $judulTabel])),
 ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE) !!}</script>

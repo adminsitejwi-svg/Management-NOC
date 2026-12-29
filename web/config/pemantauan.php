@@ -8,6 +8,9 @@ return [
     // PHP untuk polling di belakang layar.
     'php' => env('PHP_CLI', 'C:/xampp/php/php.exe'),
 
+    // Halaman NetMon ZTE beserta pembacaan OLT otomatisnya. false = dinonaktifkan; akun SSH dan data yang sudah ada tetap tersimpan.
+    'zte' => (bool) env('NETMON_ZTE_AKTIF', false),
+
     // Batas status "Warning".
     'ambang' => [
         'latency' => 200.0,     // ms

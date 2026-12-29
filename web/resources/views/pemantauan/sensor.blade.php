@@ -14,7 +14,7 @@
 
 @php $berkas = fn (string $f) => asset($f).'?v='.filemtime(public_path($f)); @endphp
 
-@section('judul', $nama.' - '.$d['hostname'])
+@section('judul', $nama)
 
 @push('kepala')
     <link rel="stylesheet" href="{{ $berkas('css/pemantauan-sensor.css') }}">

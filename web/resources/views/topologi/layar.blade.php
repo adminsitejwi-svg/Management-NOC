@@ -5,7 +5,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ $t->nama }} - {{ __('Data Topologi') }}</title>
+    <title>{{ $t->nama }}</title>
     <link rel="icon" type="image/png" href="{{ asset('img/favicon.png') }}?v={{ filemtime(public_path('img/favicon.png')) }}">
     <link rel="stylesheet" href="{{ $berkas('css/topologi-layar.css') }}">
 </head>

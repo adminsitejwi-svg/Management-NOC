@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\DataCenter;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\DB;
@@ -237,6 +238,73 @@ class Sinkron
         return [count($tambah), $ubah];
     }
 
+    // ================= LINK GDOC =================
+
+    /** Link GDOC punya saklar sendiri, jadi tetap jalan walau SINKRON_AKTIF=false. */
+    public static function gdocDiatur(): bool
+    {
+        return config('sinkron.link_gdoc') && config('sinkron.url') !== '' && strlen(config('sinkron.kunci')) >= 32;
+    }
+
+    public static function bangunkanGdoc(bool $paksa = false): void
+    {
+        $php = config('pemantauan.php');
+        if (! self::gdocDiatur() || DB::getDriverName() !== 'mysql' || PHP_OS_FAMILY !== 'Windows' || ! is_file($php)
+            || (! $paksa && (int) self::catatan('gdoc_mulai') + config('sinkron.menit') * 60 > time())) {
+            return;
+        }
+        self::catat('gdoc_mulai', time());
+        pclose(popen(sprintf('start "" /B "%s" "%s" sinkron:link-gdoc > NUL 2>&1', $php, base_path('artisan')), 'r'));
+    }
+
+    /** @param callable(string): void $tulis */
+    public function linkGdoc(callable $tulis): bool
+    {
+        self::catat('gdoc_mulai', time());
+        try {
+            $hasil = $this->samakanGdoc($this->minta('link-gdoc'));
+        } catch (Throwable $e) {
+            $pesan = $e instanceof ConnectionException ? self::portal().' tidak bisa dihubungi. Periksa koneksi internet.' : Str::limit($e->getMessage(), 300);
+            self::catat('gdoc_galat', $pesan);
+            $tulis('Link GDOC: GAGAL '.$pesan);
+
+            return false;
+        }
+        self::catat('gdoc_berhasil', time());
+        self::catat('gdoc_galat', null);
+        $tulis('Link GDOC: '.$hasil);
+
+        return true;
+    }
+
+    private function samakanGdoc(array $isi): string
+    {
+        $tabel = ['judul' => 'md_link_gdoc_judul', 'subjudul' => 'md_link_gdoc_subjudul', 'link' => 'd_link_gdoc'];
+        $baru = [];
+        foreach ($tabel as $nama => $t) {
+            $baru[$nama] = isset($isi[$nama]) ? $this->baris($isi[$nama], $t) : null;
+            if ($baru[$nama] === null) {
+                throw new RuntimeException('Tabel Link GDOC belum ada di portal.');
+            }
+            $this->pastikanWajar($t, $baru[$nama]);
+        }
+        $baru['link'] = array_filter($baru['link'], fn ($b) => preg_match('#^https?://#i', (string) $b['link']) === 1);
+
+        return DB::transaction(function () use ($tabel, $baru) {
+            $jumlah = [0, 0, 0];
+            foreach ($tabel as $nama => $t) {
+                [$tambah, $ubah] = $this->simpan($t, $baru[$nama]);
+                $hapus = DB::table($t)->where('id', '<', self::BATAS)->pluck('id')->diff(array_column($baru[$nama], 'id'));
+                foreach ($hapus->chunk(500) as $id) {
+                    DB::table($t)->whereIn('id', $id)->delete();
+                }
+                $jumlah = [$jumlah[0] + $tambah, $jumlah[1] + $ubah, $jumlah[2] + $hapus->count()];
+            }
+
+            return vsprintf('%d ditambah, %d diubah, %d dihapus', $jumlah);
+        });
+    }
+
     // ================= DATA RAK DC =================
 
     private function rak(array $utama): string
@@ -337,7 +405,7 @@ class Sinkron
     private function kodeDcBaru(): void
     {
         foreach (DB::table('md_data_center_dc')->where('kode_dc', 'like', '~%')->pluck('id') as $id) {
-            DB::table('md_data_center_dc')->where('id', $id)->update(['kode_dc' => \App\Models\DataCenter::kodeBerikutnya()]);
+            DB::table('md_data_center_dc')->where('id', $id)->update(['kode_dc' => DataCenter::kodeBerikutnya()]);
         }
     }
 

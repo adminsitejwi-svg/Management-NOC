@@ -5,12 +5,17 @@ use App\Http\Controllers\AlertController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\BahasaController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DowntimeController;
+use App\Http\Controllers\DowntimeCorporateController;
 use App\Http\Controllers\DudeController;
 use App\Http\Controllers\HakAksesController;
 use App\Http\Controllers\HalamanTerbukaController;
 use App\Http\Controllers\InsidenController;
 use App\Http\Controllers\InstallationReportController;
 use App\Http\Controllers\InterkoneksiController;
+use App\Http\Controllers\LinkGdocController;
+use App\Http\Controllers\PapanTugasController;
+use App\Http\Controllers\PelangganController;
 use App\Http\Controllers\PemantauanController;
 use App\Http\Controllers\PemantauanJudulController;
 use App\Http\Controllers\PemantauanSensorController;
@@ -26,6 +31,7 @@ use App\Http\Controllers\SurveyReportController;
 use App\Http\Controllers\TopologiController;
 use App\Http\Controllers\TrafikController;
 use App\Http\Controllers\TroubleshootReportController;
+use App\Http\Controllers\WikiController;
 use App\Http\Middleware\JagaDataPortal;
 use App\Http\Middleware\KeluarOtomatis;
 use App\Http\Middleware\KeluarSaatDitutup;
@@ -218,6 +224,14 @@ Route::middleware(['auth', KeluarOtomatis::class, KeluarSaatDitutup::class, Peri
         Route::post('/password', 'password')->middleware('throttle:30,1,akses-password')->name('akses-perangkat.password');
     });
 
+    Route::prefix('to-do-list')->controller(PapanTugasController::class)->group(function () {
+        Route::get('/', 'index')->name('papan-tugas');
+        Route::get('/data', 'data')->name('papan-tugas.data');
+        Route::post('/aksi', 'aksi')->name('papan-tugas.aksi');
+        Route::post('/lampiran/{tugas}', 'unggah')->whereNumber('tugas')->middleware('throttle:30,1,papan-lampiran')->name('papan-tugas.unggah');
+        Route::get('/lampiran/{lampiran}', 'unduh')->whereNumber('lampiran')->name('papan-tugas.lampiran');
+    });
+
     Route::prefix('incident-management')->controller(InsidenController::class)->group(function () {
         Route::get('/', 'index')->name('insiden');
         Route::get('/tambah', 'form')->name('insiden.tambah');
@@ -241,6 +255,30 @@ Route::middleware(['auth', KeluarOtomatis::class, KeluarSaatDitutup::class, Peri
             Route::delete('/', 'hapus')->name('pemeliharaan.hapus');
         });
     });
+
+    Route::prefix('customer-data')->controller(PelangganController::class)->group(function () {
+        Route::get('/', 'index')->name('pelanggan');
+        Route::get('/tambah', 'form')->name('pelanggan.tambah');
+        Route::post('/', 'simpan')->name('pelanggan.buat');
+        Route::prefix('{pelanggan}')->whereNumber('pelanggan')->group(function () {
+            Route::get('/ubah', 'form')->name('pelanggan.edit');
+            Route::put('/', 'simpan')->name('pelanggan.ubah');
+            Route::delete('/', 'hapus')->name('pelanggan.hapus');
+        });
+    });
+
+    foreach (['retail' => DowntimeController::class, 'corporate' => DowntimeCorporateController::class] as $segmen => $controller) {
+        Route::prefix("downtime-all-customer/{$segmen}")->controller($controller)->group(function () use ($segmen) {
+            Route::get('/', 'index')->name("downtime-{$segmen}");
+            Route::get('/tambah', 'form')->name("downtime-{$segmen}.tambah");
+            Route::post('/', 'simpan')->name("downtime-{$segmen}.buat");
+            Route::prefix('{id}')->whereNumber('id')->group(function () use ($segmen) {
+                Route::get('/ubah', 'form')->name("downtime-{$segmen}.edit");
+                Route::put('/', 'simpan')->name("downtime-{$segmen}.ubah");
+                Route::delete('/', 'hapus')->name("downtime-{$segmen}.hapus");
+            });
+        });
+    }
 
     Route::prefix('change-management')->controller(PerubahanController::class)->group(function () {
         Route::get('/', 'index')->name('perubahan');
@@ -275,6 +313,83 @@ Route::middleware(['auth', KeluarOtomatis::class, KeluarSaatDitutup::class, Peri
             });
         });
     }
+
+    // Wiki JWI: isinya disalin otomatis dari wiki.jwi.id (App\Services\Wiki\WikiSinkron). Sampah, audit, pengaturan, dan sinkron khusus Administrator.
+    Route::prefix('wiki')->name('wiki')->controller(WikiController::class)->where(['id' => '[0-9]{1,9}'])->group(function () {
+        Route::get('/', 'index');
+        Route::get('/{tipe}', 'daftar')->whereIn('tipe', ['rak', 'buku'])->name('.daftar');
+        Route::get('/rak/{id}', 'rak')->name('.rak');
+        Route::get('/buku/{id}', 'buku')->name('.buku');
+        Route::get('/bab/{id}', 'bab')->name('.bab');
+        Route::get('/halaman/{id}', 'halaman')->name('.halaman');
+        Route::get('/favorit', 'favoritSaya')->name('.favoritSaya');
+        Route::post('/favorit/{id}', 'favorit')->name('.favorit');
+        Route::get('/terbaru', 'terbaru')->name('.terbaru');
+        Route::get('/tag', 'daftarTag')->name('.daftarTag');
+        Route::get('/tautan/{id}', 'tautan')->name('.tautan');
+        Route::get('/tambah/{tipe}', 'tambah')->whereIn('tipe', ['rak', 'buku', 'bab'])->name('.tambah');
+        Route::get('/ubah/{id}', 'ubah')->name('.ubah');
+        Route::post('/simpan', 'simpan')->name('.simpan');
+        Route::get('/tulis', 'tulis')->name('.tulis');
+        Route::post('/simpanHalaman', 'simpanHalaman')->name('.simpanHalaman');
+        Route::post('/draft', 'draft')->name('.draft');
+        Route::post('/draft/hapus', 'hapusDraft')->name('.hapusDraft');
+        Route::post('/konversi', 'konversi')->name('.konversi');
+        Route::get('/template/{id}', 'isiTemplate')->name('.isiTemplate');
+        Route::get('/gambar', 'galeri')->name('.galeri');
+        Route::get('/gambar/{id}', 'gambar')->name('.gambar');
+        Route::post('/gambar/unggah', 'unggahGambar')->name('.unggahGambar');
+        Route::post('/gambar/hapus/{id}', 'hapusGambar')->name('.hapusGambar');
+        Route::get('/lampiran/{id}', 'lampiran')->name('.lampiran');
+        Route::get('/salin/{id}', 'formSalin')->name('.formSalin');
+        Route::post('/salin/{id}', 'salin')->name('.salin');
+        Route::get('/pindah/{id}', 'formPindah')->name('.formPindah');
+        Route::post('/pindah/{id}', 'pindah')->name('.pindah');
+        Route::get('/urut/{id}', 'formUrut')->name('.formUrut');
+        Route::post('/urut/{id}', 'urut')->name('.urut');
+        Route::post('/ubahjadi/{id}', 'ubahJadi')->name('.ubahJadi');
+        Route::get('/izin/{id}', 'formIzin')->name('.formIzin');
+        Route::post('/izin/{id}', 'izin')->name('.izin');
+        Route::get('/revisi/{id}', 'revisi')->name('.revisi');
+        Route::get('/revisi/lihat/{id}', 'lihatRevisi')->name('.lihatRevisi');
+        Route::get('/revisi/banding/{id}', 'bandingRevisi')->name('.bandingRevisi');
+        Route::post('/revisi/pulihkan/{id}', 'pulihkanRevisi')->name('.pulihkanRevisi');
+        Route::post('/revisi/hapus/{id}', 'hapusRevisi')->name('.hapusRevisi');
+        Route::post('/komentar', 'komentar')->name('.komentar');
+        Route::post('/komentar/ubah/{id}', 'ubahKomentar')->name('.ubahKomentar');
+        Route::post('/komentar/hapus/{id}', 'hapusKomentar')->name('.hapusKomentar');
+        Route::post('/komentar/arsip/{id}', 'arsipKomentar')->name('.arsipKomentar');
+        Route::post('/pantau/{id}', 'pantau')->name('.pantau');
+        Route::get('/notifikasi', 'notifikasi')->name('.notifikasi');
+        Route::post('/hapus/{id}', 'hapus')->name('.hapus');
+        Route::get('/ekspor/{id}/{format}', 'ekspor')->whereIn('format', ['html', 'pdf', 'txt', 'md', 'zip'])->name('.ekspor');
+        Route::get('/impor', 'formImpor')->name('.formImpor');
+        Route::post('/impor', 'impor')->name('.impor');
+        Route::get('/cari', 'cari')->name('.cari');
+        Route::get('/cari/cepat', 'cariCepat')->name('.cariCepat');
+        Route::get('/sampah', 'sampah')->name('.sampah');
+        Route::post('/sampah/pulihkan/{id}', 'pulihkanSampah')->name('.pulihkanSampah');
+        Route::post('/sampah/hapus/{id}', 'hapusSampah')->name('.hapusSampah');
+        Route::post('/sampah/kosongkan', 'kosongkanSampah')->name('.kosongkanSampah');
+        Route::get('/audit', 'audit')->name('.audit');
+        Route::get('/pengaturan', 'pengaturan')->name('.pengaturan');
+        Route::post('/pengaturan', 'simpanPengaturan')->name('.simpanPengaturan');
+        Route::post('/sinkron', 'sinkron')->name('.sinkron');
+        Route::post('/sinkron/otomatis', 'sinkronOtomatis')->name('.sinkronOtomatis');
+        Route::post('/sinkron/sumber/{id}', 'pakaiSumber')->name('.pakaiSumber');
+    });
+
+    // Link GDOC: Judul > Sub Judul > Link. Data dari dev.jwi.id hanya bisa dilihat, yang dibuat di sini bebas diubah.
+    Route::prefix('link-gdoc')->name('link-gdoc')->controller(LinkGdocController::class)->where(['id' => '[0-9]{1,9}'])->group(function () {
+        Route::get('/', 'index');
+        Route::post('/sinkron', 'sinkron')->middleware('throttle:10,1,sinkron')->name('.sinkron');
+        foreach (['judul', 'subjudul', 'link'] as $jenis) {
+            $nama = ucfirst($jenis);
+            Route::post("/{$jenis}/save", "simpan{$nama}")->name(".{$jenis}.simpan");
+            Route::post("/{$jenis}/update", "ubah{$nama}")->name(".{$jenis}.ubah");
+            Route::post("/{$jenis}/delete/{id}", "hapus{$nama}")->name(".{$jenis}.hapus");
+        }
+    });
 
     Route::get('/menu/{slug}', SegeraHadirController::class)->name('segera-hadir');
 });

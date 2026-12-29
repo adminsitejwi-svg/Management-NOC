@@ -6,6 +6,8 @@
 @endprepend
 
 @section('isi')
+    @yield('navbar')
+
     <div class="rak-dc sla insiden">
         <div class="rak-kepala">
             <span class="rak-kepala-ikon"><x-ikon :nama="$ikon ?? 'segitiga'" /></span>

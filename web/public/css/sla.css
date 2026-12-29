@@ -21,6 +21,25 @@
 .sla-tautan, .sla-berkas a { display: inline-flex; align-items: center; gap: 4px; color: var(--biru); }
 :is(.sla-tautan, .sla-berkas) svg { flex: none; width: 15px; height: 15px; }
 
+/* Tombol bertulisan, sama dengan tabel Data Center & Interkoneksi */
+.sla .rak-aksi.is-teks :is(button, a) { display: inline-flex; align-items: center; justify-content: center; gap: 4px; width: auto; height: 30px; padding: 0 10px; font-size: 12px; font-weight: 600; text-decoration: none; }
+
+/* Judul tabel berkop (insiden/tabel dengan $kop), mengikuti gambar "downtime all customer.jpg" */
+.sla-bingkai { overflow: hidden; border: 1px solid var(--rf-border); border-radius: 14px; }
+.sla-bingkai > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--rf-border); }
+.sla-bingkai h2 { margin: 0; color: var(--rf-head); font-size: 17px; font-weight: 800; }
+.sla-bingkai > header p { margin: 4px 0 0 8px; color: var(--rf-muted); font-size: 12px; }
+#jumlah-data { flex: none; padding: 5px 11px; border: 1px solid rgb(47 107 255 / .25); border-radius: 999px; background: var(--biru-muda); color: var(--biru); font-size: 11.5px; font-weight: 700; }
+.sla .sla-bingkai .rak-gulir { border: 0; border-radius: 0; }
+.sla .sla-bingkai th { height: 32px; font-size: 11.5px; font-weight: 700; letter-spacing: .02em; text-transform: uppercase; white-space: nowrap; }
+.sla .sla-bingkai th button { min-height: 30px; letter-spacing: inherit; text-transform: inherit; }
+.sla .sla-bingkai th.grup { text-align: center; }
+.sla .sla-bingkai thead tr + tr th { top: 32px; }
+/* Panah urut hanya terlihat saat disorot atau dipakai, dan tidak melebarkan kolom. */
+.sla .sla-bingkai th svg { margin-right: -17px; opacity: 0; }
+.sla .sla-bingkai th button:is(:hover, :focus-visible) svg { opacity: .45; }
+.sla .sla-bingkai th[aria-sort] svg { opacity: 1; }
+
 /* ---------- Form ---------- */
 .sla form.rak-panel { max-width: 1000px; margin: 0 auto; }
 .sla .rak-isian label > span { color: var(--rf-muted); font-weight: 400; }
@@ -46,4 +65,9 @@
     .sla .rak-tombol > :is(.rak-polos, details) { flex: 1; }
     .sla .rak-polos { justify-content: center; }
     .sla .rak-aksi :is(button, a) { width: 40px; height: 40px; }
+    .sla .rak-aksi.is-teks :is(button, a) { height: 40px; }
 }
+
+/* Navbar vendor (insiden/navbar_vendor): bilah gesernya terlihat, karena vendornya bisa lebih lebar dari layar. */
+.nav-vendor { scrollbar-width: thin; scrollbar-color: var(--garis) transparent; }
+.nav-vendor::-webkit-scrollbar { display: block; height: 6px; }

@@ -1,13 +1,13 @@
 @extends('pemantauan.kerangka', [
     'isi' => [
+        'alamat' => ['tambah' => route('pemantauan.tambah', ['pt' => $pt])],
         'device' => $device, 'judul' => $judul, 'namaPt' => App\Services\Pemantauan\Judul::PT[$pt], 'judulEkspor' => App\Services\Pemantauan\Judul::PT[$pt],
         'bucket' => [App\Services\Pemantauan\Sensor::DETIK / App\Services\Pemantauan\Sensor::BUCKET, App\Services\Pemantauan\Sensor::BUCKET],
     ],
-    'kata' => ['Pilih minimal satu device.', 'Ubah', 'Daftar Judul', 'Daftar Sub Judul', ':n sub judul', 'Tambah Device', 'Tambah Judul', 'Tambah Sub Judul', 'Ubah Judul', 'Ubah Sub Judul', 'Judul', 'Sub Judul',
+    'kata' => ['Pilih minimal satu device.', 'Tambah Device',
         'Belum ada device di sini.', 'Belum ada judul. Buat judul dulu, lalu sub judul dan device bisa ditambahkan di dalamnya.', 
         'Judul / Sub Judul', 'Vendor / Model', 'Terakhir di-poll', 'Pesan terakhir', 'Detail lengkap', 'Semua', 'Memuat sensor...', 'Tidak ada sensor yang cocok.',
-        'Belum ada data sensor. Klik Baca sekarang untuk membaca perangkat ini.', 'Data sensor gagal dimuat. Muat ulang halaman ini.', 'Buka halaman sensor', 'Grafik 24 jam terakhir',
-        'Langsung di bawah Judul', 'Pilih Judul dulu', 'Tanpa Sub Judul', 'Pilih Judul', 'Buka atau tutup isi :nama'],
+        'Belum ada data sensor. Klik Baca sekarang untuk membaca perangkat ini.', 'Data sensor gagal dimuat. Muat ulang halaman ini.', 'Buka halaman sensor', 'Grafik 24 jam terakhir',],
 ])
 
 @php
@@ -19,6 +19,7 @@
 
 @push('kepala')
     <script src="{{ $berkas('js/grafik-garis.js') }}" defer></script>
+    <script src="{{ $berkas('js/pohon-judul.js') }}" defer></script>
     <script src="{{ $berkas('js/pemantauan-pt.js') }}" defer></script>
 @endpush
 
@@ -104,52 +105,14 @@
         </section>
     </div>
 
-    <dialog class="dialog dialog-akses dialog-sempit" id="dialog-judul" aria-labelledby="nama-dialog-judul">
-        <form method="post">
-            @csrf
-            <input type="hidden" name="_method" value="post"><input type="hidden" name="parent_id">
-            <header><h2 id="nama-dialog-judul"></h2><button type="button" class="tutup" data-tutup aria-label="{{ __('Tutup') }}"><x-ikon nama="silang" /></button></header>
-            <div class="dialog-isi">
-                <label>{{ __('Perusahaan') }}<input value="{{ $namaPt }}" readonly tabindex="-1"></label>
-                <label data-sub>{{ __('Judul') }}<select data-judul></select></label>
-                <label data-sub>{{ __('Induk Sub Judul') }}<select data-subjudul></select><small class="redup">{{ __('Pilih bila sub judul ini berada di dalam sub judul lain.') }}</small></label>
-                <label><span data-label></span><input name="nama" required maxlength="150" autocomplete="off"></label>
-            </div>
-            <div class="dialog-aksi"><button type="button" class="tombol" data-tutup>{{ __('Batal') }}</button><button class="tombol tombol-utama">{{ __('Simpan') }}</button></div>
-        </form>
-    </dialog>
-
-    <dialog class="dialog" id="dialog-hapus-judul" aria-labelledby="judul-hapus-judul">
-        <form method="post">
-            @csrf
-            @method('delete')
-            <h2 id="judul-hapus-judul">{{ __('Hapus judul?') }}</h2>
-            <p><strong></strong><br>{{ __('Hanya bisa bila sudah tidak berisi sub judul dan device.') }}</p>
-            <div class="dialog-aksi"><button type="button" class="tombol" data-tutup autofocus>{{ __('Batal') }}</button><button class="tombol tombol-bahaya">{{ __('Ya, hapus') }}</button></div>
-        </form>
-    </dialog>
-
-    <dialog class="dialog dialog-akses" id="dialog-pilih" aria-labelledby="judul-pilih">
-        <form method="post" action="{{ route('pemantauan.tempatkan', $pt) }}">
-            @csrf
-            <input type="hidden" name="judul_id">
-            <header><h2 id="judul-pilih">{{ __('Pilih Device') }}</h2><button type="button" class="tutup" data-tutup aria-label="{{ __('Tutup') }}"><x-ikon nama="silang" /></button></header>
-            <div class="dialog-isi">
-                <div class="dua">
-                    <label>{{ __('Judul') }}<select data-judul required></select></label>
-                    <label>{{ __('Sub Judul') }}<select data-subjudul></select></label>
-                </div>
-                <label>{{ __('Device terdaftar') }}<input type="search" data-cari placeholder="{{ __('Cari hostname, IP, atau PT...') }}" autocomplete="off"></label>
-                <div class="pilih-device">
-                    @forelse ($semua as $d)
-                        <label><input type="checkbox" name="device[]" value="{{ $d['id'] }}"><span><strong>{{ $d['hostname'] }}</strong> ({{ $d['ip'] }})<small>{{ $d['tempat'] ?: __('Belum ditentukan PT-nya') }}</small></span></label>
-                    @empty
-                        <p class="redup">{{ __('Belum ada device terdaftar. Tambahkan lewat tombol Tambah Device.') }}</p>
-                    @endforelse
-                </div>
-                <small class="redup">{{ __('Satu device hanya berada di satu tempat: device yang sudah punya tempat akan dipindahkan.') }}</small>
-            </div>
-            <div class="dialog-aksi"><button type="button" class="tombol" data-tutup>{{ __('Batal') }}</button><button class="tombol tombol-utama">{{ __('Simpan') }}</button></div>
-        </form>
-    </dialog>
+    @include('pemantauan._dialog_judul', [
+        'perusahaan' => $namaPt, 'aksi' => route('pemantauan.tempatkan', $pt), 'isian' => 'device',
+        'baris' => array_map(fn ($d) => [$d['id'], $d['hostname'], $d['ip'], $d['tempat'] ?: __('Belum ditentukan PT-nya')], $semua),
+        'teks' => [
+            'judul' => __('Pilih Device'), 'label' => __('Device terdaftar'), 'cari' => __('Cari hostname, IP, atau PT...'),
+            'kosong' => __('Belum ada device terdaftar. Tambahkan lewat tombol Tambah Device.'),
+            'catatan' => __('Satu device hanya berada di satu tempat: device yang sudah punya tempat akan dipindahkan.'),
+            'hapus' => __('Hanya bisa bila sudah tidak berisi sub judul dan device.'),
+        ],
+    ])
 @endsection

@@ -117,7 +117,7 @@ window.Pantau = (() => {
     };
     const pembanding = new Intl.Collator(bahasa, { numeric: true, sensitivity: 'base' });
 
-    /** kolom = nama di KOLOM; saring(d) = syarat tambahan; kataDi(d) = teks yang dicari. */
+    /** kolom = nama di KOLOM; saring(d) = syarat tambahan. */
     const tabel = ({ kolom, saring = () => true, klik = null }) => {
         const t = id('tabel-device');
         const s = { hal: 0, urut: null, arah: 1, status: '' };

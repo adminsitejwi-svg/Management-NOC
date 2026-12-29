@@ -14,6 +14,11 @@ class PantauZte extends Command
 
     public function handle(): int
     {
+        if (! config('pemantauan.zte')) {
+            $this->info('NetMon ZTE sedang dinonaktifkan (NETMON_ZTE_AKTIF).');
+
+            return self::SUCCESS;
+        }
         if (! Olt::ambilGiliran()) {
             $this->info('Sinkron OLT sudah berjalan di proses lain.');
 

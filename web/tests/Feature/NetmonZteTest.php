@@ -22,6 +22,7 @@ class NetmonZteTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        config(['pemantauan.zte' => true]);
         OltPalsu::$sidik = 'SHA256:satu';
         OltPalsu::$login = [];
         $this->app->bind(OltSsh::class, fn ($app, array $p) => new OltPalsu(...array_values($p)));
@@ -42,6 +43,19 @@ class NetmonZteTest extends TestCase
     private function simpanAkun(int $id, array $ganti = [])
     {
         return $this->postJson(route('pemantauan.zte.akun', $id), $ganti + ['ssh_user' => 'noc', 'ssh_password' => 'sandi-benar', 'ssh_host' => '', 'ssh_port' => 22]);
+    }
+
+    public function test_dinonaktifkan(): void
+    {
+        config(['pemantauan.zte' => false]);
+        $id = $this->device();
+        $this->admin();
+        $this->get('/network-monitoring/netmon-zte')->assertNotFound();
+        $this->getJson(route('pemantauan.zte.onu', [$id, 'pon' => '1/1/1']))->assertNotFound();
+        $this->simpanAkun($id)->assertNotFound();
+        $this->get(route('pemantauan.tambah', ['asal' => 'zte']))->assertOk()->assertDontSee('name="asal"', false);
+        $this->artisan('pantau:zte')->expectsOutputToContain('dinonaktifkan')->assertSuccessful();
+        $this->assertDatabaseHas(Perangkat::TABEL, ['id' => $id]);
     }
 
     public function test_mengikuti_hak_akses_network_monitoring(): void

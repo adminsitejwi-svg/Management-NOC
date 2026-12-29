@@ -26,8 +26,14 @@ class Judul
      */
     public static function pohon(string $pt): array
     {
+        return self::susun(DB::table(self::TABEL)->where('pt', $pt)->get());
+    }
+
+    /** Susun baris judul (id, parent_id, nama) dari tabel mana pun menjadi pohon(). */
+    public static function susun(iterable $baris): array
+    {
         $anak = [];
-        foreach (DB::table(self::TABEL)->where('pt', $pt)->get() as $j) {
+        foreach ($baris as $j) {
             $anak[(int) $j->parent_id][] = $j;
         }
         foreach ($anak as &$daftar) {
@@ -53,6 +59,30 @@ class Judul
         $telusur(0, '', []);
 
         return $hasil;
+    }
+
+    /** Pesan kesalahan bila judul tidak boleh disimpan; $id kosong = judul baru. */
+    public static function periksa(array $pohon, string $nama, int $induk, ?int $id): ?string
+    {
+        if ($nama === '') {
+            return __('Nama judul wajib diisi.');
+        }
+        if (mb_strlen($nama) > 150) {
+            return __('Nama judul maksimal 150 karakter.');
+        }
+        if ($induk && ! isset($pohon[$induk])) {
+            return __('Induk judul tidak ditemukan.');
+        }
+        if ($id && $induk && ($induk === $id || in_array($id, $pohon[$induk]['leluhur'], true))) {
+            return __('Judul tidak bisa dipindah ke dirinya sendiri atau ke sub judul di bawahnya.');
+        }
+        foreach ($pohon as $j) {
+            if ($j['id'] !== $id && (int) $j['parent_id'] === $induk && mb_strtolower($j['nama']) === mb_strtolower($nama)) {
+                return __('":nama" sudah ada di tempat yang sama.', ['nama' => $nama]);
+            }
+        }
+
+        return null;
     }
 
     /** @return array<string, array<int, array>> slug PT => pohon() */

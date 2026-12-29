@@ -1,7 +1,5 @@
 <?php
 
-use App\Services\Pemantauan\Judul;
-
 /*
  * Isi sidebar. Menu tanpa 'route' membuka halaman "Segera hadir"; setelah halamannya jadi,
  * cukup tambahkan 'route' => 'nama.route'. Alamat halaman diambil dari 'nama', kecuali ada 'slug'.
@@ -22,11 +20,9 @@ return [
         [
             'nama' => 'Network Monitoring', 'ikon' => 'denyut', 'jadi' => true,
             'anak' => [
-                // Slug semuanya sengaja sama: satu centang di Hak Akses, seperti sebelum dipisah di sidebar.
-                ['nama' => 'Device Monitoring', 'jadi' => true, 'anak' => array_map(fn (string $pt, string $nama) => [
-                    'nama' => $nama, 'route' => 'pemantauan', 'kecuali' => 'pemantauan.zte*', 'tujuan' => 'pemantauan.pt', 'parameter' => ['pt' => $pt], 'jadi' => true, 'slug' => 'pemantauan-jaringan',
-                ], array_keys(Judul::PT), Judul::PT)],
-                ['nama' => 'NetMon ZTE', 'route' => 'pemantauan.zte', 'jadi' => true, 'slug' => 'pemantauan-jaringan'],
+                // Pindah PT lewat navbar di dalam halamannya. Slug keduanya sengaja sama: satu centang di Hak Akses.
+                ['nama' => 'Device Monitoring', 'route' => 'pemantauan', 'kecuali' => 'pemantauan.zte*', 'jadi' => true, 'slug' => 'pemantauan-jaringan'],
+                ...(env('NETMON_ZTE_AKTIF', false) ? [['nama' => 'NetMon ZTE', 'route' => 'pemantauan.zte', 'jadi' => true, 'slug' => 'pemantauan-jaringan']] : []),
             ],
         ],
         // Slug baru dengan alasan yang sama.
@@ -70,18 +66,22 @@ return [
         ['nama' => 'Escalation Matrix', 'ikon' => 'papan'],
         // Slug baru dengan alasan yang sama.
         ['nama' => 'The Dude Senior', 'ikon' => 'jaringan', 'route' => 'dude', 'jadi' => true, 'slug' => 'the-dude'],
+        // Datanya disinkron dari dev.jwi.id, lihat App\Services\Sinkron::linkGdoc().
+        ['nama' => 'Link GDOC', 'ikon' => 'sambung', 'route' => 'link-gdoc', 'jadi' => true, 'slug' => 'link-gdoc'],
         ['nama' => 'Device Access', 'ikon' => 'anak-kunci', 'route' => 'akses-perangkat', 'jadi' => true, 'slug' => 'akses-perangkat'],
         [
-            'nama' => 'Downtime All Customer', 'ikon' => 'jam', 'baru' => true,
+            'nama' => 'Downtime All Customer', 'ikon' => 'jam', 'jadi' => true,
             'anak' => [
-                ['nama' => 'Retail', 'slug' => 'downtime-all-customer-retail', 'keterangan' => 'Rekap downtime pelanggan retail: durasi gangguan, jumlah terdampak, penyebab, dan laporan insiden.'],
-                ['nama' => 'Corporate', 'slug' => 'downtime-all-customer-corporate', 'keterangan' => 'Rekap downtime pelanggan corporate: durasi gangguan, jumlah terdampak, penyebab, dan laporan insiden.'],
+                // Slug baru: centang lama dibuat sewaktu halamannya masih "Coming soon", jadi hanya Administrator sampai dicentang lagi di Hak Akses.
+                ['nama' => 'Retail', 'route' => 'downtime-retail', 'jadi' => true, 'slug' => 'downtime-retail'],
+                ['nama' => 'Corporate', 'route' => 'downtime-corporate', 'jadi' => true, 'slug' => 'downtime-corporate'],
             ],
         ],
         ['nama' => 'Device Delivery', 'ikon' => 'truk'],
     ],
     'Task Management' => [
-        ['nama' => 'To-Do List', 'ikon' => 'daftar'],
+        // Slug lamanya (dulu bernama Main Board) dipertahankan, supaya centang di Hak Akses tidak hilang.
+        ['nama' => 'To-Do List', 'ikon' => 'daftar', 'route' => 'papan-tugas', 'jadi' => true, 'slug' => 'main-board'],
     ],
     'Report Management' => [
         ['nama' => 'Daily Report', 'ikon' => 'dokumen'],
@@ -99,7 +99,8 @@ return [
     ],
     'Master Data' => [
         ['nama' => 'Data Teknis', 'ikon' => 'database'],
-        ['nama' => 'Data Pelanggan', 'ikon' => 'orang'],
+        // Slug baru: centang lama dibuat sewaktu halamannya masih "Coming soon", jadi hanya Administrator sampai dicentang lagi di Hak Akses.
+        ['nama' => 'Data Pelanggan', 'ikon' => 'orang', 'route' => 'pelanggan', 'jadi' => true, 'slug' => 'pelanggan-vendor'],
         ['nama' => 'Data Toko', 'ikon' => 'toko', 'anak' => [
             ['nama' => 'Alfamidi', 'logo' => 'img/alfamidi.png'],
             ['nama' => 'Lawson', 'logo' => 'img/lawson.png'],
@@ -108,6 +109,8 @@ return [
     'Management' => [
         ['nama' => 'Team Performance', 'ikon' => 'orang'],
         ['nama' => 'Knowledge Base', 'ikon' => 'buku'],
+        // Isinya disalin otomatis dari wiki.jwi.id, lihat App\Services\Wiki\WikiSinkron.
+        ['nama' => 'Wiki JWI', 'ikon' => 'buku', 'route' => 'wiki', 'jadi' => true, 'slug' => 'wiki-jwi'],
         ['nama' => 'System Settings', 'ikon' => 'gigi'],
     ],
     'Information' => [
