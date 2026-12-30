@@ -17,7 +17,6 @@
         'selesai' => ['Selesai', 'lencana-baik', 'centang'],
     ];
     $menu = fn (string $slug) => match ($slug) {
-        'pemantauan-jaringan' => route('pemantauan'),
         'downtime-all-customer-retail' => route('downtime-retail'),
         'downtime-all-customer-corporate' => route('downtime-corporate'),
         default => route('segera-hadir', $slug),
@@ -106,43 +105,47 @@
         @endforeach
         @if ($dude)
             @push('kepala')
-                <script src="{{ asset('js/dasbor-dude.js').'?v='.filemtime(public_path('js/dasbor-dude.js')) }}" defer></script>
+                <link rel="stylesheet" href="{{ asset('css/dude-map.css').'?v='.filemtime(public_path('css/dude-map.css')) }}">
+                @foreach (['dasbor-dude', 'dude-peta', 'dude-data', 'dasbor-peta'] as $f)<script src="{{ asset("js/{$f}.js").'?v='.filemtime(public_path("js/{$f}.js")) }}" defer></script>@endforeach
             @endpush
             <script type="application/json" id="data-dasbor-dude">{!! json_encode([
                 'alamat' => route('dude.toko'),
+                'petaToko' => array_map('trim', config('dude.peta_toko')),
                 'satuan' => app()->getLocale() === 'en' ? ['d', 'h', 'min', 's'] : ['hari', 'jam', 'menit', 'detik'],
                 'kata' => collect([':n toko', 'dari :n toko', 'Belum ada.', 'Data The Dude belum bisa diambil, mencoba lagi...', 'Data terakhir :t yang lalu, menunggu server The Dude...'])->mapWithKeys(fn ($t) => [$t => __($t)]),
             ], JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
         @endif
 
+        {{-- Peta The Dude: muncul setelah tombolnya ditekan, tombol kiri/kanan untuk pindah map (js/dasbor-peta.js) --}}
         <section class="kotak area-spanduk">
-            <div class="spanduk" id="spanduk" aria-label="{{ __('Pintasan') }}" role="group">
-                <div class="spanduk-atur">
-                    <span class="spanduk-titik" aria-hidden="true"></span>
-                    <button type="button" data-geser="-1" aria-label="{{ __('Pintasan sebelumnya') }}"><x-ikon nama="kiri" /></button>
-                    <button type="button" data-geser="1" aria-label="{{ __('Pintasan berikutnya') }}"><x-ikon nama="kanan" /></button>
-                </div>
-                <div class="spanduk-isi">
-                    @foreach ([
-                        ['Pantau seluruh jaringan dari satu layar.', 'Uptime, trafik, dan gangguan pelanggan terkumpul di satu dashboard.', 'Network Monitoring', 'pemantauan-jaringan'],
-                        ['Tangani gangguan sampai selesai.', 'Catat insiden, bagikan tugas, dan ikuti setiap tiket hingga ditutup.', 'Trouble Ticket', 'trouble-ticket'],
-                        ['Laporan siap setiap hari.', 'Laporan harian, mingguan, dan bulanan tersusun di satu tempat.', 'Daily Report', 'daily-report'],
-                    ] as [$judul, $teks, $tombol, $slug])
-                        <article>
-                            <h2>{{ __($judul) }}</h2>
-                            <p>{{ __($teks) }}</p>
-                            <a class="tombol tombol-utama" href="{{ $menu($slug) }}">{{ __($tombol) }}</a>
-                        </article>
-                    @endforeach
-                </div>
-                <svg class="spanduk-gambar" viewBox="0 0 200 200" fill="none" aria-hidden="true">
-                    <g stroke="currentColor" stroke-width="2">
-                        <circle cx="100" cy="100" r="92" opacity=".2"/><circle cx="100" cy="100" r="64" opacity=".3"/>
-                        <path d="M100 62v40M100 102 42 138M100 102l58 36M100 102v46" stroke-dasharray="5 6" opacity=".7"/>
-                    </g>
-                    <g fill="currentColor"><rect x="70" y="26" width="60" height="38" rx="9"/><rect x="16" y="130" width="50" height="32" rx="8"/><rect x="75" y="146" width="50" height="32" rx="8"/><rect x="134" y="130" width="50" height="32" rx="8"/><circle cx="100" cy="102" r="13"/></g>
-                    <g fill="#fff"><circle cx="83" cy="45" r="4"/><circle cx="96" cy="45" r="4"/><rect x="106" y="42" width="15" height="6" rx="3"/><circle cx="29" cy="146" r="3.5"/><circle cx="88" cy="162" r="3.5"/><circle cx="147" cy="146" r="3.5"/><rect x="38" y="143" width="18" height="6" rx="3"/><rect x="97" y="159" width="18" height="6" rx="3"/><rect x="156" y="143" width="18" height="6" rx="3"/></g>
-                </svg>
+            <div class="spanduk" id="pd">
+                @if ($dude)
+                    <button type="button" class="tombol tombol-utama" id="pd-buka">{{ __('Mau Lihat Map The dude?') }}</button>
+                    <div class="pd" id="pd-isi" hidden>
+                        <div class="pd-atur">
+                            <button type="button" id="pd-kiri" title="{{ __('Map sebelumnya') }}" aria-label="{{ __('Map sebelumnya') }}" disabled><x-ikon nama="kiri" /></button>
+                            <div aria-live="polite">
+                                <a id="pd-nama" title="{{ __('Buka halaman') }}" href="{{ route('dude') }}">The Dude</a>
+                                <small id="pd-ket"></small>
+                            </div>
+                            <button type="button" id="pd-kanan" title="{{ __('Map berikutnya') }}" aria-label="{{ __('Map berikutnya') }}" disabled><x-ikon nama="kanan" /></button>
+                            <button type="button" class="pd-tutup" id="pd-tutup" title="{{ __('Tutup map') }}" aria-label="{{ __('Tutup map') }}">×</button>
+                        </div>
+                        <div class="dm-bingkai">
+                            <div class="dm-gambar" id="pd-gambar"></div>
+                            <p class="pd-tunggu" id="pd-tunggu" role="status">{{ __('Memuat data dari server The Dude...') }}</p>
+                        </div>
+                        <div class="pd-bawah">
+                            <p class="pd-kabar" id="pd-kabar"></p>
+                            <button type="button" id="pd-besar" title="{{ __('Perbesar') }}" aria-label="{{ __('Perbesar') }}">+</button>
+                            <button type="button" id="pd-kecil" title="{{ __('Perkecil') }}" aria-label="{{ __('Perkecil') }}">−</button>
+                            <button type="button" id="pd-pas" title="{{ __('Tampilkan seluruh map') }}" aria-label="{{ __('Tampilkan seluruh map') }}">⛶</button>
+                        </div>
+                    </div>
+                    @include('dude-data')
+                @else
+                    <p class="kosong">{{ $dude === null ? __('Akun Anda belum diberi akses ke The Dude.') : __('Server The Dude belum diatur.') }}</p>
+                @endif
             </div>
         </section>
 

@@ -232,7 +232,7 @@ class Kabar
     }
 
     /**
-     * Aturannya sama dengan halaman The Dude (dude-map.js): down kalau semua layanannya down.
+     * Aturannya sama dengan halaman The Dude (dude-data.js): down kalau semua layanannya down.
      *
      * @return array<int, array{k: string, sejak: int, pulih: int, n: string, ip: string, peta: string}> hanya device yang ada di peta
      */

@@ -1,4 +1,4 @@
-// Grafik, tabel, dan spanduk di dashboard.
+// Grafik dan tabel di dashboard.
 (() => {
     const id = (nama) => document.getElementById(nama);
     const kata = JSON.parse(id('kata').textContent);
@@ -184,32 +184,6 @@
         }
     };
     id('jenis-aktivitas')?.addEventListener('change', saringAktivitas);
-
-    // ---------- Spanduk ----------
-    const spanduk = id('spanduk');
-    if (spanduk) {
-        const isi = spanduk.querySelector('.spanduk-isi');
-        const titik = spanduk.querySelector('.spanduk-titik');
-        const lembar = [...isi.children];
-        let kini = 0;
-        titik.innerHTML = '<i></i>'.repeat(lembar.length);
-        const tunjuk = (i) => {
-            kini = (i + lembar.length) % lembar.length;
-            isi.style.transform = `translateX(${-100 * kini}%)`;
-            lembar.forEach((l, n) => { l.inert = n !== kini; }); // yang tidak terlihat tidak bisa difokus
-            [...titik.children].forEach((t, n) => t.classList.toggle('aktif', n === kini));
-        };
-        spanduk.querySelectorAll('[data-geser]').forEach((t) => t.addEventListener('click', () => tunjuk(kini + Number(t.dataset.geser))));
-        let awalX = null;
-        spanduk.addEventListener('pointerdown', (event) => { awalX = event.pointerType === 'touch' ? event.clientX : null; });
-        spanduk.addEventListener('pointerup', (event) => {
-            if (awalX !== null && Math.abs(event.clientX - awalX) > 50) {
-                tunjuk(kini + (event.clientX < awalX ? 1 : -1));
-            }
-            awalX = null;
-        });
-        tunjuk(0);
-    }
 
     if (document.querySelector('.dasbor')) {
         gambarSemua();

@@ -213,12 +213,12 @@ class DudeTest extends TestCase
             ->assertJsonPath('peta', [['nama' => 'TOKO A', 'jumlah' => 3, 'up' => 1, 'down' => 2], ['nama' => 'TOKO B', 'jumlah' => 2, 'up' => 1, 'down' => 1]])
             ->assertJsonPath('down_baru.0', ['nama' => 'LIMA', 'peta' => 'TOKO A', 'sejak' => 200])->assertJsonPath('up_baru.0.nama', 'EMPAT');
         $this->getJson('/the-dude/toko?versi=s1t1')->assertOk()->assertJsonMissingPath('peta')->assertJsonStructure(['dibaca', 'sekarang']);
-        $this->get('/dashboard')->assertOk()->assertSee('Toko up')->assertSee('data-dasbor-dude', false)->assertDontSee('Uptime jaringan')->assertDontSee('Trafik puncak');
+        $this->get('/dashboard')->assertOk()->assertSee('Toko up')->assertSee('Mau Lihat Map The dude?')->assertSee('dasbor-peta.js')->assertSee('data-dasbor-dude', false)->assertDontSee('Uptime jaringan')->assertDontSee('Trafik puncak');
 
         config(['dude.sandi' => '']);
-        $this->get('/dashboard')->assertOk()->assertSee('Server The Dude belum diatur.')->assertDontSee('data-dasbor-dude', false);
+        $this->get('/dashboard')->assertOk()->assertSee('Server The Dude belum diatur.')->assertDontSee('Mau Lihat Map The dude?')->assertDontSee('data-dasbor-dude', false);
         $biasa = User::factory()->create(['role_id' => Role::create(['nama' => 'Tamu', 'admin' => false, 'bawaan' => false, 'halaman' => ['dashboard']])->id]);
-        $this->actingAs($biasa)->get('/dashboard')->assertOk()->assertSee('Akun Anda belum diberi akses ke The Dude.')->assertDontSee('data-dasbor-dude', false);
+        $this->actingAs($biasa)->get('/dashboard')->assertOk()->assertSee('Akun Anda belum diberi akses ke The Dude.')->assertDontSee('Mau Lihat Map The dude?')->assertDontSee('dasbor-peta.js')->assertDontSee('data-dasbor-dude', false);
     }
 
     public function test_daftar_gangguan_disaring_dan_diekspor(): void

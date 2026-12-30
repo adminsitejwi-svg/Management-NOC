@@ -39,7 +39,8 @@ window.DudePeta = (() => {
     // Teks di bentuk miring atau lengkung perlu ruang lebih supaya tidak keluar garis.
     const LONGGAR = { 1: [2, 2], 2: [1.4, 1.4], 3: [1.35, 1.7], 4: [1.3, 1.1], 5: [1.1, 1.6], 6: [2, 2], 7: [2, 2] };
 
-    /* opsi: { peta, isi(item) => {teks, warna, ikon, skala, bentuk}, ikon(nama) => url, tip(item) => teks, klikDua(item), menu(item|null, x, y), gerak() } */
+    /* opsi: { peta, isi(item) => {teks, warna, ikon, skala, bentuk}, ikon(nama) => url, tip(item) => teks, klikDua(item), menu(item|null, x, y), gerak() }
+       gelap: true = latar tembus pandang untuk wadah berlatar hitam, garis dan tanda pilih memakai warna terang. */
     return function DudePeta(wadah, opsi) {
         const kanvas = document.createElement('canvas');
         kanvas.tabIndex = 0;
@@ -148,16 +149,16 @@ window.DudePeta = (() => {
             return true;
         }
 
-        function garisWarna(g) { return dipilih.has(g.item.i) ? '#0078d7' : opsi.peta().w.garis; }
+        function garisWarna(g) { return dipilih.has(g.item.i) ? (opsi.gelap ? '#5cc8ff' : '#0078d7') : opsi.gelap ? '#8b98a5' : opsi.peta().w.garis; }
 
         function lukis() {
             bingkai = 0;
             const p = opsi.peta();
             const r = devicePixelRatio || 1;
             c.setTransform(r, 0, 0, r, 0, 0);
-            c.fillStyle = p.latar;
-            c.fillRect(0, 0, W, H);
-            if (latar?.complete && latar.naturalWidth && zoom > .15) {
+            if (opsi.gelap) c.clearRect(0, 0, W, H);
+            else { c.fillStyle = p.latar; c.fillRect(0, 0, W, H); }
+            if (!opsi.gelap && latar?.complete && latar.naturalWidth && zoom > .15) {
                 latarUbin ||= c.createPattern(latar, 'repeat');
                 latarUbin.setTransform(new DOMMatrix([zoom, 0, 0, zoom, gx, gy]));
                 c.fillStyle = latarUbin;
@@ -188,7 +189,7 @@ window.DudePeta = (() => {
                 c.fillStyle = w;
                 c.fill();
                 if (dipilih.has(s.item.i)) {
-                    c.strokeStyle = '#0000c0';
+                    c.strokeStyle = opsi.gelap ? '#fff' : '#0000c0';
                     c.lineWidth = 1.5 / zoom;
                     c.setLineDash([4 / zoom, 2 / zoom]);
                     c.stroke();

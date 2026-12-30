@@ -10,7 +10,7 @@
 @push('kepala')
     <link rel="stylesheet" href="{{ $berkas('css/dude-map.css') }}">
     @if ($diatur)
-        @foreach (['js/dude-peta.js', 'js/dude-map.js'] as $f)<script src="{{ $berkas($f) }}" defer></script>@endforeach
+        @foreach (['js/dude-peta.js', 'js/dude-data.js', 'js/dude-map.js'] as $f)<script src="{{ $berkas($f) }}" defer></script>@endforeach
     @endif
 @endpush
 
@@ -73,13 +73,7 @@
 
             <p class="dm-kabar" id="dm-kabar"></p>
 
-            <script type="application/json" id="data-dude">{!! json_encode([
-                'alamat' => ['data' => route('dude.data'), 'ikon' => route('dude.ikon', ['nama' => 'IKON'])],
-                'bahasa' => app()->getLocale() === 'en' ? 'en-GB' : 'id-ID',
-                'satuan' => app()->getLocale() === 'en' ? ['d', 'h', 'min', 's'] : ['hari', 'jam', 'menit', 'detik'],
-                'kata' => collect(['Data belum bisa diperbarui:', 'Sesi berakhir. Muat ulang halaman ini.', 'Data server: :t (:n detik lalu)', 'Tidak ada yang down', 'Tidak ada device', 'down sebagian',
-                    'terlama :a · terbaru :b', 'Sejak :t', 'Downtime terlama', 'Downtime terbaru', ':a dari :b device up'])->mapWithKeys(fn ($k) => [$k => __($k)]),
-            ], JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
+            @include('dude-data')
         @endif
     </div>
 @endsection
