@@ -46,6 +46,15 @@ class DowntimePelanggan extends Model
         ];
     }
 
+    /** Lama gangguan untuk Dashboard: "28 menit", "2 jam 15 menit", "3 hari 4 jam". */
+    public function durasi(): string
+    {
+        [$hari, $jam, $menit] = [intdiv($this->durasi_menit, 1440), intdiv($this->durasi_menit % 1440, 60), $this->durasi_menit % 60];
+        $bagian = $hari ? ['hari' => $hari, 'jam' => $jam] : ['jam' => $jam, 'menit' => $menit];
+
+        return collect($bagian)->filter()->map(fn (int $n, string $satuan) => "{$n} ".__($satuan))->implode(' ') ?: '0 '.__('menit');
+    }
+
     /** "2 jam 15 menit"; tanpa backup = "-". */
     public function durasiBackup(): string
     {

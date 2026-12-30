@@ -278,6 +278,25 @@ tbody tr:hover td { background: var(--lembut); }
 .tabel-kaki { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-height: 52px; padding: 6px 16px; border-radius: 0 0 10px 10px; background: var(--lembut); font-size: 13px; }
 .tabel-kaki [data-halaman="-1"], .tabel-kaki [data-sensor-halaman="-1"] { margin-left: auto; }
 
+/* ---------- Dashboard: Gangguan pelanggan + Penyebab gangguan (js/dasbor-gangguan.js) ---------- */
+.area-tabel { container: gangguan / inline-size; }
+.area-penyebab { container: penyebab / inline-size; display: flex; flex-direction: column; }
+.dg-alat { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.dg-alat .pilih { height: 38px; }
+.dg-alat .dg-batas { min-width: 72px; }
+.dg-alat .cari-tabel { width: 200px; }
+.area-tabel th, .area-tabel td { padding-inline: 10px; }
+.dg-klip { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; min-width: 90px; max-width: 340px; white-space: normal; overflow-wrap: anywhere; }
+.area-tabel .kosong { text-align: center; }
+.dg-sebelum { margin-left: auto; }
+.dg-kaki { margin-top: auto; border-radius: 10px; background: var(--isi); }
+.area-penyebab .daftar-kelompok { margin-bottom: 16px; }
+.area-penyebab .daftar-kelompok span { overflow-wrap: anywhere; }
+.area-penyebab [hidden], .area-tabel [hidden] { display: none; }
+/* Di samping grafik tempatnya sempit: Waktu Gangguan disembunyikan, seperti di dev.jwi.id. */
+@container gangguan (min-width: 600px) and (max-width: 900px) { .dg-waktu { display: none; } .area-tabel .sel-nama > span:last-child { max-width: 140px; } .dg-klip { min-width: 60px; } }
+@container penyebab (max-width: 420px) { .dg-kaki .tautan span { display: none; } .dg-kaki .tautan { min-width: 36px; justify-content: center; } }
+
 /* ---------- Bagian bawah ---------- */
 .pita { display: flex; gap: 2px; height: 10px; margin: 26px 0 14px; overflow: hidden; border-radius: 5px; background: var(--isi); }
 .pita i { flex: 1 1 0; min-width: 6px; }
@@ -323,7 +342,6 @@ tbody tr:hover td { background: var(--lembut); }
 .peta-legenda { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 14px; font-size: 12px; }
 .peta-legenda i { width: 14px; height: 14px; }
 .peta-legenda i:not(:first-child) { margin-left: 8px; }
-.kaki { padding: 20px var(--jarak); color: var(--redup); font-size: 12.5px; }
 
 /* ---------- Halaman segera hadir ---------- */
 .segera { display: grid; justify-items: center; align-content: center; gap: 14px; min-height: calc(100dvh - 150px); padding: 48px 24px; text-align: center; }
@@ -390,6 +408,9 @@ tbody tr:hover td { background: var(--lembut); }
     .kartu-daftar { max-height: 310px; overflow-y: auto; scrollbar-width: thin; }
     .tabel-atur { width: 100%; }
     .cari-tabel { flex: 1; width: auto; }
+    .dg-alat, .dg-alat .cari-tabel { width: 100%; }
+    .dg-alat .cari-tabel { flex: none; }
+    .dg-alat .pilih:not(.dg-batas) { flex: 1; }
     .aktivitas { max-height: none; }
     .peta { grid-template-columns: 40px repeat(24, minmax(0, 1fr)); gap: 2px; }
     .peta-hari, .peta-jam { font-size: 10.5px; }
@@ -399,3 +420,12 @@ tbody tr:hover td { background: var(--lembut); }
     html { scroll-behavior: auto; }
     *, *::before, *::after { transition-duration: .01ms !important; }
 }
+
+/* ---------- Ikon di depan judul halaman ----------
+   Satu ukuran untuk semua halaman, setinggi satu baris judul. Gaya warnanya ada di css halamannya. */
+html :is(.rak-kepala-ikon, .topo-ikon, .rfo-title-ic, .pengguna-judul > .ikon-bulat, .judul-ikon > .ikon-bulat, .tb-kepala > .ikon-bulat) { width: 30px; height: 30px; margin-right: -4px; border-radius: 9px; box-shadow: none; font-size: 18px; }
+html :is(.rak-kepala-ikon, .topo-ikon, .rfo-title-ic, .pengguna-judul > .ikon-bulat, .judul-ikon > .ikon-bulat, .tb-kepala > .ikon-bulat) svg { width: 18px; height: 18px; }
+.judul-ikon { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.judul-ikon h1 { min-width: 0; font-size: 24px; line-height: 1.25; overflow-wrap: anywhere; }
+/* Ada keterangan di bawah judul: ikonnya sejajar judul, bukan di tengah keduanya. */
+html :is(.rak-kepala-ikon, .topo-ikon, .rfo-title-ic, .pengguna-judul > .ikon-bulat, .judul-ikon > .ikon-bulat, .tb-kepala > .ikon-bulat):has(+ div > :nth-child(2)) { align-self: flex-start; }

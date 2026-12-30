@@ -36,7 +36,6 @@
 
                 @yield('isi')
 
-                <p class="hak">&copy; {{ date('Y') }} JWI Group. {{ __('All rights reserved.') }}</p>
             </div>
         </main>
     </div>

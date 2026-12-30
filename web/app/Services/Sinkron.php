@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\DataCenter;
 use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -43,6 +44,9 @@ class Sinkron
     ];
 
     private float $selesai;
+
+    /** Bentuk alamat portal yang terakhir menjawab. */
+    private ?string $dasar = null;
 
     // ================= STATUS =================
 
@@ -172,13 +176,27 @@ class Sinkron
 
     private function kirim(string $bagian, array $isi = []): Response
     {
-        $r = Http::withHeaders(['X-Sinkron-Kunci' => config('sinkron.kunci')])->connectTimeout(10)->timeout(60)->withoutRedirecting()
-            ->retry(2, 1000, throw: false)->get(config('sinkron.url').'/sinkron-data/'.$bagian, $isi);
+        // Pembaruan portal bisa mengubah bentuk alamatnya (dengan atau tanpa index.php), jadi 404 dicoba lagi dengan bentuk satunya.
+        $dasar = $this->dasar ?? config('sinkron.url');
+        foreach ([$dasar, self::bentukLain($dasar)] as $alamat) {
+            $r = Http::withHeaders(['X-Sinkron-Kunci' => config('sinkron.kunci')])->connectTimeout(10)->timeout(60)->withoutRedirecting()
+                ->retry(2, 1000, fn ($e) => ! $e instanceof RequestException || $e->response->status() !== 404, throw: false)
+                ->get($alamat.'/sinkron-data/'.$bagian, $isi);
+            if ($r->status() !== 404) {
+                $this->dasar = $alamat;
+                break;
+            }
+        }
         if (! $r->ok()) {
             throw new RuntimeException($r->status() === 404 ? 'API di portal belum terpasang atau kuncinya berbeda (404).' : "Portal menjawab HTTP {$r->status()}.");
         }
 
         return $r;
+    }
+
+    private static function bentukLain(string $alamat): string
+    {
+        return str_ends_with($alamat, '/index.php') ? substr($alamat, 0, -10) : $alamat.'/index.php';
     }
 
     private function minta(string $bagian, array $isi = []): array

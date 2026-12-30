@@ -109,4 +109,29 @@ class DowntimeTest extends TestCase
         $this->actingAs($akun('downtime-all-customer-corporate'))->getJson($alamat)->assertForbidden();
         $this->actingAs($akun('downtime-corporate'))->get($alamat)->assertOk();
     }
+
+    public function test_dashboard_memakai_data_downtime_sesuai_hak_akses(): void
+    {
+        $this->get('/dashboard')->assertOk()->assertSee('Belum ada gangguan.')->assertDontSee('Perumahan Melati');
+
+        $this->post(self::ALAMAT, self::ISI);
+        DowntimePelanggan::create(['segmen' => 'corporate', 'client' => 'Bank Jaya', 'vendor' => 'ICON'] + self::ISI);
+        $this->get('/dashboard')->assertOk()->assertSee('Toko <Sinar>')->assertDontSee('Toko <Sinar>', false)->assertSee('Bank Jaya')
+            ->assertSee('data-sebab="Kabel putus Tiang miring"', false)->assertSee('1 hari 2 jam')->assertSee('05/12/2026 22:50')
+            ->assertSee('Desember 2026')->assertSee('Januari 2027')->assertSee('/downtime-all-customer/corporate?bulan=2026-12', false);
+
+        $akun = fn (array $halaman) => User::factory()->create(['role_id' => Role::create(['nama' => implode('-', $halaman), 'halaman' => $halaman])->id]);
+        $this->actingAs($akun(['dashboard', 'downtime-retail']))->get('/dashboard')->assertOk()->assertSee('Toko <Sinar>')->assertDontSee('Bank Jaya')->assertDontSee('value="corporate"', false);
+        $this->actingAs($akun(['dashboard']))->get('/dashboard')->assertOk()->assertDontSee('Sinar')->assertDontSee('dasbor-gangguan.js')
+            ->assertSee('Akun Anda belum diberi akses ke Downtime All Customer.');
+    }
+
+    public function test_durasi_untuk_dashboard(): void
+    {
+        foreach ([0 => '0 menit', 28 => '28 menit', 120 => '2 jam', 135 => '2 jam 15 menit', 1440 => '1 hari', 4565 => '3 hari 4 jam'] as $menit => $teks) {
+            $d = new DowntimePelanggan;
+            $d->durasi_menit = $menit;
+            $this->assertSame($teks, $d->durasi());
+        }
+    }
 }

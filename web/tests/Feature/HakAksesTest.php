@@ -58,6 +58,24 @@ class HakAksesTest extends TestCase
         $this->get('/menu/tidak-ada')->assertNotFound();
     }
 
+    public function test_modul_pembelajaran_ada_di_manajemen(): void
+    {
+        $this->actingAs($this->punyaHalaman(['modul-pembelajaran']))->get('/learning-modules')->assertOk()->assertSee('Modul Pembelajaran</h1>', false);
+        $this->get('/menu/modul-pembelajaran')->assertRedirect('/learning-modules');
+        $this->actingAs($this->punyaHalaman(['trouble-ticket']))->get('/learning-modules')->assertRedirect('/menu/trouble-ticket');
+        $this->actingAs(User::factory()->administrator()->create())->get('/hak-akses')->assertSee('value="modul-pembelajaran"', false);
+    }
+
+    public function test_data_teknis_berisi_lima_kartu_coming_soon(): void
+    {
+        $this->actingAs($this->punyaHalaman(['data-teknis']));
+        $isi = $this->get('/technical-data')->assertOk()->assertSeeInOrder(['NetMon', 'Data IP Address', 'Data VLAN', 'FTP Client', 'Data Topologi'])->getContent();
+        $this->assertSame(5, substr_count($isi, 'class="dt-status">Coming soon<'));
+        $this->get('/menu/data-teknis')->assertRedirect('/technical-data');
+
+        $this->actingAs($this->punyaHalaman(['profile', 'trouble-ticket']))->get('/technical-data')->assertRedirect();
+    }
+
     public function test_infrastruktur_menjadi_dropdown(): void
     {
         $nyala = fn (string $alamat) => preg_match_all('~<a href="([^"]+)"\s+aria-current="page"~', $this->get($alamat)->assertOk()->getContent(), $m) ? $m[1] : [];
@@ -97,7 +115,7 @@ class HakAksesTest extends TestCase
     {
         $this->actingAs(User::factory()->administrator()->create());
         $this->get('/dashboard')->assertSeeInOrder(['Operasional', 'Pengiriman Perangkat', 'Manajemen Laporan', 'Technical Support Report', 'Survey Report', 'Installation Report', 'Troubleshoot Report', 'Preventive Maintenance', 'Data Master']);
-        foreach (['device-delivery' => 'Pengiriman Perangkat', 'standard-operating-procedures' => 'Prosedur Operasional Standar'] as $slug => $nama) {
+        foreach (['device-delivery' => 'Pengiriman Perangkat'] as $slug => $nama) {
             $this->get("/menu/{$slug}")->assertOk()->assertSee($nama.'</h1>', false)->assertSee('Coming soon');
         }
     }

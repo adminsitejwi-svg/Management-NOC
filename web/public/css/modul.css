@@ -1,0 +1,60 @@
+/* Halaman baca Modul Pembelajaran; daftar isinya memakai gaya sop.css. */
+.modul-baca { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px 24px; align-items: start; max-width: 1240px; margin-inline: auto; scroll-margin-top: 100px; }
+.modul-baca [hidden] { display: none; }
+.modul-atas { display: flex; grid-column: 1 / -1; align-items: center; gap: 12px; }
+.modul-atas strong { flex: 1; min-width: 0; overflow: hidden; color: var(--rf-head); text-align: center; text-overflow: ellipsis; white-space: nowrap; }
+.modul-baca:not(.is-penuh) .modul-atas strong { visibility: hidden; } /* namanya sudah ada di judul halaman */
+.modul-baca .sop-isi-buku { width: 280px; padding-block: 12px; }
+.modul-baca .sop-isi-buku > ol { margin: 0; }
+.modul-baca .sop-isi-buku > ol > li:first-child > a { margin-top: 0; }
+.modul-baca .sop-isi-buku a:not(.is-bab) b { min-width: 46px; }
+.modul-kertas { display: flex; grid-column: 2; flex-direction: column; min-width: 0; border: 1px solid var(--rf-border); border-radius: 14px; background: var(--rf-card); }
+.sop-isi-buku[hidden] + .modul-kertas { grid-column: 1 / -1; }
+.modul-lembar { min-height: 52vh; padding: 48px clamp(20px, 6vw, 80px) 40px; }
+.modul-halaman { max-width: 760px; margin-inline: auto; }
+.modul-halaman + .modul-halaman { margin-top: 0; }
+.modul-halaman h2 { color: var(--rf-head); font-size: 28px; font-weight: 800; line-height: 1.25; letter-spacing: -.015em; overflow-wrap: anywhere; }
+.modul-halaman h2:focus { outline: none; }
+.modul-halaman h2 b { display: block; margin-bottom: 4px; color: var(--biru); font-size: 17px; letter-spacing: 0; }
+.modul-halaman.is-pembuka h2 { font-size: 34px; }
+.modul-asal { margin-bottom: 20px; color: var(--rf-muted); font-size: 13.5px; overflow-wrap: anywhere; }
+.modul-penulis { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 8px; color: var(--rf-muted); font-size: 13.5px; }
+.modul-penulis .rak-aksi [data-aksi]:not(:hover) { background: none; color: var(--rf-muted); }
+.modul-halaman .sop-isi { margin-top: 22px; font-size: 16.5px; line-height: 1.8; }
+.modul-halaman .sop-gambar { width: fit-content; max-width: 100%; margin-top: 26px; }
+.modul-halaman .sop-gambar img { width: auto; max-width: 100%; max-height: 70vh; }
+.modul-bab { margin-top: 30px; border-top: 1px solid var(--rf-border); }
+.modul-bab a { display: flex; gap: 14px; padding: 13px 8px; border-bottom: 1px solid var(--rf-border); color: var(--rf-head); font-size: 15.5px; }
+.modul-bab a:hover { background: var(--rf-soft); }
+.modul-bab b { flex: none; min-width: 56px; color: var(--biru); }
+.modul-bab span { min-width: 0; overflow-wrap: anywhere; }
+.modul-balik { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; border-top: 1px solid var(--rf-border); color: var(--rf-muted); font-size: 13.5px; text-align: center; }
+.modul-balik button:disabled { opacity: .4; cursor: default; }
+
+/* ---------- Layar penuh: hanya lembarnya yang digulir ---------- */
+html.modul-penuh { overflow: hidden; }
+.modul-baca.is-penuh { position: fixed; inset: 0; z-index: 100; grid-template-rows: auto minmax(0, 1fr); align-items: stretch; width: 100%; max-width: none; height: 100dvh; margin: 0; padding: 16px 24px 20px; background: var(--rf-soft); }
+.modul-baca.is-penuh .sop-isi-buku { position: static; max-height: none; }
+.modul-baca.is-penuh .modul-kertas { min-height: 0; }
+.modul-baca.is-penuh .modul-lembar { flex: 1; min-height: 0; overflow-y: auto; }
+.modul-baca.is-penuh .modul-halaman { max-width: 860px; }
+.modul-baca.is-penuh .modul-halaman .sop-isi { font-size: 18.5px; }
+
+@media (max-width: 1099px) {
+    .modul-baca { grid-template-columns: minmax(0, 1fr); }
+    .modul-baca .sop-isi-buku { width: auto; }
+    .modul-kertas { grid-column: 1; }
+    .modul-baca.is-penuh { grid-template-rows: auto auto minmax(0, 1fr); }
+    .modul-baca.is-penuh .sop-isi-buku { max-height: 45dvh; }
+    .modul-baca.is-penuh .sop-isi-buku[hidden] + .modul-kertas { grid-row: 2 / -1; }
+}
+@media (max-width: 599px) {
+    .modul-baca.is-penuh { gap: 10px; padding: 10px; }
+    .modul-atas strong { display: none; }
+    .modul-atas { justify-content: space-between; }
+    .modul-lembar { padding: 28px 18px; }
+    .modul-halaman h2 { font-size: 23px; }
+    .modul-halaman.is-pembuka h2 { font-size: 27px; }
+    .modul-balik { gap: 6px; padding: 10px; font-size: 12.5px; }
+    .modul-balik button { padding-inline: 10px; font-size: 13px; }
+}

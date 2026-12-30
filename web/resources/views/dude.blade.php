@@ -17,16 +17,19 @@
 @section('isi')
     <div class="dm">
         @if (! $diatur)
-            <h1>The Dude Senior</h1>
+            <div class="judul-ikon"><span class="ikon-bulat"><x-ikon nama="jaringan" /></span><h1>The Dude Senior</h1></div>
             <p>{{ __('Server The Dude belum diatur. Isi DUDE_HOST, DUDE_USER, DUDE_PASSWORD, dan DUDE_SIDIK di web/.env.') }}</p>
         @else
             <p id="dm-tunggu" role="status">{{ __('Memuat data dari server The Dude...') }}</p>
 
             <section id="dm-semua" hidden>
                 <header class="dm-kepala">
-                    <div>
-                        <h1>The Dude Senior</h1>
-                        <p class="redup">{{ __('Jumlah device yang down dan lama downtime di setiap map') }}</p>
+                    <div class="judul-ikon">
+                        <span class="ikon-bulat"><x-ikon nama="jaringan" /></span>
+                        <div>
+                            <h1>The Dude Senior</h1>
+                            <p class="redup">{{ __('Jumlah device yang down dan lama downtime di setiap map') }}</p>
+                        </div>
                     </div>
                     <input type="search" id="dm-cari" placeholder="{{ __('Cari map...') }}" aria-label="{{ __('Cari map...') }}">
                 </header>
@@ -51,7 +54,7 @@
                 <header class="dm-kepala">
                     <div>
                         <a href="#" class="tombol dm-kembali">← {{ __('Semua map') }}</a>
-                        <h1 id="dm-nama" tabindex="-1"></h1>
+                        <div class="judul-ikon"><span class="ikon-bulat"><x-ikon nama="jaringan" /></span><h1 id="dm-nama" tabindex="-1"></h1></div>
                     </div>
                 </header>
                 <div class="dm-isi">

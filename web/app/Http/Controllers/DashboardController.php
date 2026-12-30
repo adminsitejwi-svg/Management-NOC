@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\BarisInsiden;
+use App\Models\DowntimePelanggan;
 use App\Models\LaporanInsiden;
+use App\Models\User;
 use App\Services\ContohDashboard;
 use App\Services\Dude\Server;
 use App\Services\Pemantauan\Perangkat;
@@ -29,10 +31,26 @@ class DashboardController extends Controller
         $data['insiden'] = $boleh ? LaporanInsiden::where('status', '!=', LaporanInsiden::SELESAI)->count() : null;
         $data['aktivitas'] = $boleh ? $this->aktivitas() : null;
 
+        $data['gangguan'] = $this->gangguan($request->user());
+
         // Analisis Trafik memakai data asli; null = akun ini tidak diberi akses ke halamannya.
         $device = $request->user()->bisaMembuka(['slug' => 'analisis-trafik']) ? Perangkat::semua() : null;
 
         return view('dashboard', $data + ['device' => $device, 'dude' => $request->user()->bisaMembuka(['slug' => 'the-dude']) ? Server::diatur() : null]);
+    }
+
+    /**
+     * Downtime All Customer untuk tabel Gangguan pelanggan dan grafik Penyebab gangguan, terbaru dulu.
+     * Hanya segmen yang halamannya boleh dibuka akun ini; null = tidak satu pun.
+     *
+     * @return Collection<int, DowntimePelanggan>|null
+     */
+    private function gangguan(User $user): ?Collection
+    {
+        $segmen = array_filter(['retail', 'corporate'], fn (string $s) => $user->bisaMembuka(['slug' => "downtime-{$s}"]));
+
+        return $segmen ? DowntimePelanggan::whereIn('segmen', $segmen)->orderByDesc('start_time')->orderByDesc('id')
+            ->get(['id', 'segmen', 'client', 'start_time', 'durasi_menit', 'jenis_layanan', 'problem', 'solver']) : null;
     }
 
     /** @return Collection<int, BarisInsiden> kronologi terbaru dari Manajemen Insiden */

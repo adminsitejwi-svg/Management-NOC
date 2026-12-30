@@ -36,7 +36,6 @@
         <main id="isi" tabindex="-1">
             @yield('isi')
         </main>
-        <footer class="kaki">© {{ date('Y') }} JWI Group. {{ __('All rights reserved.') }}</footer>
     </div>
 
     <script type="application/json" id="kata">{!! json_encode(collect(['Periode ini', 'Sebelumnya', 'tidak ada data', 'Belum ada data.', 'terendah', 'tertinggi', 'terbaru', 'Menampilkan', 'dari', 'gangguan', 'Tampilkan semua', 'Tampilkan per halaman'])->mapWithKeys(fn ($k) => [$k => __($k)]), JSON_HEX_TAG) !!}</script>

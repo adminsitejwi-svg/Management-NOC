@@ -23,6 +23,7 @@
 .tb-utama { display: flex; flex-direction: column; min-width: 0; height: 100%; background: var(--tb-latar); }
 .tb-utama[data-warna-tb] { background: linear-gradient(160deg, color-mix(in srgb, var(--w) 55%, var(--tb-latar)), color-mix(in srgb, var(--w) 20%, var(--tb-latar))); }
 .tb-kepala { display: flex; align-items: center; gap: 4px; padding: 10px 20px 6px 28px; min-height: 54px; }
+.tb-kepala > .ikon-bulat + h2 { margin-left: 10px; }
 .tb-kepala h2 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 18px; font-weight: 500; }
 .tb-kepala .tb-kanan { display: flex; align-items: center; gap: 4px; margin-left: auto; }
 .tb-pilihan { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 20px 8px; padding: 6px 8px 6px 16px; border-radius: 24px; background: var(--tb-aktif); color: var(--tb-aktif-teks); }

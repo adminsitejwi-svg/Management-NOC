@@ -40,4 +40,4 @@ html:root {
 .swal2-container { z-index: 600; }
 .swal2-container .swal2-popup { border-radius: 14px; background: var(--melayang); color: var(--tinta); }
 
-@media print { .sidebar, .kaki, .info-sinkron { display: none; } }
+@media print { .sidebar, .info-sinkron { display: none; } }

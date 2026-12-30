@@ -1,4 +1,4 @@
-// Grafik dan tabel di dashboard.
+// Grafik, keterangan kursor, dan aktivitas di dashboard. Tabel gangguan: dasbor-gangguan.js.
 (() => {
     const id = (nama) => document.getElementById(nama);
     const kata = JSON.parse(id('kata').textContent);
@@ -128,52 +128,6 @@
     };
     const gambarSemua = () => document.querySelectorAll('[data-grafik]').forEach(gambar);
 
-    // ---------- Tabel ----------
-    const PER_HALAMAN = 6;
-    let halaman = 0;
-    let tampilSemua = false;
-
-    const aturTabel = () => {
-        const baris = [...document.querySelectorAll('#tabel tbody tr')];
-        if (!baris.length) {
-            return;
-        }
-        const teks = id('saring').value.trim().toLowerCase();
-        const cocok = baris.filter((b) => b.dataset.cari.includes(teks));
-        const ukuran = tampilSemua ? Math.max(1, cocok.length) : PER_HALAMAN;
-        halaman = Math.max(0, Math.min(halaman, Math.ceil(cocok.length / ukuran) - 1));
-        const mulai = halaman * ukuran;
-        const tampak = cocok.slice(mulai, mulai + ukuran);
-
-        baris.forEach((b) => { b.hidden = !tampak.includes(b); });
-        id('saring-kosong').hidden = cocok.length > 0;
-        id('tabel-info').textContent = cocok.length ? `${k('Menampilkan')} ${mulai + 1}-${mulai + tampak.length} ${k('dari')} ${cocok.length} ${k('gangguan')}` : '';
-        const tabel = id('tabel');
-        tabel.querySelector('[data-halaman="-1"]').disabled = halaman === 0;
-        tabel.querySelector('[data-halaman="1"]').disabled = mulai + ukuran >= cocok.length;
-        const semua = tabel.querySelector('[data-semua]');
-        semua.hidden = cocok.length <= PER_HALAMAN;
-        semua.textContent = k(tampilSemua ? 'Tampilkan per halaman' : 'Tampilkan semua');
-    };
-
-    document.addEventListener('click', (event) => {
-        const tombol = event.target.closest('[data-halaman], [data-semua]');
-        if (!tombol) {
-            return;
-        }
-        if (tombol.dataset.halaman) {
-            halaman += Number(tombol.dataset.halaman);
-        } else {
-            tampilSemua = !tampilSemua;
-            halaman = 0;
-        }
-        aturTabel();
-    });
-    id('saring')?.addEventListener('input', () => {
-        halaman = 0;
-        aturTabel();
-    });
-
     // ---------- Aktivitas ----------
     const saringAktivitas = () => {
         const jenis = id('jenis-aktivitas')?.value;
@@ -187,7 +141,6 @@
 
     if (document.querySelector('.dasbor')) {
         gambarSemua();
-        aturTabel();
         saringAktivitas();
         // Digambar ulang saat lebar berubah, termasuk ketika sidebar ditutup.
         let jeda;

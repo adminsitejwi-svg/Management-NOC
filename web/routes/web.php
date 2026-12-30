@@ -14,6 +14,7 @@ use App\Http\Controllers\InsidenController;
 use App\Http\Controllers\InstallationReportController;
 use App\Http\Controllers\InterkoneksiController;
 use App\Http\Controllers\LinkGdocController;
+use App\Http\Controllers\ModulController;
 use App\Http\Controllers\PapanTugasController;
 use App\Http\Controllers\PemantauanController;
 use App\Http\Controllers\PemantauanJudulController;
@@ -26,6 +27,7 @@ use App\Http\Controllers\PreventiveMaintenanceController;
 use App\Http\Controllers\ProfilController;
 use App\Http\Controllers\RakDcController;
 use App\Http\Controllers\SegeraHadirController;
+use App\Http\Controllers\SopController;
 use App\Http\Controllers\SurveyReportController;
 use App\Http\Controllers\TopologiController;
 use App\Http\Controllers\TrafikController;
@@ -48,7 +50,7 @@ Route::redirect('/menu/network-topology', '/network-topology'); // alamat lama
 Route::redirect('/menu/infrastructure', '/infrastructure'); // alamat lama
 Route::redirect('/menu/traffic-analytics', '/traffic-analytics'); // alamat lama
 Route::redirect('/menu/change-management', '/change-management'); // alamat lama
-Route::redirect('/standard-operating-procedures/{sisa?}', '/menu/standard-operating-procedures')->where('sisa', '.*'); // halamannya kembali "Coming soon"
+Route::redirect('/menu/standard-operating-procedures', '/standard-operating-procedures'); // alamat lama
 Route::redirect('/sla-management/{sisa?}', '/menu/sla-management')->where('sisa', '.*'); // halamannya kembali "Coming soon"
 Route::redirect('/menu/the-dude-senior', '/the-dude'); // alamat lama
 Route::redirect('/menu/incident-management', '/incident-management'); // alamat lama
@@ -56,6 +58,8 @@ Route::redirect('/menu/survey-report', '/survey-report'); // alamat lama
 Route::redirect('/menu/installation-report', '/installation-report');
 Route::redirect('/menu/troubleshoot-report', '/troubleshoot-report');
 Route::redirect('/menu/preventive-maintenance', '/preventive-maintenance');
+Route::redirect('/menu/data-teknis', '/technical-data'); // alamat lama
+Route::redirect('/menu/modul-pembelajaran', '/learning-modules');
 Route::post('/bahasa', BahasaController::class)->name('bahasa');
 
 Route::middleware('guest')->group(function () {
@@ -233,6 +237,26 @@ Route::middleware(['auth', KeluarOtomatis::class, KeluarSaatDitutup::class, Peri
         Route::get('/lampiran/{lampiran}', 'unduh')->whereNumber('lampiran')->name('papan-tugas.lampiran');
     });
 
+    // Prosedur Operasional Standar dan Modul Pembelajaran: alamat dan cara kerjanya sama
+    foreach ([['standard-operating-procedures', SopController::class, 'sop'], ['learning-modules', ModulController::class, 'modul']] as [$alamat, $pengendali, $n]) {
+        Route::prefix($alamat)->controller($pengendali)->group(function () use ($n) {
+            Route::get('/', 'index')->name($n);
+            Route::get('/buku', 'buku')->name($n.'.buku');
+            Route::get('/tambah', 'form')->name($n.'.tambah');
+            Route::post('/', 'simpan')->name($n.'.buat');
+            Route::prefix('{sop}')->where(['sop' => '[0-9]{1,9}', 'langkah' => '[0-9]{1,9}'])->group(function () use ($n) {
+                Route::get('/', 'lihat')->name($n.'.lihat');
+                Route::get('/ubah', 'form')->name($n.'.edit');
+                Route::put('/', 'simpan')->name($n.'.ubah');
+                Route::delete('/', 'hapus')->name($n.'.hapus');
+                Route::post('/langkah', 'tambahLangkah')->name($n.'.langkah');
+                Route::post('/urut', 'urut')->name($n.'.urut');
+                Route::get('/langkah/{langkah}/gambar', 'gambar')->name($n.'.gambar');
+                Route::post('/langkah/{langkah}/gambar', 'unggah')->middleware("throttle:200,1,$n-gambar")->name($n.'.unggah');
+            });
+        });
+    }
+
     Route::prefix('incident-management')->controller(InsidenController::class)->group(function () {
         Route::get('/', 'index')->name('insiden');
         Route::get('/tambah', 'form')->name('insiden.tambah');
@@ -391,6 +415,8 @@ Route::middleware(['auth', KeluarOtomatis::class, KeluarSaatDitutup::class, Peri
             Route::post("/{$jenis}/delete/{id}", "hapus{$nama}")->name(".{$jenis}.hapus");
         }
     });
+
+    Route::view('/technical-data', 'data-teknis')->name('data-teknis'); // kartu menunya diatur di tampilannya
 
     Route::get('/menu/{slug}', SegeraHadirController::class)->name('segera-hadir');
 });

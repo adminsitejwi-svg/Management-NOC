@@ -26,6 +26,8 @@ class LinkGdocTest extends TestCase
 
     private int $kode = 200;
 
+    private bool $pakaiIndex = true;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -48,11 +50,25 @@ class LinkGdocTest extends TestCase
         Http::preventStrayRequests();
         Http::fake(function (Request $r) {
             $this->assertSame('GET', $r->method());
-            $this->assertSame('https://portal.test/index.php/sinkron-data/link-gdoc', $r->url());
+            $this->assertContains($r->url(), ['https://portal.test/index.php/sinkron-data/link-gdoc', 'https://portal.test/sinkron-data/link-gdoc']);
             $this->assertSame([str_repeat('k', 40)], $r->header('X-Sinkron-Kunci'));
 
-            return Http::response($this->portal, $this->kode);
+            return Http::response($this->portal, str_contains($r->url(), '/index.php/') === $this->pakaiIndex ? $this->kode : 404);
         });
+    }
+
+    /** dev.jwi.id pernah berhenti melayani /index.php/ sesudah diperbarui (30 Desember 2026). */
+    public function test_bentuk_alamat_portal_berubah_tidak_memutus_sinkron(): void
+    {
+        $this->pakaiIndex = false;
+        $this->assertTrue($this->sinkron());
+        Http::assertSentCount(2);
+        $this->assertDatabaseHas('d_link_gdoc', ['id' => 5]);
+
+        $this->pakaiIndex = true;
+        config(['sinkron.url' => 'https://portal.test']);
+        $this->assertTrue($this->sinkron());
+        $this->assertNull(Sinkron::catatan('gdoc_galat'));
     }
 
     private function sinkron(): bool

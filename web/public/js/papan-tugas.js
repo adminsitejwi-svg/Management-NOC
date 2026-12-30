@@ -541,7 +541,7 @@
         punyaku(p) && null,
         punyaku(p) && ['sampah', kata('Delete board'), () => tanya(kata('Delete board ":nama"?', { nama: p.nama }), kata('All tasks and files in it will be deleted and cannot be restored.'), kata('Delete'), () => aksi('papan.hapus', { papan_id: p.id })), { mati: p.utama }],
     ];
-    const kepala = (judul, tengah = [], kanan = []) => h('div.tb-kepala', {}, h('h2', {}, judul), tengah, h('div.tb-kanan', {}, kanan, tombolIkon({ list: 'baris', kanban: 'kanban', kalender: 'kalender' }[tata()], kata('Display'), (e) => panelTampilan(e.currentTarget))));
+    const kepala = (judul, tengah = [], kanan = []) => h('div.tb-kepala', {}, h('span.ikon-bulat', {}, ikon('daftar')), h('h2', {}, judul), tengah, h('div.tb-kanan', {}, kanan, tombolIkon({ list: 'baris', kanban: 'kanban', kalender: 'kalender' }[tata()], kata('Display'), (e) => panelTampilan(e.currentTarget))));
 
     // ====== TAMPILAN LAIN ======
     const daftarBawaan = () => daftarPapan(lihat.id).find(punyaku) ?? daftarku()[0];

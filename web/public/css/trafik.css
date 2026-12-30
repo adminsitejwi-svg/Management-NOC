@@ -3,7 +3,7 @@
 .tr .rak-kepala { flex-wrap: wrap; }
 .tr .rak-kepala > div:not(.rak-tombol) { flex: 1 1 260px; min-width: 0; }
 .tr .rak-kepala p { margin-top: 2px; color: var(--rf-muted); font-size: 14px; }
-.tr .rak-kepala-ikon { background: linear-gradient(135deg, #38bdf8, #0ea5e9); box-shadow: 0 8px 20px rgb(14 165 233 / .35); }
+.tr .rak-kepala-ikon { background: linear-gradient(135deg, #38bdf8, #0ea5e9); }
 .tr .rak-kepala .rak-tombol { gap: 12px; }
 .tr .rak-abu { text-decoration: none; }
 .tr .rak-abu svg { width: 18px; height: 18px; }

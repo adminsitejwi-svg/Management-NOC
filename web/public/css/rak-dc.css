@@ -16,8 +16,7 @@
 
 .rak-dc { padding: 24px; background: radial-gradient(1200px 400px at 0 0, rgb(124 92 255 / .08), transparent 60%), radial-gradient(900px 400px at 100% 0, rgb(47 107 255 / .07), transparent 60%); color: var(--rf-text); }
 .rak-kepala { display: flex; align-items: center; gap: 16px; margin-bottom: 24px; }
-.rak-kepala-ikon { display: grid; place-items: center; flex: none; width: 56px; height: 56px; border-radius: 16px; background: linear-gradient(135deg, #4f8cff, #2f6bff); box-shadow: 0 8px 20px rgb(47 107 255 / .35); color: #fff; }
-.rak-kepala-ikon svg { width: 28px; height: 28px; }
+.rak-kepala-ikon { display: grid; place-items: center; flex: none; background: linear-gradient(135deg, #4f8cff, #2f6bff); color: #fff; }
 .rak-kepala h1 { color: var(--rf-head); font-size: 24px; font-weight: 800; line-height: 1.2; }
 
 /* ---------- Susunan 2 x 2; tinggi baris tetap, tiap panel punya gulungan sendiri ---------- */
@@ -209,7 +208,6 @@
     .rak-dc { padding: 16px; }
     .rak-panel { padding: 16px; }
     #judul-visual { margin: 0 0 12px; padding: 0; }
-    .rak-kepala-ikon { width: 46px; height: 46px; border-radius: 13px; }
     .rak-alat .rak-tombol { flex: 1 1 100%; flex-wrap: nowrap; min-width: 0; }
     .rak-alat .rak-cari { flex: 1; min-width: 0; }
     .dc-pils { max-height: none; }

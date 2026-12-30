@@ -58,7 +58,8 @@ return [
         ['nama' => 'Maintenance Schedule', 'ikon' => 'kalender-jam', 'route' => 'pemeliharaan', 'jadi' => true, 'slug' => 'jadwal-pemeliharaan'],
         // Slug baru dengan alasan yang sama.
         ['nama' => 'Change Management', 'ikon' => 'riwayat', 'route' => 'perubahan', 'jadi' => true, 'slug' => 'manajemen-perubahan'],
-        ['nama' => 'Standard Operating Procedures', 'ikon' => 'dokumen'],
+        // Slug baru dengan alasan yang sama.
+        ['nama' => 'Standard Operating Procedures', 'ikon' => 'dokumen', 'route' => 'sop', 'jadi' => true, 'slug' => 'dokumen-sop'],
         ['nama' => 'Escalation Matrix', 'ikon' => 'papan'],
         // Slug baru dengan alasan yang sama.
         ['nama' => 'The Dude Senior', 'ikon' => 'jaringan', 'route' => 'dude', 'jadi' => true, 'slug' => 'the-dude'],
@@ -94,7 +95,7 @@ return [
         ],
     ],
     'Master Data' => [
-        ['nama' => 'Data Teknis', 'ikon' => 'database'],
+        ['nama' => 'Data Teknis', 'ikon' => 'database', 'route' => 'data-teknis', 'jadi' => true],
         ['nama' => 'Data Pelanggan', 'ikon' => 'orang'],
         // Dulu bagian dari Data Pelanggan; slugnya tetap, supaya centang di Hak Akses tidak hilang.
         ['nama' => 'Data Vendor', 'ikon' => 'gedung', 'route' => 'vendor', 'jadi' => true, 'slug' => 'pelanggan-vendor'],
@@ -108,6 +109,7 @@ return [
         ['nama' => 'Knowledge Base', 'ikon' => 'buku'],
         // Isinya disalin otomatis dari wiki.jwi.id, lihat App\Services\Wiki\WikiSinkron.
         ['nama' => 'Wiki JWI', 'ikon' => 'buku', 'route' => 'wiki', 'jadi' => true, 'slug' => 'wiki-jwi'],
+        ['nama' => 'Learning Modules', 'ikon' => 'layar', 'route' => 'modul', 'jadi' => true, 'slug' => 'modul-pembelajaran'],
         ['nama' => 'System Settings', 'ikon' => 'gigi'],
     ],
     'Information' => [

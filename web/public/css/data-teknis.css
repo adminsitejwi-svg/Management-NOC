@@ -1,0 +1,26 @@
+/* Halaman Data Teknis: kartu di atas bintang dan benang; semua warnanya mengikuti tema. */
+.halaman:has(.dt) > main { display: flex; }
+.dt { position: relative; flex: 1; min-width: 0; min-height: calc(100dvh - 84px); padding: clamp(32px, 11vh, 96px) 24px 48px; }
+#dt-bintang { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--tinta); outline-color: var(--utama); pointer-events: none; } /* kedua warna ini dibaca js/data-teknis.js */
+
+.dt-kartu { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; max-width: 980px; margin: 0 auto; padding: 0; list-style: none; }
+.dt-kartu li { display: flex; width: 172px; }
+.dt-satu { display: flex; flex-direction: column; align-items: center; width: 100%; min-height: 190px; padding: 32px 14px 22px; border: 1px solid var(--garis); border-radius: 16px; background: color-mix(in srgb, var(--melayang) 88%, transparent); color: var(--tinta); text-align: center; text-decoration: none; }
+.dt-ikon { display: grid; place-items: center; width: 54px; height: 54px; margin-bottom: 16px; border-radius: 13px; background: color-mix(in srgb, var(--w) 15%, transparent); color: var(--w); }
+.dt-ikon svg { width: 27px; height: 27px; stroke-width: 1.7; }
+.dt-satu strong { font-size: 13px; font-weight: 700; line-height: 1.25; text-transform: uppercase; overflow-wrap: anywhere; }
+.dt-status { display: flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 14px; color: var(--waspada); font-size: 11px; font-weight: 700; text-transform: uppercase; }
+.dt-status::before { width: 6px; height: 6px; border-radius: 50%; background: currentColor; content: ""; }
+.dt-status.is-aktif { color: var(--baik); }
+a.dt-satu:is(:hover, :focus-visible) { border-color: var(--w); }
+
+.dt-biru { --w: #1d7fd1; } .dt-hijau { --w: #15904a; } .dt-toska { --w: #0c8aa5; } .dt-ungu { --w: #7650d8; } .dt-kuning { --w: #a87400; }
+[data-tema="gelap"] .dt-biru { --w: #38a6f0; } [data-tema="gelap"] .dt-hijau { --w: #22c55e; } [data-tema="gelap"] .dt-toska { --w: #22b8d6; }
+[data-tema="gelap"] .dt-ungu { --w: #a080f5; } [data-tema="gelap"] .dt-kuning { --w: #eab308; }
+
+
+@media (max-width: 480px) {
+    .dt { padding: 28px 16px; }
+    .dt-kartu { gap: 12px; }
+    .dt-kartu li { width: calc(50% - 6px); }
+}

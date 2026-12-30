@@ -135,7 +135,6 @@ input::-ms-reveal { display: none; }
 
 .aman { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 18px 0 0; color: var(--redup); font-size: 11px; }
 .aman::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #10b981; }
-.hak { margin: 28px 0 0; text-align: center; color: var(--redup); font-size: 10px; }
 
 .pesan { margin: 20px 0 0; padding: 11px 14px; border: 1px solid var(--pesan-garis); border-radius: 9px; background: var(--pesan); font-size: 13px; }
 .pesan-gagal { border-color: var(--galat); color: var(--galat); }

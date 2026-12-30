@@ -16,13 +16,10 @@
         'proses' => ['Dikerjakan', 'lencana-biru', 'segar'],
         'selesai' => ['Selesai', 'lencana-baik', 'centang'],
     ];
-    $menu = fn (string $slug) => match ($slug) {
-        'downtime-all-customer-retail' => route('downtime-retail'),
-        'downtime-all-customer-corporate' => route('downtime-corporate'),
-        default => route('segera-hadir', $slug),
-    };
     $totalTiket = array_sum($statusTiket);
-    $totalPenyebab = array_sum(array_column($penyebab, 'jumlah'));
+    // Pilihan bulan: bulan ini + semua bulan yang punya gangguan, terbaru dulu ('2026-12' => 'Desember 2026')
+    $bulanGangguan = $gangguan?->toBase()->map(fn ($g) => substr($g->start_time, 0, 7))->push($wib->format('Y-m'))->unique()->sortDesc()
+        ->mapWithKeys(fn ($b) => [$b => \Carbon\CarbonImmutable::parse("{$b}-01")->translatedFormat('F Y')]);
     // rute => [nama, alamat data per detiknya]; 0 diganti nomor interface / device oleh skrip
     $sumber = [
         'trafik' => ['Traffic Monitoring', route('trafik.detik', 0)],
@@ -33,6 +30,12 @@
 @if ($device)
     @push('kepala')
         @foreach (['chart-4.4.1', 'nms-grafik', 'trafik-umum', 'trafik-detik', 'dasbor-trafik'] as $f)<script src="{{ asset("js/{$f}.js").'?v='.filemtime(public_path("js/{$f}.js")) }}" defer></script>@endforeach
+    @endpush
+@endif
+
+@if ($gangguan)
+    @push('kepala')
+        <script src="{{ asset('js/dasbor-gangguan.js').'?v='.filemtime(public_path('js/dasbor-gangguan.js')) }}" defer></script>
     @endpush
 @endif
 
@@ -184,40 +187,67 @@
             @endif
         </section>
 
-        <section class="kotak area-tabel">
+        {{-- Data dari Downtime All Customer (Retail dan Corporate). Susunan dan fiturnya mengikuti kartu RFO di dev.jwi.id/dashboard-manager
+             (permintaan user); disaring dan digambar oleh js/dasbor-gangguan.js. $gangguan null = tanpa akses ke keduanya. --}}
+        <section class="kotak area-tabel" id="dg" aria-labelledby="dg-judul">
             <div class="kotak-kepala">
-                <div><h2>{{ __('Gangguan pelanggan') }}</h2><p class="redup">{{ __('Rekap downtime pelanggan retail dan corporate') }}</p></div>
-                <label class="cari-tabel"><x-ikon nama="cari" /><input type="search" id="saring" placeholder="{{ __('Cari gangguan') }}" aria-label="{{ __('Cari gangguan di tabel') }}"></label>
-            </div>
-            <div class="tabel" id="tabel">
-                <div class="tabel-gulir" tabindex="0" role="region" aria-label="{{ __('Tabel gangguan pelanggan') }}">
-                    <table>
-                        <thead>
-                            <tr><th scope="col">{{ __('Pelanggan') }}</th><th scope="col">{{ __('Segmen') }}</th><th scope="col">{{ __('Wilayah') }}</th><th scope="col">{{ __('Penyebab') }}</th><th scope="col">{{ __('Durasi') }}</th><th scope="col" class="angka">{{ __('Terdampak') }}</th><th scope="col">{{ __('Status') }}</th></tr>
-                        </thead>
-                        <tbody>
-                            @foreach ($gangguan as [$nama, $segmen, $daerah, $sebab, $durasi, $terdampak, $st])
-                                <tr data-cari="{{ Str::lower("{$nama} {$segmen} {$daerah} {$sebab} ".__($status[$st][0])) }}">
-                                    <td><a class="sel-nama" href="{{ $menu($segmen === 'Retail' ? 'downtime-all-customer-retail' : 'downtime-all-customer-corporate') }}"><span class="kartu-ikon"><x-ikon :nama="$segmen === 'Retail' ? 'orang' : 'toko'" /></span><span>{{ $nama }}</span></a></td>
-                                    <td><span class="lencana {{ $segmen === 'Retail' ? 'lencana-biru' : 'lencana-ungu' }}">{{ $segmen }}</span></td>
-                                    <td>{{ $daerah }}</td>
-                                    <td>{{ $sebab }}</td>
-                                    <td>{{ $durasi }}</td>
-                                    <td class="angka">{{ $terdampak }}</td>
-                                    <td><span class="lencana lencana-lebar {{ $status[$st][1] }}">{{ __($status[$st][0]) }}</span></td>
-                                </tr>
+                <div><h2 id="dg-judul">{{ __('Gangguan pelanggan') }}</h2><p class="redup">{{ __('Rekap downtime pelanggan retail dan corporate') }}</p></div>
+                @if ($gangguan)
+                    <div class="dg-alat">
+                        <select class="pilih" data-dg="segmen" aria-label="{{ __('Pilih segmen') }}" title="{{ __('Pilih segmen') }}">
+                            <option value="">{{ __('Semua segmen') }}</option>
+                            @foreach (['retail', 'corporate'] as $s)
+                                @if (auth()->user()->bisaMembuka(['slug' => "downtime-{$s}"]))<option value="{{ $s }}">{{ ucfirst($s) }}</option>@endif
                             @endforeach
-                        </tbody>
-                    </table>
-                    <p class="kosong" id="saring-kosong" hidden>{{ __('Tidak ada gangguan yang cocok.') }}</p>
-                </div>
-                <div class="tabel-kaki">
-                    <span id="tabel-info"></span>
-                    <button type="button" class="tautan" data-semua hidden>{{ __('Tampilkan semua') }}</button>
-                    <button type="button" class="tautan" data-halaman="-1"><x-ikon nama="kiri" /> {{ __('Sebelumnya') }}</button>
-                    <button type="button" class="tautan" data-halaman="1">{{ __('Berikutnya') }} <x-ikon nama="kanan" /></button>
-                </div>
+                        </select>
+                        <select class="pilih" data-dg="bulan" aria-label="{{ __('Pilih bulan dan tahun') }}" title="{{ __('Pilih bulan dan tahun') }}">
+                            <option value="">{{ __('Semua data') }}</option>
+                            @foreach ($bulanGangguan as $k => $nama)<option value="{{ $k }}">{{ $nama }}</option>@endforeach
+                        </select>
+                        <select class="pilih dg-batas" data-dg="batas" aria-label="{{ __('Jumlah data per halaman') }}" title="{{ __('Jumlah data per halaman') }}">
+                            @foreach ([5, 10, 25, 50, 100] as $n)<option @selected($n === 10)>{{ $n }}</option>@endforeach
+                        </select>
+                        <label class="cari-tabel"><x-ikon nama="cari" /><input type="search" data-dg="cari" autocomplete="off" placeholder="{{ __('Cari gangguan') }}" aria-label="{{ __('Cari gangguan di tabel') }}"></label>
+                    </div>
+                @endif
             </div>
+            @if ($gangguan)
+                <div class="tabel">
+                    <div class="tabel-gulir" tabindex="0" role="region" aria-label="{{ __('Tabel gangguan pelanggan') }}">
+                        <table>
+                            <thead>
+                                <tr><th scope="col">{{ __('Pelanggan') }}</th><th scope="col">{{ __('Segmen') }}</th><th scope="col">{{ __('Penyebab') }}</th><th scope="col">{{ __('Jenis Layanan') }}</th><th scope="col" class="dg-waktu">{{ __('Waktu Gangguan') }}</th><th scope="col">{{ __('Durasi') }}</th><th scope="col">Solver</th></tr>
+                            </thead>
+                            <tbody>
+                                @foreach ($gangguan as $g)
+                                    @php($bulan = substr($g->start_time, 0, 7))
+                                    <tr data-segmen="{{ $g->segmen }}" data-bulan="{{ $bulan }}" data-sebab="{{ Str::squish($g->problem) }}" @if ($loop->index >= 10) hidden @endif>
+                                        <td><a class="sel-nama" title="{{ $g->client }}" href="{{ route("downtime-{$g->segmen}", ['bulan' => $bulan]) }}"><span class="kartu-ikon"><x-ikon :nama="$g->segmen === 'retail' ? 'orang' : 'toko'" /></span><span>{{ $g->client }}</span></a></td>
+                                        <td><span class="lencana {{ $g->segmen === 'retail' ? 'lencana-biru' : 'lencana-ungu' }}">{{ ucfirst($g->segmen) }}</span></td>
+                                        <td><span class="dg-klip" title="{{ $g->problem }}">{{ $g->problem }}</span></td>
+                                        <td><span class="dg-klip" title="{{ $g->jenis_layanan }}">{{ $g->jenis_layanan }}</span></td>
+                                        <td class="dg-waktu">{{ \Carbon\CarbonImmutable::parse($g->start_time)->format('d/m/Y H:i') }}</td>
+                                        <td>{{ $g->durasi() }}</td>
+                                        <td><span class="dg-klip" title="{{ $g->solver }}">{{ $g->solver }}</span></td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                        <p class="kosong" data-dg="kosong" @if ($gangguan->isNotEmpty()) hidden @endif>{{ __($gangguan->isEmpty() ? 'Belum ada gangguan.' : 'Tidak ada gangguan yang cocok.') }}</p>
+                    </div>
+                    <div class="tabel-kaki">
+                        <span data-dg="info" role="status"></span>
+                        <button type="button" class="tautan" data-dg="semua" hidden>{{ __('Tampilkan semua') }}</button>
+                        <button type="button" class="tautan dg-sebelum" data-dg="sebelum" disabled><x-ikon nama="kiri" /> {{ __('Sebelumnya') }}</button>
+                        <button type="button" class="tautan" data-dg="berikut" disabled>{{ __('Berikutnya') }} <x-ikon nama="kanan" /></button>
+                    </div>
+                </div>
+                <script type="application/json" id="data-dasbor-gangguan">{!! json_encode([
+                    'kata' => collect(['Menampilkan :a-:b dari :n gangguan', ':a-:b dari :n penyebab', ':n kali', 'Tampilkan semua', 'Tampilkan per halaman'])->mapWithKeys(fn ($k) => [$k => __($k)]),
+                ], JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
+            @else
+                <p class="kosong">{{ __('Akun Anda belum diberi akses ke Downtime All Customer.') }}</p>
+            @endif
         </section>
 
         <section class="kotak area-sebaran">
@@ -235,23 +265,25 @@
             </ul>
         </section>
 
-        <section class="kotak area-penyebab">
-            <h2>{{ __('Penyebab gangguan') }}</h2>
-            <p class="redup">{{ __('Gangguan dalam satu bulan') }}</p>
-            <div class="donat">
-                <svg viewBox="0 0 200 200" aria-hidden="true">
-                    <circle cx="100" cy="100" r="92" class="donat-dasar"/>
-                    @foreach ($penyebab as $p)
-                        <circle cx="100" cy="100" r="92" pathLength="100" class="tingkat-{{ $loop->index }}" stroke-dasharray="{{ $p['panjang'] }} 100" stroke-dashoffset="{{ -$p['awal'] }}" data-tip="{{ $p['label'] }}: {{ $p['jumlah'] }} {{ __('gangguan') }}"/>
-                    @endforeach
-                </svg>
-                <p><strong>{{ $totalPenyebab }}</strong><span class="redup">{{ __('total gangguan') }}</span></p>
-            </div>
-            <ul class="daftar-kelompok">
-                @foreach ($penyebab as $p)
-                    <li><i class="tingkat-{{ $loop->index }}"></i><span>{{ $p['label'] }}</span><strong>{{ number_format($p['persen'], 1, ',', '.') }}%</strong><span class="lencana">{{ $p['jumlah'] }} {{ __('kali') }}</span></li>
-                @endforeach
-            </ul>
+        {{-- Dihitung dari Problem pada gangguan di segmen dan bulan yang dipilih di tabel (js/dasbor-gangguan.js) --}}
+        <section class="kotak area-penyebab" id="dg-sebab" aria-labelledby="dg-sebab-judul">
+            <h2 id="dg-sebab-judul">{{ __('Penyebab gangguan') }}</h2>
+            @if ($gangguan)
+                <p class="redup" data-dg="ket">{{ __('Semua data') }}</p>
+                <div class="donat">
+                    <svg viewBox="0 0 200 200" aria-hidden="true"></svg>
+                    <p><strong data-dg="total">{{ $gangguan->count() }}</strong><span class="redup">{{ __('total gangguan') }}</span></p>
+                </div>
+                <ul class="daftar-kelompok"></ul>
+                <p class="kosong" data-dg="kosong" @if ($gangguan->isNotEmpty()) hidden @endif>{{ __('Belum ada gangguan.') }}</p>
+                <div class="tabel-kaki dg-kaki">
+                    <span data-dg="info" role="status"></span>
+                    <button type="button" class="tautan dg-sebelum" data-dg="sebelum" aria-label="{{ __('Penyebab sebelumnya') }}" disabled><x-ikon nama="kiri" /> <span>{{ __('Sebelumnya') }}</span></button>
+                    <button type="button" class="tautan" data-dg="berikut" aria-label="{{ __('Penyebab berikutnya') }}" disabled><span>{{ __('Berikutnya') }}</span> <x-ikon nama="kanan" /></button>
+                </div>
+            @else
+                <p class="kosong">{{ __('Akun Anda belum diberi akses ke Downtime All Customer.') }}</p>
+            @endif
         </section>
 
         <section class="kotak area-peta">
