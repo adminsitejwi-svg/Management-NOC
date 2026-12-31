@@ -29,7 +29,6 @@
         @case('saring') <path d="M4 5h16l-6 7.500V18l-4 2v-7.500Z"/> @break
         @case('segitiga') <path d="M12 4 3 20h18ZM12 10v4M12 17h.01"/> @break
         @case('papan') <rect x="5" y="5" width="14" height="16" rx="2"/><path d="M9 3h6v4H9ZM9 12h6M9 16h4"/> @break
-        @case('tiket') <path d="M3 7h18v3.5a1.5 1.5 0 0 0 0 3V17H3v-3.5a1.5 1.5 0 0 0 0-3ZM14 7v10"/> @break
         @case('kalender') <rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M8 3v4M16 3v4M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01"/> @break
         @case('kalender-jam') <path d="M11 21H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4M4 10h16M8 3v4M16 3v4"/><circle cx="17" cy="17" r="4"/><path d="M17 15.5V17l1 1"/> @break
         @case('riwayat') <path d="M4 5v5h5M4.5 10A8 8 0 1 1 4 13M12 8v5l3 2"/> @break

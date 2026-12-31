@@ -1,39 +1,15 @@
-{{-- Data Teknis: kartu menu di atas latar bintang, mengikuti public/halaman/halamann data teknis.jpg. Warnanya mengikuti tema. --}}
-@extends('layout')
-
-@section('judul', __('Data Teknis'))
-
+{{-- Data Teknis: kartu menu; tampilannya di kartu-menu. --}}
 @php
-    // Setelah halamannya jadi, tambahkan 'route' => 'nama.route': kartunya bisa ditekan dan tulisannya menjadi Aktif.
-    $kartu = [
-        ['nama' => 'NetMon', 'ikon' => 'aktivitas', 'warna' => 'hijau'],
-        ['nama' => 'Data IP Address', 'ikon' => 'bola', 'warna' => 'biru'],
-        ['nama' => 'Data VLAN', 'ikon' => 'jaringan', 'warna' => 'toska'],
-        ['nama' => 'FTP Client', 'ikon' => 'server', 'warna' => 'ungu'],
-        ['nama' => 'Data Topologi', 'ikon' => 'topologi', 'warna' => 'kuning'],
-    ];
+    // Setelah halamannya jadi, tambahkan 'route' => 'nama.route' di sini dan di config/menu.php: kartunya bisa ditekan dan tulisannya
+    // menjadi Aktif. Kartu yang halamannya tidak dicentang di Hak Akses tidak ditampilkan.
+    $boleh = app(App\Services\MenuSamping::class)->semua()->filter(auth()->user()->bisaMembuka(...))->pluck('route');
+    $kartu = collect([
+        ['nama' => 'NetMon', 'ikon' => 'aktivitas', 'warna' => 'hijau', 'route' => 'netmon'],
+        ['nama' => 'Data IP Address', 'ikon' => 'bola', 'warna' => 'biru', 'route' => 'ip-address'],
+        ['nama' => 'Data VLAN', 'ikon' => 'jaringan', 'warna' => 'toska', 'route' => 'vlan'],
+        ['nama' => 'FTP Client', 'ikon' => 'server', 'warna' => 'ungu', 'route' => 'ftp-client'],
+        ['nama' => 'Data Topologi', 'ikon' => 'topologi', 'warna' => 'kuning', 'route' => 'topologi'],
+    ])->filter(fn (array $k) => ! isset($k['route']) || $boleh->contains($k['route']))
+        ->map(fn (array $k) => $k + ['url' => isset($k['route']) ? route($k['route']) : null]);
 @endphp
-
-@push('kepala')
-    <link rel="stylesheet" href="{{ asset('css/data-teknis.css') }}?v={{ filemtime(public_path('css/data-teknis.css')) }}">
-    <script src="{{ asset('js/data-teknis.js') }}?v={{ filemtime(public_path('js/data-teknis.js')) }}" defer></script>
-@endpush
-
-@section('isi')
-    <div class="dt">
-        <canvas id="dt-bintang" aria-hidden="true"></canvas>
-        <h1 class="tersembunyi">{{ __('Data Teknis') }}</h1>
-        <ul class="dt-kartu">
-            @foreach ($kartu as $k)
-                @php $tag = isset($k['route']) ? 'a' : 'div'; @endphp
-                <li>
-                    <{{ $tag }} class="dt-satu dt-{{ $k['warna'] }}" @isset($k['route']) href="{{ route($k['route']) }}" @endisset>
-                        <span class="dt-ikon"><x-ikon :nama="$k['ikon']" /></span>
-                        <strong>{{ __($k['nama']) }}</strong>
-                        <span class="dt-status{{ isset($k['route']) ? ' is-aktif' : '' }}">{{ isset($k['route']) ? __('Aktif') : __('Coming soon') }}</span>
-                    </{{ $tag }}>
-                </li>
-            @endforeach
-        </ul>
-    </div>
-@endsection
+@include('kartu-menu', ['judul' => __('Data Teknis')])

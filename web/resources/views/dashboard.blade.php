@@ -10,13 +10,11 @@
         $wib->hour < 15 => 'siang',
         default => 'sore',
     };
-    $status = [
-        'kritis' => ['Kritis', 'lencana-bahaya', 'segitiga'],
-        'menunggu' => ['Menunggu', 'lencana-waspada', 'jam'],
-        'proses' => ['Dikerjakan', 'lencana-biru', 'segar'],
-        'selesai' => ['Selesai', 'lencana-baik', 'centang'],
-    ];
-    $totalTiket = array_sum($statusTiket);
+    // Status pengiriman barang: status => warna pitanya, dan pilihan bulannya (bulan ini + semua bulan yang punya pengiriman)
+    $warnaTiket = ['Diterima' => 'selesai', 'Proses' => 'proses', 'Pending' => 'menunggu'];
+    $totalTiket = $tiket === null ? null : collect($tiket)->flatten()->sum();
+    $bulanTiket = collect(array_keys($tiket ?? []))->push($wib->format('Y-m'))->unique()->sortDesc()
+        ->mapWithKeys(fn ($b) => [$b => \Carbon\CarbonImmutable::parse("{$b}-01")->translatedFormat('F Y')]);
     // Pilihan bulan: bulan ini + semua bulan yang punya gangguan, terbaru dulu ('2026-12' => 'Desember 2026')
     $bulanGangguan = $gangguan?->toBase()->map(fn ($g) => substr($g->start_time, 0, 7))->push($wib->format('Y-m'))->unique()->sortDesc()
         ->mapWithKeys(fn ($b) => [$b => \Carbon\CarbonImmutable::parse("{$b}-01")->translatedFormat('F Y')]);
@@ -39,6 +37,12 @@
     @endpush
 @endif
 
+@if ($tiket !== null)
+    @push('kepala')
+        <script src="{{ asset('js/dasbor-tiket.js').'?v='.filemtime(public_path('js/dasbor-tiket.js')) }}" defer></script>
+    @endpush
+@endif
+
 @section('isi')
     <div class="dasbor">
         <section class="kotak area-sapa">
@@ -49,7 +53,7 @@
             <div class="sapa-isi">
                 <p class="redup">{{ __('Ringkasan hari ini.') }}</p>
                 <ul class="angka-utama">
-                    @foreach ([$ringkasan[0], ['ikon' => 'segitiga', 'nilai' => $insiden ?? '–', 'nama' => __('Insiden terbuka')], $ringkasan[1]] as $r)
+                    @foreach ([$ringkasan[0], ['ikon' => 'segitiga', 'nilai' => $insiden ?? '–', 'nama' => __('Insiden terbuka')], ['ikon' => 'truk', 'nilai' => $totalTiket === null ? '–' : \Illuminate\Support\Number::format($totalTiket, locale: app()->getLocale()), 'nama' => __('Total pengiriman barang')]] as $r)
                         <li><span class="ikon-bulat"><x-ikon :nama="$r['ikon']" /></span><strong>{{ $r['nilai'] }}</strong> <span>{{ $r['nama'] }}</span></li>
                     @endforeach
                 </ul>
@@ -250,19 +254,29 @@
             @endif
         </section>
 
-        <section class="kotak area-sebaran">
-            <h2>{{ __('Status tiket') }}</h2>
-            <p class="redup">{{ __('Pembagian :n tiket bulan ini', ['n' => $totalTiket]) }}</p>
-            <div class="pita">
-                @foreach ($statusTiket as $st => $n)
-                    <i class="isi-{{ $st }}" style="flex-grow: {{ $n }}" data-tip="{{ __($status[$st][0]) }}: {{ $n }} {{ __('tiket') }}"></i>
-                @endforeach
+        {{-- Data dari Pengiriman Perangkat. Susunan dan fiturnya sama dengan "Status Maintenance Report" di dev.jwi.id/dashboard-manager
+             (permintaan user); digambar oleh js/dasbor-tiket.js. $tiket null = tanpa akses ke halamannya. --}}
+        <section class="kotak area-sebaran" id="st" aria-labelledby="st-judul">
+            <div class="kotak-kepala">
+                <h2 id="st-judul">{{ __('Status pengiriman barang') }}</h2>
+                @if ($tiket !== null)
+                    <select class="pilih" id="st-bulan" aria-label="{{ __('Pilih bulan dan tahun') }}" title="{{ __('Pilih bulan dan tahun') }}">
+                        <option value="">{{ __('Semua data') }}</option>
+                        @foreach ($bulanTiket as $k => $nama)<option value="{{ $k }}">{{ $nama }}</option>@endforeach
+                    </select>
+                @endif
             </div>
-            <ul class="legenda">
-                @foreach ($statusTiket as $st => $n)
-                    <li><i class="isi-{{ $st }}"></i>{{ __($status[$st][0]) }} <strong>{{ $n }}</strong></li>
-                @endforeach
-            </ul>
+            @if ($tiket !== null)
+                <div class="pita" id="st-pita" aria-hidden="true"></div>
+                <ul class="legenda" id="st-ket" aria-live="polite">
+                    @foreach ($warnaTiket as $s => $warna)
+                        <li data-status="{{ $s }}" data-warna="isi-{{ $warna }}"><i class="isi-{{ $warna }}"></i><span>{{ __($s) }}</span> <strong>{{ collect($tiket)->sum($s) }}</strong></li>
+                    @endforeach
+                </ul>
+                <script type="application/json" id="data-dasbor-tiket">{!! json_encode(['bulan' => (object) $tiket, 'satuan' => __('pengiriman')], JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
+            @else
+                <p class="kosong">{{ __('Akun Anda belum diberi akses ke Pengiriman Perangkat.') }}</p>
+            @endif
         </section>
 
         {{-- Dihitung dari Problem pada gangguan di segmen dan bulan yang dipilih di tabel (js/dasbor-gangguan.js) --}}
@@ -286,27 +300,32 @@
             @endif
         </section>
 
+        {{-- Data dari Pengiriman Perangkat; jamnya = waktu data dicatat, karena Tanggal Kirim tidak punya jam --}}
         <section class="kotak area-peta">
-            <h2>{{ __('Peta gangguan') }}</h2>
-            <p class="redup">{{ __('Jumlah gangguan per jam selama 7 hari, dan total gangguan per wilayah') }}</p>
-            <div class="peta-isi">
-                <div>
-                    <div class="peta" role="img" aria-label="{{ __('Jumlah gangguan per hari dan jam') }}">
-                        @foreach ($peta as $hari)
-                            <span class="peta-hari">{{ $hari['hari'] }}</span>
-                            @foreach ($hari['jam'] as $jam => $n)
-                                <i @class(['tanpa-data' => $n === null, 'ada-gagal' => $n > 0]) style="--gagal: {{ min(100, 15 + $n * 17) }}%" data-tip="{{ $hari['hari'] }}, {{ sprintf('%02d:00', $jam) }}: {{ $n === null ? __('belum berjalan') : $n.' '.__('gangguan') }}"></i>
+            <h2>{{ __('Peta pengiriman barang') }}</h2>
+            @if ($peta === null)
+                <p class="kosong">{{ __('Akun Anda belum diberi akses ke Pengiriman Perangkat.') }}</p>
+            @else
+                <p class="redup">{{ __('Jumlah pengiriman yang dicatat per jam selama 7 hari, dan total pengiriman per tujuan') }}</p>
+                <div class="peta-isi">
+                    <div>
+                        <div class="peta" role="img" aria-label="{{ __('Jumlah pengiriman per hari dan jam') }}">
+                            @foreach ($peta as $hari)
+                                <span class="peta-hari">{{ $hari['hari'] }}</span>
+                                @foreach ($hari['jam'] as $jam => $n)
+                                    <i @class(['tanpa-data' => $n === null, 'ada-isi' => $n > 0]) style="--kadar: {{ min(100, 15 + $n * 17) }}%" data-tip="{{ $hari['hari'] }}, {{ sprintf('%02d:00', $jam) }}: {{ $n === null ? __('belum berjalan') : $n.' '.__('pengiriman') }}"></i>
+                                @endforeach
                             @endforeach
-                        @endforeach
-                        <span></span>
-                        @foreach ([0, 6, 12, 18] as $jam)
-                            <span class="peta-jam">{{ sprintf('%02d:00', $jam) }}</span>
-                        @endforeach
+                            <span></span>
+                            @foreach ([0, 6, 12, 18] as $jam)
+                                <span class="peta-jam">{{ sprintf('%02d:00', $jam) }}</span>
+                            @endforeach
+                        </div>
+                        <p class="peta-legenda redup"><i class="tanpa-data"></i>{{ __('Belum berjalan') }} <i></i>0 <i class="ada-isi" style="--kadar: 32%"></i>1 <i class="ada-isi" style="--kadar: 100%"></i>5+ {{ __('pengiriman') }}</p>
                     </div>
-                    <p class="peta-legenda redup"><i class="tanpa-data"></i>{{ __('Belum berjalan') }} <i></i>0 <i class="ada-gagal" style="--gagal: 32%"></i>1 <i class="ada-gagal" style="--gagal: 100%"></i>5 {{ __('gangguan') }}</p>
+                    <div data-grafik="batang" data-nama="{{ __('Pengiriman') }}" data-satuan="" data-isi="{{ json_encode(['label' => array_map(strval(...), array_keys($perTujuan)), 'kini' => array_values($perTujuan)]) }}"><div class="grafik grafik-batang"></div></div>
                 </div>
-                <div data-grafik="batang" data-nama="{{ __('Gangguan') }}" data-satuan="" data-isi="{{ json_encode($wilayah) }}"><div class="grafik grafik-batang"></div></div>
-            </div>
+            @endif
         </section>
     </div>
 @endsection

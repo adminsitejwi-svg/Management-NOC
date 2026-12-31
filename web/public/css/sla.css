@@ -67,7 +67,3 @@
     .sla .rak-aksi :is(button, a) { width: 40px; height: 40px; }
     .sla .rak-aksi.is-teks :is(button, a) { height: 40px; }
 }
-
-/* Navbar vendor (insiden/navbar_vendor): bilah gesernya terlihat, karena vendornya bisa lebih lebar dari layar. */
-.nav-vendor { scrollbar-width: thin; scrollbar-color: var(--garis) transparent; }
-.nav-vendor::-webkit-scrollbar { display: block; height: 6px; }

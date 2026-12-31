@@ -8,7 +8,6 @@
         'id' => $k, 'name' => $k, 'required' => $wajib,
         'aria-invalid' => $errors->has($k) ? 'true' : null, 'aria-describedby' => $errors->has($k) ? "galat-{$k}" : null,
     ]));
-    $kembali = route($rute, array_filter(['vendor' => $d?->vendor ?? $vendor, 'bulan' => $d ? substr($d->start_time, 0, 7) : null]));
     $waktu = [
         ['Waktu Gangguan', '', true, ['start_time' => 'Start Time', 'finish_time' => 'Finish Time']],
         ['Using Backup', 'opsional, kosongkan bila tidak pakai backup', false, ['backup_start' => 'Start Time', 'backup_finish' => 'Finish Time']],
@@ -43,7 +42,7 @@
                         <label for="vendor">Vendor <b>*</b></label>
                         <select {{ $isian('vendor') }}>
                             <option value="">{{ __('-- Pilih Vendor --') }}</option>
-                            @foreach ($daftarVendor as $v)<option @selected(old('vendor', $d?->vendor ?? $vendor) === $v)>{{ $v }}</option>@endforeach
+                            @foreach ($daftarVendor as $v)<option @selected(old('vendor', $d?->vendor) === $v)>{{ $v }}</option>@endforeach
                         </select>
                         @if ($daftarVendor->isEmpty())<small>{{ __('Belum ada vendor. Tambahkan dulu di Data Master > Data Vendor.') }}</small>@endif
                         @error('vendor')<p class="sla-galat" id="galat-vendor">{{ $message }}</p>@enderror

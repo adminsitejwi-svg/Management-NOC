@@ -1,0 +1,92 @@
+/* Data Teknis > Data VLAN: kartu VLAN per lokasi / POP. --w = warna jenis layanan. */
+[data-w] { --w: #526079; }
+[data-w="0"] { --w: #1a63d8; } [data-w="1"] { --w: #117a3f; } [data-w="2"] { --w: #7650d8; } [data-w="3"] { --w: #0b7285; } [data-w="4"] { --w: #b54708; } [data-w="5"] { --w: #bf2f55; }
+[data-tema="gelap"] [data-w] { --w: #a7b0c0; }
+[data-tema="gelap"] [data-w="0"] { --w: #8fb2ff; } [data-tema="gelap"] [data-w="1"] { --w: #6ee7a0; } [data-tema="gelap"] [data-w="2"] { --w: #b4a5ff; }
+[data-tema="gelap"] [data-w="3"] { --w: #5fd0e6; } [data-tema="gelap"] [data-w="4"] { --w: #fdba74; } [data-tema="gelap"] [data-w="5"] { --w: #fda4b8; }
+
+.vl [hidden], .vl-form [hidden] { display: none; }
+.vl .rak-kepala { flex-wrap: wrap; }
+.vl .rak-kepala > div:not(.vl-tombol) { flex: 1; min-width: 200px; }
+.vl .rak-kepala p { margin-top: 2px; color: var(--rf-muted); font-size: 13.5px; }
+.vl-tombol { display: flex; flex-wrap: wrap; gap: 8px; }
+.vl-tombol a { text-decoration: none; }
+
+/* Jenis layanan sebagai saringan */
+.vl-jenis { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.vl-jenis button { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border: 1px solid var(--rf-border); border-radius: 99px; background: var(--rf-card); color: var(--rf-text); font-size: 13px; font-weight: 600; }
+.vl-jenis button::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--w); }
+.vl-jenis [data-w="semua"]::before { display: none; }
+.vl-jenis b { color: var(--rf-muted); font-weight: 600; }
+.vl-jenis button:hover { border-color: var(--w); }
+.vl-jenis [aria-pressed="true"] { border-color: var(--w); background: color-mix(in srgb, var(--w) 13%, var(--rf-card)); color: var(--rf-head); }
+
+.vl-saring { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.vl-saring .rak-cari { flex: 1 1 240px; width: auto; }
+.vl-saring .rak-pilih { width: auto; max-width: 240px; color: var(--rf-text); }
+.vl-kabar { min-height: 20px; margin: 4px 2px 0; color: var(--rf-muted); font-size: 13px; }
+
+/* Kartu */
+.vl-lokasi { margin-bottom: 28px; }
+.vl-lokasi > h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-bottom: 12px; color: var(--rf-head); font-size: 17px; }
+.vl-lokasi > h2 svg { flex: none; width: 19px; height: 19px; color: var(--rf-muted); }
+.vl-lokasi > h2 span { min-width: 0; overflow-wrap: anywhere; }
+.vl-lokasi > h2 small { color: var(--rf-muted); font-size: 13px; font-weight: 500; }
+.vl-kisi { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
+.vl-kartu { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; padding: 18px 18px 8px; border: 1px solid var(--rf-border); border-radius: 14px; background: var(--rf-card); transition: border-color .15s; }
+.vl-kartu:hover { border-color: var(--w); }
+.vl-atas { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; width: 100%; }
+.vl-atas strong { color: var(--rf-head); font-size: 30px; font-variant-numeric: tabular-nums; line-height: 1; }
+.vl-atas strong small { margin-right: 7px; color: var(--rf-muted); font-size: 13px; font-weight: 600; }
+.vl-kartu h3 { margin: 10px 0 8px; color: var(--rf-head); font-size: 15px; overflow-wrap: anywhere; }
+.vl-label { display: inline-block; max-width: 100%; padding: 3px 10px; border-radius: 7px; background: color-mix(in srgb, var(--w) 12%, transparent); color: var(--w); font-size: 12px; font-weight: 700; overflow-wrap: anywhere; }
+.vl-status { display: inline-flex; flex: none; align-items: center; gap: 6px; color: var(--rf-muted); font-size: 12.5px; font-weight: 600; }
+.vl-status::before { content: ""; width: 8px; height: 8px; border: 2px solid currentColor; border-radius: 50%; }
+.vl-status.is-aktif { color: var(--hijau); }
+.vl-status.is-aktif::before { background: currentColor; }
+.vl-kartu ul { width: 100%; margin: 14px 0 0; padding: 0; list-style: none; }
+.vl-kartu ul li { display: flex; align-items: center; gap: 9px; padding: 7px 0; font-size: 13px; }
+.vl-kartu ul svg { flex: none; width: 17px; height: 17px; color: var(--rf-muted); }
+.vl-kartu ul span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.vl-kartu ul :is(b, small) { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vl-kartu ul b { color: var(--rf-text); font-weight: 600; }
+.vl-kartu ul small { color: var(--rf-muted); font-size: 12px; }
+.vl-kartu em { flex: none; max-width: 40%; padding: 2px 8px; overflow: hidden; border-radius: 6px; background: var(--rf-soft); color: var(--rf-muted); font-size: 11.5px; font-style: normal; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.vl-kartu ul .vl-tanpa, .vl-lagi { color: var(--rf-muted); font-size: 12.5px; }
+.vl-lagi { margin: 2px 0 0 26px; }
+.vl-aksi { display: flex; width: 100%; margin-top: auto; padding-top: 12px; }
+.vl-aksi button { display: inline-flex; flex: 1; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--rf-muted); font-size: 12.5px; font-weight: 600; }
+.vl-aksi svg { width: 15px; height: 15px; }
+.vl-aksi button:hover { background: var(--biru-muda); color: var(--biru); }
+.vl-aksi [data-aksi="hapus"]:hover { background: var(--merah-muda); color: var(--merah); }
+.vl-kosong { padding: 32px 20px; border: 1px dashed var(--rf-border); border-radius: 14px; color: var(--rf-muted); font-size: 14px; text-align: center; }
+.vl-kaki label { display: flex; align-items: center; gap: 8px; color: var(--rf-muted); }
+.vl-kaki .rak-pilih { color: var(--rf-text); }
+
+/* Pop up */
+.vl-form, .vl-lihat { width: min(820px, calc(100vw - 32px)); }
+.vl-pesan { margin: 0 0 14px; padding: 10px 14px; border-radius: 10px; background: var(--merah-muda); color: var(--merah); font-size: 13.5px; }
+.rak-isian small.vl-salah { color: var(--merah); }
+.vl-form [data-pilih] + input { margin-top: 8px; }
+.vl-perangkat-judul { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin: 24px 0 12px; }
+:is(.vl-perangkat-judul, #isi-lihat) h3 { color: var(--rf-head); font-size: 16px; }
+.vl-perangkat-judul span { margin-left: 4px; color: var(--rf-muted); }
+.vl-baris { position: relative; min-width: 0; margin: 0 0 12px; padding: 14px 16px 16px; border: 1px solid var(--rf-border); border-radius: 12px; background: var(--rf-soft); }
+.vl-baris legend { float: left; width: 100%; margin-bottom: 12px; padding: 0; color: var(--rf-head); font-size: 13.5px; font-weight: 700; }
+.vl-baris .rak-isian { clear: both; }
+.vl-buang { position: absolute; top: 6px; right: 8px; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--rf-muted); }
+.vl-buang:hover { background: var(--merah-muda); color: var(--merah); }
+.vl-buang svg { width: 17px; height: 17px; }
+#isi-lihat h3 { margin: 22px 0 8px; }
+#isi-lihat table { width: 100%; }
+#isi-lihat :is(th, td) { text-align: left; }
+
+@media (max-width: 599px) {
+    .vl-tombol { flex: 1 1 100%; }
+    .vl-tombol > * { flex: 1; justify-content: center; padding-inline: 12px; }
+    .vl-jenis { flex-wrap: nowrap; margin-inline: -24px; padding: 2px 24px; overflow-x: auto; scrollbar-width: none; }
+    .vl-jenis button { flex: none; }
+    .vl-saring .rak-cari { flex-basis: 100%; }
+    .vl-saring > :not(.rak-cari) { flex: 1 1 40%; max-width: none; justify-content: center; }
+    .vl-saring summary { justify-content: center; }
+}

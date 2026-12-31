@@ -1,0 +1,46 @@
+/* Data Teknis > NetMon; kartunya mengikuti halaman NetMon di portal dev.jwi.id. */
+.nm .rak-kepala { flex-wrap: wrap; }
+.nm .rak-kepala > div:not(.nm-tombol) { flex: 1; min-width: 200px; }
+.nm .rak-kepala-ikon { background: linear-gradient(135deg, #38bdf8, #0ea5e9); }
+.nm .rak-kepala p { margin-top: 2px; color: var(--rf-muted); font-size: 13.5px; }
+.nm-tombol { display: flex; flex-wrap: wrap; gap: 8px; }
+.nm a:is(.rak-biru, .rak-polos) { text-decoration: none; }
+.nm-atas { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+.nm-jumlah { padding: 6px 12px; border-radius: 99px; background: var(--biru-muda); color: var(--biru); font-size: 12.5px; font-weight: 700; }
+
+.nm-kisi { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: 20px; margin: 0; padding: 0; list-style: none; }
+.nm-kartu { position: relative; display: flex; flex-direction: column; padding: 20px; overflow: hidden; border: 1px solid var(--rf-border); border-radius: 16px; background: var(--rf-card); box-shadow: 0 6px 24px rgb(31 42 68 / .06); transition: transform .2s, box-shadow .2s; }
+.nm-kartu[hidden] { display: none; }
+.nm-kartu::before { content: ""; position: absolute; inset: 0 0 auto; height: 4px; background: var(--nm); }
+.nm-kartu:hover { transform: translateY(-3px); box-shadow: 0 12px 28px rgb(31 42 68 / .1); }
+.nm-kepala { display: flex; align-items: flex-start; }
+.nm-kepala > div { flex: 1; min-width: 0; margin: 0 8px 0 12px; }
+.nm-ikon { display: grid; place-items: center; flex: none; width: 46px; height: 46px; border-radius: 12px; background: color-mix(in srgb, var(--nm) 14%, transparent); color: var(--nm); }
+.nm-ikon svg { width: 24px; height: 24px; }
+.nm-kepala h2 { color: var(--rf-head); font-size: 16px; font-weight: 800; line-height: 1.3; overflow-wrap: anywhere; }
+.nm-kepala p { display: flex; align-items: center; gap: 4px; margin-top: 3px; color: var(--rf-muted); font-size: 12.5px; }
+.nm-kepala p svg { flex: none; width: 13px; height: 13px; }
+.nm-kepala p span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nm-kepala button { display: grid; place-items: center; flex: none; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--rf-muted); transition: background-color .15s, color .15s; }
+.nm-kepala button svg { width: 16px; height: 16px; }
+.nm-kepala button:hover { background: var(--rf-soft); color: var(--biru); }
+.nm-kepala button.is-hapus:hover { color: var(--merah); }
+.nm-ket { flex: 1; display: -webkit-box; margin: 14px 0 18px; overflow: hidden; font-size: 13px; line-height: 1.55; overflow-wrap: anywhere; white-space: pre-line; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+
+.nm-kosong { display: flex; flex-direction: column; align-items: center; padding: 48px 20px; text-align: center; }
+.nm-kosong span { display: grid; place-items: center; width: 64px; height: 64px; margin-bottom: 14px; border-radius: 18px; background: var(--biru-muda); color: var(--biru); }
+.nm-kosong svg { width: 32px; height: 32px; }
+.nm-kosong h2 { color: var(--rf-head); font-size: 18px; }
+.nm-kosong p { margin-top: 4px; color: var(--rf-muted); font-size: 14px; }
+.nm-nihil { padding: 32px 20px; color: var(--rf-muted); font-size: 14px; text-align: center; }
+.nm-form { width: min(576px, calc(100vw - 32px)); }
+
+@media (max-width: 599px) {
+    .nm-tombol { flex: 1 1 100%; }
+    .nm-tombol > * { flex: 1; justify-content: center; padding-inline: 12px; }
+    .nm-atas .rak-cari { width: 100%; }
+    .nm-kepala button { width: 40px; height: 40px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .nm-kartu:hover { transform: none; }
+}

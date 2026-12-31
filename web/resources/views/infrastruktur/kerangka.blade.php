@@ -1,4 +1,4 @@
-{{-- Kerangka halaman Infrastructure. Pindah halaman lewat sub menu Infrastructure di sidebar. --}}
+{{-- Kerangka halaman Infrastructure. Pindah halaman lewat kartu di menu Infrastructure (kartu-anak). --}}
 @extends('layout')
 
 @php

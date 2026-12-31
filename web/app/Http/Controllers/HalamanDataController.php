@@ -15,7 +15,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Menu yang terdiri dari beberapa halaman data (tabel, form, pop up lihat) dengan tampilan views/sla.
- * Dipakai Manajemen Perubahan dan Prosedur Operasional Standar; kolomnya diatur di Services\...\Halaman masing-masing.
+ * Dasar untuk menu baru; saat ini belum ada yang memakainya (dulu Manajemen Perubahan); kolomnya diatur di Services\...\Halaman masing-masing.
  *
  * Halaman: judul, keterangan, ikon, tabel, kolom, dan pilihan: bulan (saringan bulan), urut (kolom urutan awal), info,
  * dibuat / diperbarui (nama kolom waktunya, null = tidak ada).

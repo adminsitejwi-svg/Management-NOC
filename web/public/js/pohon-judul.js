@@ -35,6 +35,25 @@ window.PohonJudul = ({ jenis, akar, ikonIsi, label, teks, tampil }) => {
         li.classList.toggle('terbuka', ya);
         li.querySelector('.pohon-buka').setAttribute('aria-expanded', ya);
     };
+    // Isi judul membuka dan menutup perlahan. Diklik lagi di tengah jalan: lanjut dari tinggi saat itu, tidak melompat.
+    const gerak = new WeakMap();
+    const bukaHalus = (li, ya) => {
+        const isi = li.querySelector(':scope > ul');
+        const dari = isi.offsetHeight;
+        gerak.get(isi)?.cancel();
+        buka(li, ya);
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            return;
+        }
+        isi.classList.add('bergerak');
+        const penuh = isi.scrollHeight;
+        const a = isi.animate([
+            { height: `${dari}px`, opacity: penuh ? dari / penuh : 0 },
+            { height: `${ya ? penuh : 0}px`, opacity: ya ? 1 : 0 },
+        ], { duration: 260, easing: 'cubic-bezier(.22, 1, .36, 1)' });
+        gerak.set(isi, a);
+        a.onfinish = () => { gerak.delete(isi); isi.classList.remove('bergerak'); };
+    };
     const hitung = () => pohon.querySelectorAll('.pohon-item').forEach((e) => {
         const nomor = Number(e.dataset.id);
         if (e.dataset.jenis === jenis) {
@@ -53,7 +72,7 @@ window.PohonJudul = ({ jenis, akar, ikonIsi, label, teks, tampil }) => {
         const panah = event.target.closest('.pohon-buka');
         if (panah) {
             const li = panah.closest('li');
-            buka(li, !li.classList.contains('terbuka'));
+            bukaHalus(li, !li.classList.contains('terbuka'));
             return;
         }
         const item = event.target.closest('.pohon-item');
@@ -87,6 +106,7 @@ window.PohonJudul = ({ jenis, akar, ikonIsi, label, teks, tampil }) => {
         });
     });
 
+    let dimulai = false; // saat halaman dibuka pohonnya langsung terbuka, tanpa gerakan
     function pilih(macam, nomor) {
         if ((macam === 'judul' && !judul.has(nomor)) || (macam === jenis && !device.has(nomor))) {
             macam = 'pt';
@@ -98,8 +118,17 @@ window.PohonJudul = ({ jenis, akar, ikonIsi, label, teks, tampil }) => {
         pohon.querySelector('[aria-current]')?.removeAttribute('aria-current');
         const item = pohon.querySelector(`[data-jenis="${macam}"][data-id="${nomor}"]`);
         item.setAttribute('aria-current', 'true');
+        // Yang di dalam langsung terbuka, cukup yang terluar yang bergerak.
+        const tertutup = [];
         for (let li = item.closest('.pohon-grup'); li; li = li.parentElement.closest('.pohon-grup')) {
-            buka(li, true);
+            if (!li.classList.contains('terbuka') && li.querySelector(':scope > ul')) {
+                tertutup.push(li);
+            }
+        }
+        const luar = tertutup.pop();
+        tertutup.forEach((li) => buka(li, true));
+        if (luar) {
+            (dimulai ? bukaHalus : buka)(luar, true);
         }
 
         // Ikut di alamat supaya tetap sama saat halaman dimuat ulang.
@@ -205,6 +234,7 @@ window.PohonJudul = ({ jenis, akar, ikonIsi, label, teks, tampil }) => {
         hitung();
         const q = new URLSearchParams(location.search);
         pilih(q.get(jenis) ? jenis : q.get('judul') ? 'judul' : 'pt', Number(q.get(jenis) ?? q.get('judul') ?? 0));
+        dimulai = true;
     };
 
     return { judul, pilihan, judulAktif, anakDari, termasuk, isiJudul, kartuJudul, pilih, hitung, mulai };

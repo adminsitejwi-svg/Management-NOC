@@ -1,0 +1,54 @@
+/* Halaman Daily Report; dasarnya rak-dc.css, sla.css, dan insiden.css. */
+.insiden a.rak-polos { text-decoration: none; }
+.sla.insiden .rak-kepala > a.rak-kuning { background: #15803d; }
+.sla .rak-aksi [data-aksi="excel"] { --w: #15803d; background: var(--hijau-muda); color: var(--hijau); }
+
+/* ---------- Form ---------- */
+.hr-form > h2 { margin: 28px 0 14px; padding-bottom: 10px; border-bottom: 1px solid var(--rf-border); color: var(--rf-head); font-size: 16px; }
+.hr-form > h2:first-of-type { margin-top: 0; }
+.hr-baris { display: grid; gap: 14px; margin: 0 0 14px; padding: 0; list-style: none; }
+.hr-baris:empty { display: none; }
+.hr-baris li { padding: 16px; border: 1px solid var(--rf-border); border-radius: 12px; background: var(--rf-soft); }
+.sla .hr-baris label { margin: 0; }
+.sla .hr-baris label :is(input, textarea) { margin-top: 7px; font-weight: 400; }
+.hr-jam { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.sla .hr-baris [data-durasi] { background: var(--rf-card); font-weight: 700; }
+.hr-tanda { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.hr-hapus { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; margin-top: 12px; padding: 0 12px; border: 0; border-radius: 8px; background: var(--merah-muda); color: var(--merah); font: inherit; font-size: 13px; font-weight: 600; }
+.hr-hapus:disabled { opacity: .45; cursor: not-allowed; }
+.hr-hapus svg { width: 15px; height: 15px; }
+.hr-pratinjau { display: block; max-width: 100%; max-height: 180px; margin-top: 10px; border: 1px solid var(--rf-border); border-radius: 8px; }
+.hr-pratinjau[hidden] { display: none; }
+.hr-ttd-kecil { width: 120px; height: 64px; padding: 4px; border: 1px solid var(--rf-border); border-radius: 8px; background: #fff; object-fit: contain; }
+.sla .rak-isian .sla-berkas label.hr-pakai { color: var(--rf-text); }
+[data-tema="gelap"] .hr-form input:is([type="time"], [type="date"]) { color-scheme: dark; }
+
+/* ---------- Lembar laporan: warna dan garisnya dari Excel ---------- */
+.hr-lembar { margin-bottom: 20px; overflow-x: auto; border: 1px solid var(--rf-border); border-radius: 14px; background: #fff; }
+.hr-kertas { min-width: 960px; padding: 24px; color: #000; font: 12px/1.35 "Century Gothic", "Questrial", "Segoe UI", sans-serif; }
+.hr-kertas h2, .hr-kertas h3 { margin: 0; color: #595959; font-size: 28px; font-weight: 700; line-height: 1.3; }
+.hr-kertas h3 { margin-top: 6px; font-weight: 400; }
+.hr-kertas table { width: 100%; margin-bottom: 26px; border-collapse: collapse; table-layout: fixed; }
+.hr-kertas :is(th, td) { height: 22px; padding: 3px 14px; border: 1px solid #bfbfbf; color: #595959; font-weight: 400; text-align: left; vertical-align: middle; white-space: pre-line; overflow-wrap: anywhere; }
+.hr-kertas th { background: #f2f2f2; font-weight: 700; }
+.hr-kertas .hr-hitung { background: #ffc; }
+.hr-kertas .hr-kegiatan { margin-bottom: 0; }
+.hr-kegiatan th { color: #000; font-size: 16px; font-weight: 400; }
+.hr-kegiatan th small { display: block; font-size: 10.5px; }
+.hr-kegiatan :is(td:first-child, td:last-child, .hr-hitung) { color: #000; }
+.hr-ringkasan { min-height: 22px; margin: 0 0 30px; padding: 3px 14px; border: 1px solid #bfbfbf; background: #f2f2f2; white-space: pre-line; overflow-wrap: anywhere; }
+.hr-kertas .hr-ttd { width: 60%; margin: 0; }
+.hr-ttd td { height: 116px; border-width: 1px 0; text-align: center; }
+.hr-ttd img { max-width: 200px; max-height: 110px; }
+.hr-lampiran { color: #000; font-family: Calibri, Carlito, "Segoe UI", sans-serif; font-size: 14.5px; }
+.hr-lampiran :is(h2, p) { margin: 6px 0 12px; color: #000; font-size: 14.5px; font-weight: 400; text-align: center; }
+.hr-lampiran table { margin: 0; }
+.hr-lampiran td { padding: 12px; border-color: #000; color: #000; text-align: center; }
+.hr-lampiran td:first-child { width: 36.8%; }
+.hr-lampiran img { display: block; max-width: 100%; max-height: 580px; margin: 0 auto; }
+
+@media (max-width: 599px) {
+    .hr-jam { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .hr-tanda { grid-template-columns: minmax(0, 1fr); }
+    .sla.insiden .rak-kepala > :is(.rak-polos, .rak-kuning) { flex: 1 1 calc(50% - 6px); justify-content: center; }
+}

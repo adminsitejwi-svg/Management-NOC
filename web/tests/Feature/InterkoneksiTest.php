@@ -58,7 +58,7 @@ class InterkoneksiTest extends TestCase
         $this->post(self::ALAMAT.'/dc', [])->assertForbidden();
 
         $role->update(['halaman' => ['infrastruktur-rak-dc']]);
-        $this->actingAs($user->fresh())->get(self::ALAMAT)->assertOk()->assertSee('Data Center &amp; Interkoneksi', false)->assertSee('Data Rak DC');
+        $this->actingAs($user->fresh())->get(self::ALAMAT)->assertOk()->assertSee('Data Center &amp; Interkoneksi', false)->assertSee(route('kartu-infrastruktur'));
     }
 
     public function test_data_center(): void

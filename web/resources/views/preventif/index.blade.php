@@ -13,6 +13,7 @@
 @endpush
 
 @section('tombol')
+    <a class="rak-polos rak-kembali" href="{{ route('kartu-laporan-teknis') }}"><x-ikon nama="panah-kiri" /> {{ __('Kembali') }}</a>
     <a class="rak-biru" href="{{ route('preventif.tambah') }}"><x-ikon nama="tambah" /> {{ __('Tambah Maintenance') }}</a>
 @endsection
 

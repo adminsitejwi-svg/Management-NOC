@@ -44,6 +44,7 @@
         <div class="rak-kepala">
             <span class="rak-kepala-ikon"><x-ikon nama="tukar" /></span>
             <h1>Data Center &amp; Interkoneksi</h1>
+            <a class="rak-polos rak-kembali" href="{{ route('kartu-infrastruktur') }}"><x-ikon nama="panah-kiri" /> {{ __('Infrastructure') }}</a>
             <button type="button" class="rak-biru" data-tambah="ik"><x-ikon nama="tambah" /> {{ __('Tambah Interkoneksi') }}</button>
         </div>
 

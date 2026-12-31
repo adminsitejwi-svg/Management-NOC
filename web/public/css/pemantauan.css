@@ -8,6 +8,23 @@
 .nav-halaman a[aria-current] { font-weight: 600; }
 .nav-halaman a:focus-visible { outline: 2px solid var(--utama); outline-offset: -4px; border-radius: 6px; }
 
+/* Navbar menu Traffic Analytics: PT (bisa digeser), lalu dropdown Network Monitoring tepat sesudah PT terakhir. */
+.nav-analisis { display: flex; border-bottom: 1px solid var(--garis); background: var(--melayang); }
+.nav-analisis .nav-halaman { flex: 0 1 auto; min-width: 0; padding-right: 0; border-bottom: 0; }
+.nav-pilih { --awal: 36px; position: relative; flex: none; }
+.nav-pilih:first-child { --awal: var(--jarak); }
+.nav-pilih summary { display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 0 var(--jarak) 0 var(--awal); color: var(--tinta); font-size: 14.5px; font-weight: 500; white-space: nowrap; list-style: none; cursor: pointer; transition: color .15s; }
+.nav-pilih summary::-webkit-details-marker { display: none; }
+.nav-pilih summary:is(:hover, .aktif), .nav-pilih[open] summary { color: var(--baik); }
+.nav-pilih summary.aktif { font-weight: 600; }
+.nav-pilih summary svg { flex: none; width: 16px; height: 16px; transition: transform .15s; }
+.nav-pilih[open] summary svg { transform: rotate(180deg); }
+.nav-pilih nav { position: absolute; z-index: 25; top: calc(100% + 4px); left: calc(var(--awal) - 18px); min-width: 210px; padding: 6px; border: 1px solid var(--garis); border-radius: 12px; background: var(--melayang); box-shadow: 0 12px 32px rgb(0 0 0 / .16); }
+.nav-pilih nav a { display: flex; align-items: center; min-height: 42px; padding: 0 12px; border-radius: 8px; color: var(--tinta); font-size: 14px; text-decoration: none; }
+.nav-pilih nav a:hover { background: var(--isi); }
+.nav-pilih nav a[aria-current] { color: var(--baik); font-weight: 600; }
+.nav-pilih :is(summary, a):focus-visible { outline: 2px solid var(--utama); outline-offset: -4px; border-radius: 6px; }
+
 .pantau { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
 .pantau [hidden], .dialog [hidden] { display: none !important; }
 .pantau .pengguna-judul { flex-wrap: wrap; margin: 0; }
@@ -41,6 +58,12 @@
 .ekspor summary::-webkit-details-marker { display: none; }
 .ekspor > div { position: absolute; z-index: 5; right: 0; top: calc(100% + 6px); min-width: 130px; padding: 6px; border: 1px solid var(--garis); border-radius: 10px; background: var(--melayang); box-shadow: 0 10px 28px rgb(0 0 0 / .16); }
 .ekspor > div button { display: block; width: 100%; min-height: 40px; padding: 0 12px; border: 0; border-radius: 6px; background: none; color: inherit; font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
+/* Daftar Ekspor dan dropdown Network Monitoring muncul dan hilang perlahan; browser lama langsung tampil seperti biasa. */
+:is(.ekspor, .nav-pilih)::details-content { opacity: 0; transition: opacity .18s ease, content-visibility .18s allow-discrete; }
+:is(.ekspor, .nav-pilih)[open]::details-content { opacity: 1; }
+:is(.ekspor > div, .nav-pilih > nav) { translate: 0 -8px; transition: translate .18s ease; }
+:is(.ekspor[open] > div, .nav-pilih[open] > nav) { translate: none; }
+@starting-style { :is(.ekspor, .nav-pilih)[open]::details-content { opacity: 0; } :is(.ekspor[open] > div, .nav-pilih[open] > nav) { translate: 0 -8px; } }
 .ekspor > div button:is(:hover, :focus-visible) { background: var(--isi); }
 #tabel-device :is(th, td) { white-space: nowrap; }
 .aksi-baris { display: inline-flex; gap: 6px; }
@@ -70,14 +93,15 @@
 .pohon { --baris: 32px; overflow-x: auto; }
 .pohon ul { margin: 0; padding: 0; list-style: none; }
 .pohon ul ul { display: none; margin-left: 21px; }
-.pohon .terbuka > ul { display: block; }
+.pohon .terbuka > ul, .pohon ul.bergerak { display: block; }
+.pohon ul.bergerak { overflow-y: clip; }
 /* Sub judul bisa sangat dalam: pohon digulir ke samping, bukan dipersempit. */
 .pohon-grup > div, .pohon li:not(.pohon-grup) > .pohon-item { display: flex; align-items: center; width: max-content; min-width: 100%; border-radius: 8px; }
 .pohon-grup > div:hover, .pohon li:not(.pohon-grup) > .pohon-item:hover { background: var(--isi); }
 /* Kotak + (tertutup) / - (terbuka); area kliknya lebih besar dari kotaknya. */
 .pohon-buka { position: relative; z-index: 1; display: flex; align-items: center; flex: none; width: 25px; min-height: var(--baris); padding: 0 6px 0 8px; border: 0; border-radius: 6px; background: none; cursor: pointer; }
-.pohon-buka::before { content: ""; box-sizing: border-box; width: 11px; height: 11px; border: 1px solid #868686; background: linear-gradient(#777, #777) center / 5px 1px no-repeat, linear-gradient(#777, #777) center / 1px 5px no-repeat #fff; }
-.terbuka > div > .pohon-buka::before { background: linear-gradient(#777, #777) center / 5px 1px no-repeat #fff; }
+.pohon-buka::before { content: ""; box-sizing: border-box; width: 11px; height: 11px; border: 1px solid #868686; background: linear-gradient(#777, #777) center / 5px 1px no-repeat, linear-gradient(#777, #777) center / 1px 5px no-repeat #fff; transition: background-size .26s; }
+.terbuka > div > .pohon-buka::before { background-size: 5px 1px, 1px 0; }
 .pohon-buka:disabled { visibility: hidden; }
 /* Garis penghubung: lurus lewat tengah kotak + / -, berhenti di isi terakhir. */
 .pohon ul ul > li { position: relative; }
@@ -199,6 +223,8 @@
 
 @media (max-width: 599px) {
     .nav-halaman { gap: 26px; }
+    .nav-pilih:not(:first-child) { --awal: 12px; border-left: 1px solid var(--garis); }
+    .nav-pilih:not(:first-child) nav { right: var(--jarak); left: auto; }
     .pantau-angka { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .pantau-angka > button { flex-direction: column; align-items: flex-start; gap: 10px; padding: 14px; }
     .pantau .pengguna-judul .pantau-tombol { width: 100%; }
@@ -218,3 +244,8 @@
 }
 .rahasia { -webkit-text-security: disc; }
 .pengguna .tabel-sensor th { white-space: nowrap; }
+
+/* Hostname di tabel device: berlatar seperti lencana status, warnanya mengikuti status device */
+a.nama.lencana { width: max-content; max-width: 240px; padding: 2px 10px; font-size: 13px; white-space: normal; overflow-wrap: anywhere; }
+a.nama.lencana-baik, a.nama.lencana-waspada, a.nama.lencana-bahaya { color: var(--warna); }
+a.nama.lencana:hover { text-decoration: underline; text-underline-offset: 3px; }

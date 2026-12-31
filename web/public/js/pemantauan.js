@@ -62,13 +62,6 @@ window.Pantau = (() => {
     };
 
     // ===== Aksi satu device =====
-    const tombolDevice = (d) => `<span class="aksi-baris">
-        <a class="tombol" href="${alamatDevice(d.id)}" title="${kata('Detail')}" aria-label="${kata('Detail')} ${aman(d.hostname)}">${ikon('mata')}</a>
-        ${d.bisaPoll ? `<button type="button" class="tombol" data-poll="${d.id}" title="${kata('Baca sekarang')}" aria-label="${kata('Baca sekarang')} ${aman(d.hostname)}">${ikon('segar')}</button>` : ''}
-        <a class="tombol" href="${alamatDevice(d.id, '/ubah')}" title="${kata('Ubah')}" aria-label="${kata('Ubah')} ${aman(d.hostname)}">${ikon('ubah')}</a>
-        <button type="button" class="tombol tombol-bahaya" data-hapus-device="${d.id}" data-nama="${aman(`${d.hostname} (${d.ip})`)}" title="${kata('Hapus')}" aria-label="${kata('Hapus')} ${aman(d.hostname)}">${ikon('sampah')}</button>
-    </span>`;
-
     let membaca = null;
     document.addEventListener('click', async (event) => {
         const hapus = event.target.closest('[data-hapus-device]');
@@ -104,7 +97,7 @@ window.Pantau = (() => {
 
     // ===== Tabel device =====
     const KOLOM = {
-        hostname: ['Hostname', (d) => d.hostname, (d) => `<a class="nama" href="${alamatDevice(d.id)}">${aman(d.hostname)}</a>`],
+        hostname: ['Hostname', (d) => d.hostname, (d) => `<a class="nama lencana${LENCANA[d.status] ? ` lencana-${LENCANA[d.status]}` : ''}" href="${alamatDevice(d.id)}">${aman(d.hostname)}</a>`],
         jalur: ['Judul / Sub Judul', (d) => d.jalur],
         ip: ['IP Address', (d) => d.ip],
         vendor: ['Vendor', (d) => d.vendor],
@@ -145,11 +138,11 @@ window.Pantau = (() => {
             const mulai = s.hal * per;
             const tampak = daftar.slice(mulai, mulai + per);
 
-            t.tHead.rows[0].innerHTML = `<th scope="col">No</th><th scope="col">${kata('Aksi')}</th>` + dipakai.map((k) =>
+            t.tHead.rows[0].innerHTML = `<th scope="col">No</th>` + dipakai.map((k) =>
                 `<th scope="col"${s.urut === k ? ` aria-sort="${s.arah > 0 ? 'ascending' : 'descending'}"` : ''}><button type="button" data-urut="${k}">${kata(KOLOM[k][0])} ${ikon('bawah')}</button></th>`).join('');
-            t.tBodies[0].innerHTML = tampak.map((d, i) => `<tr><td>${mulai + i + 1}</td><td>${tombolDevice(d)}</td>${dipakai.map((k) =>
+            t.tBodies[0].innerHTML = tampak.map((d, i) => `<tr data-id="${d.id}"><td>${mulai + i + 1}</td>${dipakai.map((k) =>
                 `<td>${KOLOM[k][2]?.(d) ?? `<span class="potong" title="${aman(KOLOM[k][1](d))}">${aman(KOLOM[k][1](d) || '-')}</span>`}</td>`).join('')}</tr>`).join('')
-                || `<tr><td class="kosong" colspan="${dipakai.length + 2}">${kata(device.size ? 'Tidak ada device yang cocok.' : 'Belum ada device.')}</td></tr>`;
+                || `<tr><td class="kosong" colspan="${dipakai.length + 1}">${kata(device.size ? 'Tidak ada device yang cocok.' : 'Belum ada device.')}</td></tr>`;
 
             id('info-tabel').textContent = kata('Menampilkan :a - :b dari :n device', { a: daftar.length ? mulai + 1 : 0, b: mulai + tampak.length, n: daftar.length });
             const [lalu, lanjut] = document.querySelectorAll('[data-halaman]');
@@ -170,7 +163,7 @@ window.Pantau = (() => {
             const nama = event.target.closest('a.nama');
             if (nama && klik) {
                 event.preventDefault();
-                klik(Number(nama.closest('tr').querySelector('[data-hapus-device]').dataset.hapusDevice));
+                klik(Number(nama.closest('tr').dataset.id));
             }
         });
         id('jumlah').addEventListener('change', () => { s.hal = 0; gambar(); });
@@ -182,10 +175,10 @@ window.Pantau = (() => {
         // Pembaruan status tidak boleh menggeser tombol yang sedang dipakai.
         pendengar.push(() => t.contains(document.activeElement) && document.activeElement !== t ? perbaruiSel() : gambar());
         const perbaruiSel = () => t.querySelectorAll('tbody tr').forEach((tr) => {
-            const d = device.get(Number(tr.querySelector('[data-hapus-device]')?.dataset.hapusDevice));
+            const d = device.get(Number(tr.dataset.id));
             dipakai.forEach((k, i) => {
                 if (d && ['status', 'ms', 'uptime'].includes(k)) {
-                    tr.cells[i + 2].innerHTML = KOLOM[k][2]?.(d) ?? aman(KOLOM[k][1](d) || '-');
+                    tr.cells[i + 1].innerHTML = KOLOM[k][2]?.(d) ?? aman(KOLOM[k][1](d) || '-');
                 }
             });
         });
@@ -275,5 +268,5 @@ window.Pantau = (() => {
         saring();
     }
 
-    return { id, data, kata, bahasa, aman, ikon, lencana, alamatDevice, ambil, info, device, pendengar, mulaiCek, cek, tabel, ringkasan, ekspor, eksporBaris, tombolDevice, pilihJudul, lokal };
+    return { id, data, kata, bahasa, aman, ikon, lencana, alamatDevice, ambil, info, device, pendengar, mulaiCek, cek, tabel, ringkasan, ekspor, eksporBaris, pilihJudul, lokal };
 })();

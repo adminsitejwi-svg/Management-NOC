@@ -1,4 +1,4 @@
-{{-- Kerangka halaman Analisis Trafik: berkas dan dialog bersama. Perpindahan antarhalamannya lewat sub menu di sidebar. --}}
+{{-- Kerangka halaman Analisis Trafik: berkas dan dialog bersama. Perpindahan antarhalamannya lewat navbar (kerangka/nav_analisis). --}}
 @extends('layout')
 
 @php
@@ -7,12 +7,15 @@
 
 @prepend('kepala')
     @foreach (['css/pemantauan.css', 'css/rak-dc.css', 'css/trafik.css'] as $f)<link rel="stylesheet" href="{{ $berkas($f) }}">@endforeach
+    <script src="{{ $berkas('js/nav-analisis.js') }}" defer></script>
     @if ($d)
         @foreach (['js/chart-4.4.1.js', 'js/nms-grafik.js', 'js/trafik-umum.js', 'js/trafik-detik.js'] as $f)<script src="{{ $berkas($f) }}" defer></script>@endforeach
     @endif
 @endprepend
 
 @section('isi')
+    @include('kerangka.nav_analisis')
+
     @yield('trafik')
 
     @if ($d)

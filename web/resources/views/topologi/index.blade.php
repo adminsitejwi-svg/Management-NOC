@@ -19,6 +19,9 @@
                 <p>{{ __('Gambar topologi semua jaringan dengan draw.io') }}</p>
             </div>
             <div class="topo-judul-aksi">
+                @if (auth()->user()->isAdmin() || in_array('data-teknis', auth()->user()->halamanBoleh(), true))
+                    <a href="{{ route('data-teknis') }}" class="topo-tombol topo-polos"><x-ikon nama="panah-kiri" /> {{ __('Data Teknis') }}</a>
+                @endif
                 <button type="button" class="topo-tombol topo-polos topo-import" data-import><x-ikon nama="unggah" /> {{ __('Import Topologi') }}</button>
                 <button type="button" class="topo-tombol topo-buat" data-buat><x-ikon nama="tambah" /> {{ __('Buat Topologi') }}</button>
             </div>

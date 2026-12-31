@@ -1,12 +1,12 @@
-// Tabel dengan saringan, cari, urut, ekspor, pop up lihat, dan hapus. Dipakai Manajemen Insiden, Perubahan, Jadwal Pemeliharaan, Downtime Retail, dan Data Pelanggan.
-// D.aksi = tombol tiap baris (bawaan: lihat, ubah, hapus); D.berteks = tombolnya bertulisan seperti di Data Center & Interkoneksi.
+// Tabel dengan saringan, cari, urut, ekspor, pop up lihat, dan hapus. Dipakai Manajemen Insiden, Perubahan, Jadwal Pemeliharaan, Pengiriman Perangkat, Downtime Retail, dan Data Pelanggan.
+// D.aksi = tombol tiap baris (bawaan: lihat, ubah, hapus; buka = halaman sendiri, excel = unduh); D.berteks = tombolnya bertulisan seperti di Data Center & Interkoneksi.
 // D.kolom[].grup = [judul bersama, judul pendek] untuk judul kolom bertingkat.
 (() => {
     const id = (nama) => document.getElementById(nama);
     const D = JSON.parse(id('data-sla').textContent);
     const kata = (k, isi = {}) => (D.kata[k] ?? k).replace(/:([a-z])(?![a-z])/g, (semua, n) => isi[n] ?? semua);
     const aman = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-    const ikon = (nama) => id(`ikon-${nama}`).innerHTML;
+    const ikon = (nama) => id(`ikon-${nama}`).innerHTML.trim(); // baris baru di sekitarnya ikut tampil di pop up lihat
     const banding = new Intl.Collator(document.documentElement.lang === 'en' ? 'en-US' : 'id-ID', { numeric: true, sensitivity: 'base' });
     const saringan = [...document.querySelectorAll('[data-saring]')];
     const LEBAR = { area: 'catatan', relasi: 'lebar' };
@@ -20,8 +20,8 @@
         if (jenis === 'berkas' && s.t !== '-') {
             return `<a class="sla-tautan" href="${D.alamat}/${b.id}/dokumen" target="_blank" rel="noopener">${ikon('klip')} ${aman(s.t)}</a>`;
         }
-        if (s.a) {
-            return `<a class="sla-tautan" href="${aman(s.a)}">${aman(s.t)}</a>`;
+        if (s.a) { // s.b = berkas, dibuka di tab baru
+            return `<a class="sla-tautan" href="${aman(s.a)}"${s.b ? ' target="_blank" rel="noopener"' : ''}>${s.b ? `${ikon('klip')} ` : ''}${aman(s.t)}</a>`;
         }
         return s.w ? `<span class="rak-lencana ${s.w}">${aman(s.t)}</span>` : aman(s.t);
     };
@@ -56,7 +56,7 @@
 
     const aksi = (b) => {
         const atribut = (teks) => `title="${kata(teks)}" aria-label="${kata(teks)} ${aman(nama(b))}"`;
-        const isi = (teks, gambarnya) => ikon(gambarnya) + (D.berteks ? ` ${{ Lihat: 'View', Edit: 'Edit' }[teks] ?? kata(teks)}` : '');
+        const isi = (teks, gambarnya) => ikon(gambarnya) + (D.berteks ? ` ${{ Lihat: 'View', Edit: 'Edit', 'Export Excel': 'Export' }[teks] ?? kata(teks)}` : '');
         const tombol = (cara, teks, gambarnya) => `<button type="button" data-aksi="${cara}" data-id="${b.id}" ${atribut(teks)}>${isi(teks, gambarnya)}</button>`;
         const tautan = (cara, alamat, teks, gambarnya) => `<a data-aksi="${cara}" href="${D.alamat}/${b.id}${alamat}" ${atribut(teks)}>${isi(teks, gambarnya)}</a>`;
         const buat = {
@@ -64,6 +64,7 @@
             buka: () => tautan('lihat', '', 'Lihat', 'mata'),
             ubah: () => tautan('ubah', '/ubah', 'Edit', 'sunting'),
             hapus: () => tombol('hapus', 'Hapus', 'sampah'),
+            excel: () => tautan('excel', '/excel', 'Export Excel', 'unduh').replace('<a ', '<a download '),
         };
         return `<span class="rak-aksi${D.berteks ? ' is-teks' : ''}">${(D.aksi ?? ['lihat', 'ubah', 'hapus']).map((cara) => buat[cara]()).join('')}</span>`;
     };
@@ -202,11 +203,6 @@
     });
     addEventListener('resize', batasiTinggi);
     document.fonts?.ready.then(batasiTinggi);
-
-    // Vendor bisa banyak: yang sedang dibuka digeser ke tengah navbar.
-    const navVendor = document.querySelector('.nav-vendor');
-    const vendorIni = navVendor?.querySelector('[aria-current]');
-    if (vendorIni) navVendor.scrollLeft = vendorIni.offsetLeft - (navVendor.clientWidth - vendorIni.offsetWidth) / 2;
 
     S.per = Number(id('per').value); // browser bisa mengembalikan pilihan terakhir
     gambar();

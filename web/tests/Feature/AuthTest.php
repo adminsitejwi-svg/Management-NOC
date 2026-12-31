@@ -71,11 +71,11 @@ class AuthTest extends TestCase
     public function test_halaman_setelah_login(): void
     {
         $this->get('/dashboard')->assertRedirect('/login');
-        $this->get('/menu/trouble-ticket')->assertRedirect('/login');
+        $this->get('/menu/escalation-matrix')->assertRedirect('/login');
 
         foreach ([User::factory()->create(), User::factory()->administrator()->create()] as $user) {
             $this->actingAs($user);
-            $this->get('/dashboard')->assertOk()->assertDontSee('masih contoh')->assertSee('Pemantauan Jaringan');
+            $this->get('/dashboard')->assertOk()->assertDontSee('masih contoh')->assertSee('Analisis Trafik');
         }
         $this->get('/hosts')->assertRedirect('/dashboard');
 
@@ -88,7 +88,7 @@ class AuthTest extends TestCase
         $this->get('/menu/help-center')->assertNotFound();
 
         $this->from('/dashboard')->post('/bahasa', ['bahasa' => 'en'])->assertRedirect('/dashboard')->assertCookie('bahasa', 'en');
-        $this->withCookie('bahasa', 'en')->get('/dashboard')->assertSee('No notifications yet.')->assertSee('Network Monitoring')->assertSee('Store Data')->assertDontSee('masih contoh');
+        $this->withCookie('bahasa', 'en')->get('/dashboard')->assertSee('No notifications yet.')->assertSee('Traffic Analytics')->assertSee('Store Data')->assertDontSee('masih contoh');
         $this->post('/bahasa', ['bahasa' => 'xx'])->assertSessionHasErrors('bahasa');
     }
 

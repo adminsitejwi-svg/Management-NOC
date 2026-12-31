@@ -2,19 +2,27 @@
 
 use App\Http\Controllers\AksesPerangkatController;
 use App\Http\Controllers\AlertController;
+use App\Http\Controllers\AlfamidiController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\BahasaController;
+use App\Http\Controllers\DailyReportController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DataApController;
 use App\Http\Controllers\DowntimeController;
 use App\Http\Controllers\DowntimeCorporateController;
 use App\Http\Controllers\DudeController;
+use App\Http\Controllers\FtpController;
 use App\Http\Controllers\HakAksesController;
 use App\Http\Controllers\HalamanTerbukaController;
 use App\Http\Controllers\InsidenController;
 use App\Http\Controllers\InstallationReportController;
 use App\Http\Controllers\InterkoneksiController;
+use App\Http\Controllers\IpAddressController;
+use App\Http\Controllers\LawsonController;
 use App\Http\Controllers\LinkGdocController;
 use App\Http\Controllers\ModulController;
+use App\Http\Controllers\MonthlyReportController;
+use App\Http\Controllers\NetMonController;
 use App\Http\Controllers\PapanTugasController;
 use App\Http\Controllers\PemantauanController;
 use App\Http\Controllers\PemantauanJudulController;
@@ -22,7 +30,7 @@ use App\Http\Controllers\PemantauanSensorController;
 use App\Http\Controllers\PemantauanZteController;
 use App\Http\Controllers\PemeliharaanController;
 use App\Http\Controllers\PenggunaController;
-use App\Http\Controllers\PerubahanController;
+use App\Http\Controllers\PengirimanController;
 use App\Http\Controllers\PreventiveMaintenanceController;
 use App\Http\Controllers\ProfilController;
 use App\Http\Controllers\RakDcController;
@@ -33,12 +41,13 @@ use App\Http\Controllers\TopologiController;
 use App\Http\Controllers\TrafikController;
 use App\Http\Controllers\TroubleshootReportController;
 use App\Http\Controllers\VendorController;
+use App\Http\Controllers\VlanController;
 use App\Http\Controllers\WikiController;
 use App\Http\Middleware\JagaDataPortal;
 use App\Http\Middleware\KeluarOtomatis;
 use App\Http\Middleware\KeluarSaatDitutup;
 use App\Http\Middleware\PeriksaAkses;
-use App\Services\Perubahan\Halaman;
+use App\Models\DataToko;
 use App\Services\Sinkron;
 use Illuminate\Support\Facades\Route;
 
@@ -49,17 +58,19 @@ Route::redirect('/menu/network-monitoring', '/network-monitoring'); // alamat la
 Route::redirect('/menu/network-topology', '/network-topology'); // alamat lama
 Route::redirect('/menu/infrastructure', '/infrastructure'); // alamat lama
 Route::redirect('/menu/traffic-analytics', '/traffic-analytics'); // alamat lama
-Route::redirect('/menu/change-management', '/change-management'); // alamat lama
 Route::redirect('/menu/standard-operating-procedures', '/standard-operating-procedures'); // alamat lama
-Route::redirect('/sla-management/{sisa?}', '/menu/sla-management')->where('sisa', '.*'); // halamannya kembali "Coming soon"
 Route::redirect('/menu/the-dude-senior', '/the-dude'); // alamat lama
 Route::redirect('/menu/incident-management', '/incident-management'); // alamat lama
 Route::redirect('/menu/survey-report', '/survey-report'); // alamat lama
 Route::redirect('/menu/installation-report', '/installation-report');
 Route::redirect('/menu/troubleshoot-report', '/troubleshoot-report');
 Route::redirect('/menu/preventive-maintenance', '/preventive-maintenance');
+Route::redirect('/menu/data-pelanggan', '/customer-data'); // alamat lama
 Route::redirect('/menu/data-teknis', '/technical-data'); // alamat lama
 Route::redirect('/menu/modul-pembelajaran', '/learning-modules');
+Route::redirect('/menu/device-delivery', '/device-delivery'); // alamat lama
+Route::redirect('/menu/daily-report', '/daily-report'); // alamat lama
+Route::redirect('/menu/monthly-report', '/monthly-report'); // alamat lama
 Route::post('/bahasa', BahasaController::class)->name('bahasa');
 
 Route::middleware('guest')->group(function () {
@@ -162,6 +173,7 @@ Route::middleware(['auth', KeluarOtomatis::class, KeluarSaatDitutup::class, Peri
         });
     });
 
+    Route::view('/infrastructure/menu', 'kartu-anak')->name('kartu-infrastruktur'); // isinya dari config/menu.php
     Route::prefix('infrastructure')->controller(RakDcController::class)->group(function () {
         Route::get('/', 'index')->name('infrastruktur');
         Route::post('/dc', 'simpanDc')->name('infrastruktur.dc.buat');
@@ -270,6 +282,18 @@ Route::middleware(['auth', KeluarOtomatis::class, KeluarSaatDitutup::class, Peri
         });
     });
 
+    Route::prefix('device-delivery')->controller(PengirimanController::class)->group(function () {
+        Route::get('/', 'index')->name('pengiriman');
+        Route::get('/tambah', 'form')->name('pengiriman.tambah');
+        Route::post('/', 'simpan')->name('pengiriman.buat');
+        Route::prefix('{pengiriman}')->whereNumber('pengiriman')->group(function () {
+            Route::get('/ubah', 'form')->name('pengiriman.edit');
+            Route::get('/bukti/{jenis}', 'bukti')->whereIn('jenis', ['foto', 'tanda_terima'])->name('pengiriman.bukti');
+            Route::put('/', 'simpan')->name('pengiriman.ubah');
+            Route::delete('/', 'hapus')->name('pengiriman.hapus');
+        });
+    });
+
     Route::prefix('maintenance-schedule')->controller(PemeliharaanController::class)->group(function () {
         Route::get('/', 'index')->name('pemeliharaan');
         Route::get('/tambah', 'form')->name('pemeliharaan.tambah');
@@ -279,6 +303,43 @@ Route::middleware(['auth', KeluarOtomatis::class, KeluarSaatDitutup::class, Peri
             Route::put('/', 'simpan')->name('pemeliharaan.ubah');
             Route::delete('/', 'hapus')->name('pemeliharaan.hapus');
         });
+    });
+
+    Route::prefix('netmon')->controller(NetMonController::class)->group(function () {
+        Route::get('/', 'index')->name('netmon');
+        Route::post('/', 'simpan')->name('netmon.buat');
+        Route::put('/{data}', 'simpan')->whereNumber('data')->name('netmon.ubah');
+        Route::delete('/{data}', 'hapus')->whereNumber('data')->name('netmon.hapus');
+    });
+
+    Route::prefix('ip-address')->controller(IpAddressController::class)->group(function () {
+        Route::get('/', 'index')->name('ip-address');
+        foreach (['judul' => 'Judul', 'sub' => 'Sub', 'subnet' => 'Subnet', 'host' => 'Host'] as $jenis => $nama) {
+            Route::post("/{$jenis}", "simpan{$nama}")->name("ip-address.{$jenis}.buat");
+            Route::put("/{$jenis}/{{$jenis}}", "simpan{$nama}")->whereNumber($jenis)->name("ip-address.{$jenis}.ubah");
+            Route::delete("/{$jenis}/{{$jenis}}", "hapus{$nama}")->whereNumber($jenis)->name("ip-address.{$jenis}.hapus");
+        }
+        Route::post('/impor', 'impor')->name('ip-address.impor');
+    });
+
+    Route::prefix('vlan')->controller(VlanController::class)->group(function () {
+        Route::get('/', 'index')->name('vlan');
+        Route::post('/', 'simpan')->name('vlan.buat');
+        Route::put('/{vlan}', 'simpan')->whereNumber('vlan')->name('vlan.ubah');
+        Route::delete('/{vlan}', 'hapus')->whereNumber('vlan')->name('vlan.hapus');
+    });
+
+    Route::prefix('ftp-client')->controller(FtpController::class)->group(function () {
+        Route::get('/', 'index')->name('ftp-client');
+        Route::post('/sambung', 'sambung')->name('ftp-client.sambung');
+        Route::post('/putus', 'putus')->name('ftp-client.putus');
+        Route::get('/isi', 'isi')->name('ftp-client.isi');
+        Route::post('/folder', 'buatFolder')->name('ftp-client.folder');
+        Route::post('/nama', 'gantiNama')->name('ftp-client.nama');
+        Route::post('/hapus', 'hapus')->name('ftp-client.hapus');
+        Route::get('/unduh', 'unduh')->name('ftp-client.unduh');
+        Route::post('/unggah', 'unggah')->name('ftp-client.unggah');
+        Route::delete('/akun/{akun}', 'hapusAkun')->whereNumber('akun')->name('ftp-client.akun.hapus');
     });
 
     Route::prefix('vendor-data')->controller(VendorController::class)->group(function () {
@@ -292,30 +353,38 @@ Route::middleware(['auth', KeluarOtomatis::class, KeluarSaatDitutup::class, Peri
         });
     });
 
-    foreach (['retail' => DowntimeController::class, 'corporate' => DowntimeCorporateController::class] as $segmen => $controller) {
-        Route::prefix("downtime-all-customer/{$segmen}")->controller($controller)->group(function () use ($segmen) {
-            Route::get('/', 'index')->name("downtime-{$segmen}");
-            Route::get('/tambah', 'form')->name("downtime-{$segmen}.tambah");
-            Route::post('/', 'simpan')->name("downtime-{$segmen}.buat");
-            Route::prefix('{id}')->whereNumber('id')->group(function () use ($segmen) {
-                Route::get('/ubah', 'form')->name("downtime-{$segmen}.edit");
-                Route::put('/', 'simpan')->name("downtime-{$segmen}.ubah");
-                Route::delete('/', 'hapus')->name("downtime-{$segmen}.hapus");
+    Route::prefix('daily-report')->controller(DailyReportController::class)->group(function () {
+        Route::get('/', 'index')->name('daily-report');
+        Route::get('/tambah', 'form')->name('daily-report.tambah');
+        Route::post('/', 'simpan')->name('daily-report.buat');
+        Route::prefix('{laporan}')->whereNumber('laporan')->group(function () {
+            Route::get('/', 'lihat')->name('daily-report.lihat');
+            Route::get('/ubah', 'form')->name('daily-report.edit');
+            Route::get('/excel', 'excel')->name('daily-report.excel');
+            Route::get('/gambar/{berkas}', 'gambar')->where('berkas', '[a-z0-9]+\.(png|jpg)')->name('daily-report.gambar');
+            Route::put('/', 'simpan')->name('daily-report.ubah');
+            Route::delete('/', 'hapus')->name('daily-report.hapus');
+        });
+    });
+
+    Route::get('/monthly-report/analitik', [MonthlyReportController::class, 'analitik'])->name('monthly-report.analitik');
+    // Alamat => [awalan nama rute, controller]; Monthly Report memakai halaman yang sama dengan Downtime Corporate.
+    foreach ([
+        'downtime-all-customer/retail' => ['downtime-retail', DowntimeController::class],
+        'downtime-all-customer/corporate' => ['downtime-corporate', DowntimeCorporateController::class],
+        'monthly-report' => ['monthly-report', MonthlyReportController::class],
+    ] as $alamat => [$rute, $controller]) {
+        Route::prefix($alamat)->controller($controller)->group(function () use ($rute) {
+            Route::get('/', 'index')->name($rute);
+            Route::get('/tambah', 'form')->name("{$rute}.tambah");
+            Route::post('/', 'simpan')->name("{$rute}.buat");
+            Route::prefix('{id}')->whereNumber('id')->group(function () use ($rute) {
+                Route::get('/ubah', 'form')->name("{$rute}.edit");
+                Route::put('/', 'simpan')->name("{$rute}.ubah");
+                Route::delete('/', 'hapus')->name("{$rute}.hapus");
             });
         });
     }
-
-    Route::prefix('change-management')->controller(PerubahanController::class)->group(function () {
-        Route::get('/', 'index')->name('perubahan');
-        Route::prefix('{halaman}')->whereIn('halaman', array_keys(Halaman::semua()))->group(function () {
-            Route::get('/', 'index')->name('perubahan.halaman');
-            Route::get('/tambah', 'form')->name('perubahan.tambah');
-            Route::post('/', 'simpan')->name('perubahan.buat');
-            Route::get('/{id}/ubah', 'form')->whereNumber('id')->name('perubahan.edit');
-            Route::put('/{id}', 'simpan')->whereNumber('id')->name('perubahan.ubah');
-            Route::delete('/{id}', 'hapus')->whereNumber('id')->name('perubahan.hapus');
-        });
-    });
 
     // Technical Support Report: alamat => [controller, nama rute]
     foreach ([
@@ -416,6 +485,34 @@ Route::middleware(['auth', KeluarOtomatis::class, KeluarSaatDitutup::class, Peri
         }
     });
 
+    foreach (['alfamidi' => AlfamidiController::class, 'lawson' => LawsonController::class] as $toko => $controller) {
+        Route::prefix($toko)->name($toko)->controller($controller)->whereNumber('id')->group(function () {
+            Route::get('/', 'index');
+            Route::get('/tambah/{bagian}', 'tambah')->whereIn('bagian', array_keys(DataToko::BAGIAN))->name('.tambah');
+            Route::post('/', 'simpan')->name('.simpan');
+            Route::post('/impor', 'impor')->name('.impor');
+            Route::post('/ekspor', 'ekspor')->name('.ekspor');
+            Route::get('/{id}/ubah', 'ubah')->name('.ubah');
+            Route::get('/{id}/berkas/{kolom}', 'berkas')->name('.berkas');
+            Route::put('/{id}', 'simpan')->name('.perbarui');
+            Route::delete('/{id}', 'hapus')->name('.hapus');
+        });
+    }
+    Route::prefix('data-ap')->name('data-ap')->controller(DataApController::class)->whereNumber('id')->group(function () {
+        Route::get('/', 'index');
+        Route::get('/tambah', 'tambah')->name('.tambah');
+        Route::post('/', 'simpan')->name('.simpan');
+        Route::post('/impor', 'impor')->name('.impor');
+        Route::get('/{id}/ubah', 'ubah')->name('.ubah');
+        Route::get('/{id}/berkas/{kolom}', 'berkas')->whereIn('kolom', ['foto_kondisi', 'foto_sn'])->name('.berkas');
+        Route::patch('/{id}/whitelist', 'whitelist')->name('.whitelist');
+        Route::put('/{id}', 'simpan')->name('.perbarui');
+        Route::delete('/{id}', 'hapus')->name('.hapus');
+    });
+    Route::view('/store-data', 'kartu-anak')->name('kartu-toko');
+    Route::view('/customer-data', 'kartu-anak')->name('kartu-pelanggan');
+    Route::view('/downtime-all-customer', 'kartu-anak')->name('kartu-downtime');
+    Route::view('/technical-support-report', 'kartu-anak')->name('kartu-laporan-teknis'); // isinya dari config/menu.php
     Route::view('/technical-data', 'data-teknis')->name('data-teknis'); // kartu menunya diatur di tampilannya
 
     Route::get('/menu/{slug}', SegeraHadirController::class)->name('segera-hadir');

@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Services\Cadangan;
 use App\Services\Pemantauan\Olt;
 use App\Services\Pemantauan\Perangkat;
 use App\Services\Sinkron;
@@ -50,6 +51,7 @@ class PantauJaringan extends Command
                     Olt::bangunkan(); // NetMon ZTE, di proses terpisah
                     Sinkron::bangunkan(); // data dari dev.jwi.id, di proses terpisah juga
                     Sinkron::bangunkanGdoc();
+                    Cadangan::bangunkan(); // cadangan harian ke drive lain
                     WikiSinkron::bangunkan(); // Wiki JWI dari wiki.jwi.id
                 }
                 sleep(2);

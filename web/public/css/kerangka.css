@@ -272,4 +272,4 @@ a.menu-polos.menu-polos.menu-polos:active { background: color-mix(in srgb, var(-
 .info-sinkron svg { flex: none; width: 15px; height: 15px; }
 .info-sinkron span { flex: 0 1 auto; max-width: calc(100% - 25px); min-width: 0; overflow-wrap: anywhere; }
 .info-sinkron.is-galat b { color: var(--bahaya); font-weight: 600; }
-.info-sinkron button { min-height: 32px; padding: 0 4px; border: 0; background: none; color: var(--utama); font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.info-sinkron .tombol { min-height: 34px; padding: 0 14px; font-size: 13px; white-space: nowrap; }

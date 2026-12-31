@@ -17,6 +17,11 @@ class LoginController extends Controller
 {
     private const MAKS_PERCOBAAN = 5;
 
+    /** Gagal login dari satu alamat IP dengan email apa pun, supaya daftar email tidak bisa dicoba satu per satu. */
+    private const MAKS_PER_IP = 30;
+
+    private const JEDA_IP = 900;
+
     public function create(): View
     {
         return view('auth.login');
@@ -33,8 +38,15 @@ class LoginController extends Controller
 
         $kunci = 'login:'.$data['email'].'|'.$request->ip();
 
-        if (RateLimiter::tooManyAttempts($kunci, self::MAKS_PERCOBAAN)) {
-            $detik = RateLimiter::availableIn($kunci);
+        $kunciIp = 'login-ip:'.$request->ip();
+        $penuh = match (true) {
+            RateLimiter::tooManyAttempts($kunciIp, self::MAKS_PER_IP) => $kunciIp,
+            RateLimiter::tooManyAttempts($kunci, self::MAKS_PERCOBAAN) => $kunci,
+            default => null,
+        };
+
+        if ($penuh !== null) {
+            $detik = RateLimiter::availableIn($penuh);
             throw ValidationException::withMessages([
                 'email' => __('Terlalu banyak percobaan. Coba lagi dalam :n detik.', ['n' => $detik]),
             ]);
@@ -42,6 +54,7 @@ class LoginController extends Controller
 
         if (! Auth::attempt($data, $request->boolean('remember'))) {
             RateLimiter::hit($kunci);
+            RateLimiter::hit($kunciIp, self::JEDA_IP);
             throw ValidationException::withMessages(['email' => __('Email atau kata sandi salah.')]);
         }
 

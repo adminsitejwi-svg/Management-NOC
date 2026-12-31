@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\BarisInsiden;
 use App\Models\DowntimePelanggan;
 use App\Models\LaporanInsiden;
+use App\Models\PengirimanPerangkat;
 use App\Models\User;
 use App\Services\ContohDashboard;
 use App\Services\Dude\Server;
@@ -32,6 +33,12 @@ class DashboardController extends Controller
         $data['aktivitas'] = $boleh ? $this->aktivitas() : null;
 
         $data['gangguan'] = $this->gangguan($request->user());
+
+        // Total dan status pengiriman barang, dari Pengiriman Perangkat; null = akun ini tidak diberi akses ke halamannya.
+        $data['tiket'] = $request->user()->bisaMembuka(['slug' => 'pengiriman-perangkat']) ? PengirimanPerangkat::statusPerBulan() : null;
+
+        $data['peta'] = $data['tiket'] === null ? null : PengirimanPerangkat::perJam();
+        $data['perTujuan'] = $data['tiket'] === null ? null : PengirimanPerangkat::perTujuan();
 
         // Analisis Trafik memakai data asli; null = akun ini tidak diberi akses ke halamannya.
         $device = $request->user()->bisaMembuka(['slug' => 'analisis-trafik']) ? Perangkat::semua() : null;

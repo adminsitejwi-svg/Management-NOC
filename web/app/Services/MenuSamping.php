@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\User;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
@@ -40,7 +41,7 @@ class MenuSamping
             ->flatMap($this->datar(...))
             ->reject(fn (array $m) => $m['admin'] ?? false)
             ->groupBy('slug') // slug yang sama = satu centang untuk beberapa halaman
-            ->map(fn ($m) => (isset($m[0]['induk']) ? __($m[0]['induk']).' - ' : '').$m->map(fn (array $h) => __($h['nama']))->join(', '))
+            ->map(fn ($m) => (($m[0]['induk'] ?? $m[0]['nama']) !== $m[0]['nama'] ? __($m[0]['induk']).' - ' : '').$m->map(fn (array $h) => __($h['nama']))->join(', '))
             ->all()
         )->filter()->all();
     }
@@ -57,6 +58,10 @@ class MenuSamping
         return collect($daftar)->map(function (array $m) use ($user, $data) {
             if (isset($m['anak'])) {
                 $anak = $this->saring($m['anak'], $user, $data);
+
+                if ($anak !== [] && ($m['satu'] ?? false)) {
+                    return ['url' => isset($m['kartu']) ? route($m['kartu']) : $anak[0]['url'], 'aktif' => collect($anak)->contains('aktif', true) || request()->routeIs($m['kartu'] ?? [])] + Arr::except($m, 'anak');
+                }
 
                 return $anak === [] ? null : ['anak' => $anak, 'buka' => collect($this->datar($m))->contains('aktif', true)] + $m;
             }
@@ -75,7 +80,7 @@ class MenuSamping
     private function lengkapi(array $menu): array
     {
         if (isset($menu['anak'])) {
-            $warisan = ['induk' => $menu['induk'] ?? $menu['nama'], 'ikon' => $menu['ikon']];
+            $warisan = ['induk' => $menu['induk'] ?? $menu['nama'], 'ikon' => $menu['ikon'], 'kartu' => $menu['kartu'] ?? null];
 
             return ['anak' => array_map(fn ($m) => $this->lengkapi($m + $warisan), $menu['anak'])] + $menu;
         }

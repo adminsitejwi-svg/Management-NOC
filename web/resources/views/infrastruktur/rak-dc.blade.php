@@ -63,6 +63,7 @@
         <div class="rak-kepala">
             <span class="rak-kepala-ikon"><x-ikon nama="server" /></span>
             <h1>Data Rak DC</h1>
+            <a class="rak-polos rak-kembali" href="{{ route('kartu-infrastruktur') }}"><x-ikon nama="panah-kiri" /> {{ __('Infrastructure') }}</a>
         </div>
 
         <div class="rak-dash">

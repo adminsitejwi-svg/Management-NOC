@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\HeaderKeamanan;
 use App\Http\Middleware\PilihBahasa;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -15,6 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // Lewat ngrok: alamat https dan IP pengguna diambil dari X-Forwarded-*, hanya bila dikirim agen ngrok di komputer ini.
         $middleware->trustProxies(at: ['127.0.0.1', '::1']);
+        $middleware->append(HeaderKeamanan::class);
         $middleware->web(append: [PilihBahasa::class]);
         // Isian Wiki disimpan apa adanya (indentasi Markdown, isian yang sengaja dikosongkan).
         $wiki = fn (Request $request) => $request->is('wiki/*');

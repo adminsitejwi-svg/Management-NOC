@@ -2,6 +2,7 @@
      $kartu = [[tautan, sedang dibuka, warna, ikon, judul, angka, keterangan]], $kolom = judul kolom, $saring = nomor kolom yang punya saringan.
      $jenisKolom (boleh tidak ada) = [nomor kolom => jenis di js/sla.js], mis. 'area' untuk teks panjang.
      Boleh tidak ada: $kartu, $berteks (tombol bertulisan), $sisipan = view saringan tambahan, $sebutan = nama satu data di pertanyaan hapus, $kosong = tulisan tabel kosong,
+     $namaPdf = nama pilihan PDF di menu Export (bawaan: Export PDF), $menuEkspor = false: tanpa menu Export,
      $kop = [judul, keterangan] di atas judul kolom beserta jumlah datanya,
      $grup = [nomor kolom => [judul bersama, judul pendek]] untuk judul kolom bertingkat. --}}
 @php
@@ -46,14 +47,16 @@
         <div class="rak-tombol">
             <label class="rak-cari"><x-ikon nama="cari" /><input type="text" id="cari" autocomplete="off" placeholder="{{ __('Cari data...') }}" aria-label="{{ __('Cari data...') }}"></label>
             <button type="button" class="rak-polos" id="reset"><x-ikon nama="segar" /> Reset</button>
+            @if ($menuEkspor ?? true)
             <details class="ekspor rak-ekspor">
                 <summary class="rak-polos"><x-ikon nama="unduh" /> <span>Export</span> <x-ikon nama="bawah" /></summary>
                 <div>
-                    @foreach (['salin' => __('Salin'), 'csv' => 'Export CSV', 'xlsx' => 'Export Excel', 'pdf' => 'Export PDF'] as $cara => $teks)
+                    @foreach (['salin' => __('Salin'), 'csv' => 'Export CSV', 'xlsx' => 'Export Excel', 'pdf' => $namaPdf ?? 'Export PDF'] as $cara => $teks)
                         <button type="button" data-ekspor="{{ $cara }}"><x-ikon nama="dokumen" /> {{ $teks }}</button>
                     @endforeach
                 </div>
             </details>
+            @endif
         </div>
     </div>
     @isset($kop)
@@ -65,7 +68,7 @@
     <div class="rak-kaki"><span id="info" role="status"></span><nav id="nomor-halaman" aria-label="{{ __('Halaman') }}"></nav></div>
 </section>
 
-@foreach (['mata', 'sunting', 'sampah', 'bawah'] as $i)
+@foreach (['mata', 'sunting', 'sampah', 'bawah', 'klip', 'unduh'] as $i)
     <template id="ikon-{{ $i }}"><x-ikon :nama="$i" /></template>
 @endforeach
 

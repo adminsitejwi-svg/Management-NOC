@@ -51,14 +51,19 @@ window.Ekspor = (() => {
         return new Blob([...bagian, ...daftar, akhir.buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
     };
 
-    const cetak = (judul, baris) => {
+    // Isi sel boleh { html } yang sudah aman, untuk link dan foto.
+    const cetak = async (judul, baris, kertas = 'A4') => {
+        const sel = (s) => s?.html ?? aman(s);
         const bingkai = Object.assign(document.createElement('iframe'), { className: 'tersembunyi', title: judul });
         document.body.append(bingkai);
         const w = bingkai.contentWindow;
         w.document.title = judul;
-        w.document.head.insertAdjacentHTML('beforeend', '<style>@page{size:A4 landscape;margin:10mm}body{font:9px sans-serif;color:#000}h1{font-size:15px}table{width:100%;border-collapse:collapse}th,td{padding:4px;border:1px solid #999;text-align:left;overflow-wrap:anywhere}th{background:#eee}thead{display:table-header-group}tr{break-inside:avoid}</style>');
-        w.document.body.innerHTML = `<h1>${aman(judul)}</h1><table><thead><tr>${baris[0].map((s) => `<th>${aman(s)}</th>`).join('')}</tr></thead><tbody>${baris.slice(1).map((b) => `<tr>${b.map((s) => `<td>${aman(s)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+        w.document.head.insertAdjacentHTML('beforeend', `<style>@page{size:${kertas} landscape;margin:10mm}body{font:9px sans-serif;color:#000}h1{font-size:15px}table{width:100%;border-collapse:collapse}th,td{padding:4px;border:1px solid #999;text-align:left;overflow-wrap:anywhere}th{background:#eee}thead{display:table-header-group}tr{break-inside:avoid}img{max-width:60px;max-height:60px}</style>`);
+        w.document.body.innerHTML = `<h1>${aman(judul)}</h1><table><thead><tr>${baris[0].map((s) => `<th>${aman(s)}</th>`).join('')}</tr></thead><tbody>${baris.slice(1).map((b) => `<tr>${b.map((s) => `<td>${sel(s)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
         w.addEventListener('afterprint', () => bingkai.remove());
+        if (w.document.images.length) {
+            await Promise.all([...w.document.images].map((g) => g.decode().catch(() => {})));
+        }
         w.focus();
         w.print();
     };

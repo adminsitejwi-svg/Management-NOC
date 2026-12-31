@@ -1,7 +1,7 @@
 /* Halaman Data Center & Interkoneksi; kartu, tombol, tabel, dan pop up-nya memakai rak-dc.css. Ukurannya mengikuti halaman Interkoneksi di portal dev.jwi.id. */
 .ik .rak-kepala { flex-wrap: wrap; }
 .ik .rak-kepala-ikon { background: linear-gradient(135deg, #38bdf8, #0ea5e9); }
-.ik .rak-kepala .rak-biru { margin-left: auto; }
+.ik .rak-kepala .rak-biru { margin-left: 0; }
 .ik .rak-panel { border-radius: 18px; }
 .ik-susunan { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 24px; align-items: start; }
 .ik-dc { padding: 22px 22px 18px; }
@@ -82,7 +82,7 @@
     .ik-daftar { max-height: 340px; overflow-y: auto; scrollbar-width: thin; }
 }
 @media (max-width: 599px) {
-    .ik .rak-kepala .rak-biru { flex: 1 1 100%; }
+    .ik .rak-kepala > :is(.rak-kembali, .rak-biru) { flex: 1 1 auto; justify-content: center; margin-left: 0; padding-inline: 12px; }
     .ik-data .rak-alat .rak-tombol { flex-wrap: wrap; }
     .ik .ik-saring { flex: 1 1 110px; min-width: 0; }
     .ik-data .rak-alat .rak-cari { flex: 1 1 100%; }

@@ -48,7 +48,7 @@ window.Trafik = (D) => {
                 id('dialog-info').showModal();
             }
         },
-        /** Pilihan ikut di alamat halaman dan di sub menu Analisis Trafik di sidebar, jadi halaman sebelahnya membuka interface yang sama. */
+        /** Pilihan ikut di alamat halaman dan di dropdown Network Monitoring di navbar, jadi halaman sebelahnya membuka interface yang sama. */
         tulisAlamat: (device, interface_) => {
             const u = new URL(location.href);
             u.searchParams.set('device', device);
@@ -58,7 +58,7 @@ window.Trafik = (D) => {
                 u.searchParams.delete('interface');
             }
             history.replaceState(null, '', u);
-            document.querySelectorAll('#sidebar .menu-anak:has(a[aria-current]) a').forEach((a) => { a.search = u.search; });
+            document.querySelectorAll('#nav-trafik a').forEach((a) => { a.search = u.search; });
         },
     };
 };

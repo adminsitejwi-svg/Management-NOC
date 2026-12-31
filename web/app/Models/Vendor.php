@@ -12,7 +12,7 @@ class Vendor extends Model
 
     protected $fillable = ['nama_vendor', 'cid', 'note'];
 
-    /** Nama vendor tanpa kembar, urut abjad: saran di form Data Vendor, serta navbar dan pilihan di Downtime Corporate. */
+    /** Nama vendor tanpa kembar, urut abjad: saran di form Data Vendor, serta pilihan vendor di Downtime Corporate dan Monthly Report. */
     public static function daftarVendor(): Collection
     {
         return self::distinct()->pluck('nama_vendor')

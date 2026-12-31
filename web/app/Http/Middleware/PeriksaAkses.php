@@ -35,7 +35,9 @@ class PeriksaAkses
                 return $next($request); // controller menjawab 404
             }
         } else {
-            $halaman = $semua->first(fn (array $m) => isset($m['route']) && Str::is([$m['route'], $m['route'].'.*'], $rute));
+            // Halaman kartu menu (Infrastructure) ikut izin salah satu halaman di dalamnya.
+            $halaman = $semua->first(fn (array $m) => ($m['kartu'] ?? null) === $rute && $user->bisaMembuka($m))
+                ?? $semua->first(fn (array $m) => isset($m['route']) && Str::is([$m['route'], $m['route'].'.*'], $rute));
         }
 
         if ($halaman !== null && $user->bisaMembuka($halaman)) {

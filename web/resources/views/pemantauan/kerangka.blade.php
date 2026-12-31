@@ -1,11 +1,11 @@
-{{-- Kerangka semua halaman Network Monitoring: navbar PT, dialog, dan skrip bersama.
+{{-- Kerangka semua halaman Network Monitoring: navbar menu Traffic Analytics, dialog, dan skrip bersama.
      $isi['alamat'] menimpa alamat bawaan.
      $pt = slug PT yang sedang dibuka (null = device yang belum punya PT); menentukan PT yang menyala di navbar. --}}
 @extends('layout')
 
 @php
     $berkas = fn (string $f) => asset($f).'?v='.filemtime(public_path($f));
-    $kataBersama = ['Aksi', 'Judul / Sub Judul', 'Belum pernah di-poll', 'Terakhir dicek', 'Menampilkan :a - :b dari :n device', 'Menampilkan :a - :b dari :n sensor', 'Sebelumnya', 'Berikutnya',
+    $kataBersama = ['Judul / Sub Judul', 'Belum pernah di-poll', 'Terakhir dicek', 'Menampilkan :a - :b dari :n device', 'Menampilkan :a - :b dari :n sensor', 'Sebelumnya', 'Berikutnya',
         'Tidak ada device yang cocok.', 'Belum ada device.', 'Detail', 'Baca sekarang', 'Ubah', 'Hapus', 'Terhubung', 'Tidak terhubung', 'Gagal', 'Permintaan gagal, coba lagi.',
         'Tidak ada data yang bisa diekspor.', 'detik', ':n device', 'Daftar Judul', 'Daftar Sub Judul', ':n sub judul', 'Tambah Judul', 'Tambah Sub Judul', 'Ubah Judul', 'Ubah Sub Judul', 'Judul', 'Sub Judul',
         'Langsung di bawah Judul', 'Pilih Judul dulu', 'Tanpa Sub Judul', 'Pilih Judul', 'Buka atau tutup isi :nama'];
@@ -15,17 +15,14 @@
     <link rel="stylesheet" href="{{ $berkas('css/pengguna.css') }}">
     <link rel="stylesheet" href="{{ $berkas('css/hak-akses.css') }}">
     <link rel="stylesheet" href="{{ $berkas('css/pemantauan.css') }}">
+    <script src="{{ $berkas('js/nav-analisis.js') }}" defer></script>
     <script src="{{ $berkas('js/ekspor.js') }}" defer></script>
     <script src="{{ $berkas('js/pemantauan.js') }}" defer></script>
 @endprepend
 
 @section('isi')
     @if (! request()->routeIs('pemantauan.zte'))
-        <nav class="nav-halaman" aria-label="Device Monitoring">
-            @foreach (App\Services\Pemantauan\Judul::PT as $slug => $nama)
-                <a href="{{ route('pemantauan.pt', $slug) }}" @if (($pt ?? null) === $slug) aria-current="page" @endif>{{ $nama }}</a>
-            @endforeach
-        </nav>
+        @include('kerangka.nav_analisis')
     @endif
 
     <div class="pengguna pantau">

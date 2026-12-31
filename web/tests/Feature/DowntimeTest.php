@@ -87,15 +87,13 @@ class DowntimeTest extends TestCase
         Vendor::create(['nama_vendor' => 'Telkom & Co', 'cid' => 'A2']);
         Vendor::create(['nama_vendor' => 'Biznet', 'cid' => 'B1']);
         $this->post($alamat, ['vendor' => 'Lain'] + self::ISI)->assertSessionHasErrors(['vendor' => 'Pilih vendor dari Data Vendor.']);
-        $this->post($alamat, ['vendor' => 'Telkom & Co'] + self::ISI)->assertRedirect("{$alamat}?vendor=Telkom%20%26%20Co&bulan=2026-12");
+        $this->post($alamat, ['vendor' => 'Telkom & Co'] + self::ISI)->assertRedirect("{$alamat}?bulan=2026-12");
         $this->assertDatabaseHas('d_downtime_pelanggan', ['segmen' => 'corporate', 'vendor' => 'Telkom & Co']);
 
-        $this->get("{$alamat}?bulan=2026-12")->assertOk()->assertSeeInOrder(['nav-halaman', 'Biznet', 'Telkom &amp; Co'], false)
+        $this->get("{$alamat}?bulan=2026-12")->assertOk()->assertDontSee('nav-halaman')
             ->assertViewHas('daftarVendor', fn ($v) => $v->all() === ['Biznet', 'Telkom & Co'])
             ->assertViewHas('baris', fn ($b) => array_column($b[0]['isi'], 't')[1] === 'Telkom & Co' && count($b[0]['isi']) === 14);
-        $this->get("{$alamat}?bulan=2026-12&vendor=Biznet")->assertViewHas('baris', fn ($b) => $b->isEmpty());
-        $this->get("{$alamat}?bulan=2026-12&vendor=".urlencode('Telkom & Co'))->assertViewHas('baris', fn ($b) => count($b) === 1)->assertSee('Downtime Corporate - Telkom \\u0026 Co - Desember 2026', false);
-        $this->get("{$alamat}?vendor[]=x&bulan=2026-12")->assertOk()->assertViewHas('baris', fn ($b) => count($b) === 1);
+        $this->get("{$alamat}?bulan=2026-12&vendor=Biznet")->assertSee('Downtime Corporate - Desember 2026')->assertViewHas('baris', fn ($b) => count($b) === 1); // alamat lama
 
         // Vendor yang sudah dihapus dari Data Vendor tetap bisa dibuka dan disimpan.
         Vendor::query()->delete();

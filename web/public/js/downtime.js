@@ -1,4 +1,4 @@
-// Downtime All Customer: durasi otomatis di form, dan pilihan bulan di daftar (tabelnya js/sla.js).
+// Downtime All Customer: durasi otomatis di form, dan pilihan bulan atau minggu di daftar (tabelnya js/sla.js).
 (() => {
     const id = (nama) => document.getElementById(nama);
 
@@ -18,5 +18,12 @@
     });
 
     // ====== DAFTAR ======
-    id('bulan')?.addEventListener('change', (e) => e.target.form.requestSubmit());
+    id('periode')?.addEventListener('change', (e) => e.target.form.requestSubmit());
+
+    // Export PDF analitik mengikuti saringan jenis layanan dan pencarian di tabel.
+    id('export-analitik')?.addEventListener('click', (e) => {
+        const u = new URL(e.currentTarget.href);
+        Object.entries({ jenis: document.querySelector('[data-saring]')?.value, cari: id('cari')?.value.trim() }).forEach(([k, v]) => (v ? u.searchParams.set(k, v) : u.searchParams.delete(k)));
+        e.currentTarget.href = u;
+    });
 })();

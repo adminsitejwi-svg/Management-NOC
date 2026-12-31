@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Role;
 use App\Models\User;
 use App\Services\MenuSamping;
+use App\Services\Pemantauan\Judul;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -42,82 +43,178 @@ class HakAksesTest extends TestCase
 
     public function test_akses_khusus_membatasi_sidebar_dan_alamat(): void
     {
-        $this->actingAs($this->punyaHalaman(['trouble-ticket', 'device-delivery']));
+        $this->actingAs($this->punyaHalaman(['trouble-ticket', 'escalation-matrix']));
 
-        $this->get('/menu/trouble-ticket')->assertOk()
-            ->assertSee('/menu/device-delivery"', false)
+        $this->get('/menu/escalation-matrix')->assertOk()
+            ->assertSee('/menu/escalation-matrix"', false)
             ->assertDontSee('/downtime-all-customer/retail"', false)
-            ->assertDontSee('/menu/daily-report"', false)
+            ->assertDontSee('/menu/team-performance"', false)
             ->assertDontSee('href="'.route('pengguna').'"', false)
             ->assertDontSee('href="'.route('profil').'"', false);
-        $this->get('/menu/daily-report')->assertRedirect('/menu/trouble-ticket')->assertSessionHas('gagal');
-        $this->get('/pengguna')->assertRedirect('/menu/trouble-ticket');
-        $this->get('/profile')->assertRedirect('/menu/trouble-ticket');
+        $this->get('/menu/team-performance')->assertRedirect('/menu/escalation-matrix')->assertSessionHas('gagal');
+        $this->get('/pengguna')->assertRedirect('/menu/escalation-matrix');
+        $this->get('/profile')->assertRedirect('/menu/escalation-matrix');
         $this->put('/profile/password')->assertForbidden();
-        $this->getJson('/menu/daily-report')->assertForbidden();
+        $this->getJson('/menu/team-performance')->assertForbidden();
         $this->get('/menu/tidak-ada')->assertNotFound();
+        $this->get('/menu/trouble-ticket')->assertNotFound(); // menunya sudah dihapus, centang lamanya diabaikan
+    }
+
+    public function test_weekly_report_dan_manajemen_perubahan_sudah_dihapus(): void
+    {
+        $this->actingAs(User::factory()->administrator()->create())->get('/hak-akses')->assertOk()
+            ->assertDontSee('Laporan Mingguan')->assertDontSee('Manajemen Perubahan')->assertSee('Laporan Bulanan');
+        foreach (['/weekly-report', '/change-management', '/menu/weekly-report', '/menu/change-management'] as $alamat) {
+            $this->get($alamat)->assertNotFound();
+        }
     }
 
     public function test_modul_pembelajaran_ada_di_manajemen(): void
     {
         $this->actingAs($this->punyaHalaman(['modul-pembelajaran']))->get('/learning-modules')->assertOk()->assertSee('Modul Pembelajaran</h1>', false);
         $this->get('/menu/modul-pembelajaran')->assertRedirect('/learning-modules');
-        $this->actingAs($this->punyaHalaman(['trouble-ticket']))->get('/learning-modules')->assertRedirect('/menu/trouble-ticket');
+        $this->actingAs($this->punyaHalaman(['escalation-matrix']))->get('/learning-modules')->assertRedirect('/menu/escalation-matrix');
         $this->actingAs(User::factory()->administrator()->create())->get('/hak-akses')->assertSee('value="modul-pembelajaran"', false);
     }
 
-    public function test_data_teknis_berisi_lima_kartu_coming_soon(): void
+    public function test_data_teknis_berisi_kartu_dan_topologi(): void
     {
         $this->actingAs($this->punyaHalaman(['data-teknis']));
-        $isi = $this->get('/technical-data')->assertOk()->assertSeeInOrder(['NetMon', 'Data IP Address', 'Data VLAN', 'FTP Client', 'Data Topologi'])->getContent();
-        $this->assertSame(5, substr_count($isi, 'class="dt-status">Coming soon<'));
+        $isi = $this->get('/technical-data')->assertOk()->assertDontSee('FTP Client')->assertDontSee('Data IP Address')->assertDontSee('Data VLAN')->assertDontSee('Data Topologi')->assertDontSee('NetMon')->getContent();
+        $this->assertSame(0, substr_count($isi, 'class="dt-status">Coming soon<'));
         $this->get('/menu/data-teknis')->assertRedirect('/technical-data');
 
-        $this->actingAs($this->punyaHalaman(['profile', 'trouble-ticket']))->get('/technical-data')->assertRedirect();
+        $this->actingAs($this->punyaHalaman(['profile', 'escalation-matrix']))->get('/technical-data')->assertRedirect();
+
+        // Topologi dibuka dari kartunya: menu Data Teknis yang menyala, dan izinnya tetap sendiri.
+        $menu = fn (string $url) => '~<a href="'.preg_quote($url, '~').'"[^>]*aria-current="page"~';
+        $this->actingAs($this->punyaHalaman(['data-teknis', 'topologi-jaringan']));
+        $this->get('/technical-data')->assertSee('href="'.route('topologi').'"', false)->assertSee('Data Topologi');
+        $this->assertMatchesRegularExpression($menu(route('data-teknis')), $this->get('/network-topology')->assertOk()->assertDontSee('Topologi Jaringan')->getContent());
+        $this->actingAs($this->punyaHalaman(['topologi-jaringan']));
+        $this->assertMatchesRegularExpression($menu(route('topologi')), $this->get('/network-topology')->assertOk()->getContent());
+        $this->actingAs(User::factory()->administrator()->create())->get('/hak-akses')->assertSee('Data Teknis - Topologi Jaringan')->assertDontSee('Data Teknis - Data Teknis');
     }
 
-    public function test_infrastruktur_menjadi_dropdown(): void
+    public function test_technical_support_report_menjadi_kartu(): void
     {
-        $nyala = fn (string $alamat) => preg_match_all('~<a href="([^"]+)"\s+aria-current="page"~', $this->get($alamat)->assertOk()->getContent(), $m) ? $m[1] : [];
+        $menu = route('kartu-laporan-teknis');
+        $this->actingAs($this->punyaHalaman(['survey-report', 'preventive-maintenance']));
+        $this->get($menu)->assertOk()->assertSee('href="'.route('survei').'"', false)->assertSee('href="'.route('preventif').'"', false)
+            ->assertDontSee('Installation Report')->assertDontSee('Troubleshoot Report');
+        foreach ([$menu, '/survey-report', '/preventive-maintenance'] as $alamat) {
+            $this->assertMatchesRegularExpression('~<a href="'.preg_quote($menu, '~').'"[^>]*aria-current="page"~', $this->get($alamat)->assertOk()->getContent());
+        }
+        $this->actingAs($this->punyaHalaman(['escalation-matrix']))->get($menu)->assertRedirect('/menu/escalation-matrix');
+
+        $this->actingAs(User::factory()->administrator()->create())->get($menu)
+            ->assertSeeInOrder(['Survey Report', 'Installation Report', 'Troubleshoot Report', 'Preventive Maintenance']);
+    }
+
+    public function test_downtime_pelanggan_menjadi_kartu(): void
+    {
+        $menu = route('kartu-downtime');
+        $this->actingAs($this->punyaHalaman(['downtime-corporate', 'laporan-bulanan']));
+        $this->get($menu)->assertOk()->assertSee('href="'.route('downtime-corporate').'"', false)->assertDontSee('href="'.route('downtime-retail').'"', false);
+        $isi = $this->get('/downtime-all-customer/corporate')->assertOk()->assertSee('rak-kembali')->getContent();
+        $this->assertMatchesRegularExpression('~<a href="'.preg_quote($menu, '~').'"[^>]*aria-current="page"~', $isi);
+        $this->get('/monthly-report')->assertOk()->assertDontSee('rak-kembali');
+        $this->actingAs($this->punyaHalaman(['escalation-matrix']))->get($menu)->assertRedirect('/menu/escalation-matrix');
+        $this->actingAs(User::factory()->administrator()->create())->get($menu)->assertSeeInOrder(['Retail', 'Corporate']);
+    }
+
+    public function test_data_pelanggan_menjadi_kartu(): void
+    {
+        $menu = route('kartu-pelanggan');
+        $this->actingAs($this->punyaHalaman(['data-pelanggan-tif-2', 'data-pelanggan-vendor-lainnya']));
+        $isi = $this->get($menu)->assertOk()->assertSee('TIF 2')->assertSee('Vendor Lainnya')->assertDontSee('TIF 3')->assertDontSee('Indibiz')->getContent();
+        $this->assertMatchesRegularExpression('~<a href="'.preg_quote($menu, '~').'"[^>]*aria-current="page"~', $isi);
+        $this->actingAs($this->punyaHalaman(['escalation-matrix']))->get($menu)->assertRedirect('/menu/escalation-matrix');
+
+        $this->actingAs(User::factory()->administrator()->create())->get('/menu/data-pelanggan')->assertRedirect('/customer-data');
+        $isi = $this->get($menu)->assertSeeInOrder(['Retail', 'Corporate', 'Indibiz', 'TIF 2', 'TIF 3', 'TIF 4', 'Vendor Lainnya'])->getContent();
+        $this->assertSame(7, substr_count($isi, 'class="dt-status">Coming soon<'));
+        $this->get('/hak-akses')->assertSee('Data Pelanggan - Indibiz');
+        $this->assertMatchesRegularExpression('~title="Data Pelanggan".*?</span>\s*<span class="menu-baru menu-segera">Coming soon</span>\s*</a>~s', $isi);
+    }
+
+    public function test_data_toko_menjadi_kartu(): void
+    {
+        $menu = route('kartu-toko');
+        $this->actingAs($this->punyaHalaman(['lawson'])); // centang lama tetap berlaku
+        $isi = $this->get($menu)->assertOk()->assertSee('img/lawson.png')->assertDontSee('Alfamidi')->getContent();
+        $this->assertMatchesRegularExpression('~<a href="'.preg_quote($menu, '~').'"[^>]*aria-current="page"~', $isi);
+        $this->actingAs($this->punyaHalaman(['escalation-matrix']))->get($menu)->assertRedirect('/menu/escalation-matrix');
+        $isi = $this->actingAs(User::factory()->administrator()->create())->get($menu)->assertSeeInOrder(['Alfamidi', 'Lawson', 'Data AP'])->getContent();
+        $this->assertSame(0, substr_count($isi, 'class="dt-status">Coming soon<'));
+    }
+
+    public function test_infrastruktur_menjadi_kartu(): void
+    {
+        $nyala = fn (string $alamat) => preg_match_all('~<a href="([^"]+)"[^>]*aria-current="page"~', $this->get($alamat)->assertOk()->getContent(), $m) ? $m[1] : [];
+        $menu = route('kartu-infrastruktur');
         $this->actingAs($this->punyaHalaman(['infrastruktur-rak-dc', 'fttx']));
 
-        // Satu centang membuka dua halaman, dan hanya menu yang sedang dibuka yang menyala.
-        $this->assertSame([route('infrastruktur')], $nyala('/infrastructure'));
-        $this->assertSame([route('infrastruktur.interkoneksi')], $nyala('/infrastructure/interkoneksi'));
-        $this->assertSame([route('segera-hadir', 'fttx')], $nyala('/menu/fttx'));
+        // Satu menu di sidebar; kartunya hanya halaman yang dicentang.
+        foreach (['/infrastructure/menu', '/infrastructure', '/infrastructure/interkoneksi', '/menu/fttx'] as $alamat) {
+            $this->assertSame([$menu], $nyala($alamat));
+        }
+        $isi = $this->get($menu)->assertSee('href="'.route('infrastruktur').'"', false)->assertSee('href="'.route('infrastruktur.interkoneksi').'"', false)
+            ->assertDontSee('Jartup')->getContent();
+        $this->assertSame(1, substr_count($isi, 'class="dt-status">Coming soon<'));
         $this->get('/menu/jartup')->assertRedirect('/infrastructure');
+        $this->actingAs($this->punyaHalaman(['escalation-matrix']))->get($menu)->assertRedirect('/menu/escalation-matrix');
+        $this->get('/menu/escalation-matrix')->assertDontSee($menu);
 
         $this->actingAs(User::factory()->administrator()->create());
-        $this->get('/dashboard')->assertSeeInOrder(['Data Rak DC', 'Data Center &amp; Interkoneksi', 'Jalur Backbone', 'FTTX', 'Jartaplok', 'Jartup', 'Pelaporan Komdigi'], false);
+        $this->get('/dashboard')->assertSee($menu)->assertDontSee('Jartaplok');
+        $this->get($menu)->assertSeeInOrder(['Data Rak DC', 'Data Center &amp; Interkoneksi', 'Jalur Backbone', 'FTTX', 'Jartaplok', 'Jartup', 'Pelaporan Komdigi'], false);
         foreach (['jalur-backbone', 'fttx', 'jartaplok', 'jartup', 'pelaporan-komdigi'] as $slug) {
             $this->get("/menu/{$slug}")->assertOk()->assertSee('Coming soon');
         }
         $this->get('/hak-akses')->assertOk()->assertSee('Infrastruktur - Data Rak DC, Data Center &amp; Interkoneksi', false);
     }
 
-    public function test_analisis_trafik_menjadi_dropdown(): void
+    public function test_analisis_trafik_satu_menu_dengan_dropdown_di_navbar(): void
     {
-        $this->actingAs($this->punyaHalaman(['analisis-trafik']));
+        $sisi = function (string $isi) {
+            preg_match_all('~<a href="([^"]+)"[^>]*\saria-current="page"~', strstr($isi, '</aside>', true), $m);
 
-        // Satu centang membuka keempat halaman, dan hanya menu yang sedang dibuka yang menyala.
-        foreach (['trafik', 'trafik.nms', 'trafik.layar', 'trafik.alert'] as $rute) {
-            $isi = $this->get(route($rute))->assertOk()->assertDontSee('class="nav-halaman"', false)
-                ->assertSeeInOrder(['Analisis Trafik', 'Traffic Monitoring', 'NMS Management', 'Screen', 'Alert'])->getContent();
-            preg_match_all('~<a href="([^"]+)"\s+aria-current="page"~', strstr($isi, '</aside>', true), $m);
+            return $m[1];
+        };
+        $halaman = ['trafik', 'trafik.nms', 'trafik.layar', 'trafik.alert'];
+
+        // Hanya izin trafik: menunya membuka Traffic Monitoring, dan navbar tidak menampilkan PT.
+        $this->actingAs($this->punyaHalaman(['analisis-trafik']));
+        foreach ($halaman as $rute) {
+            $isi = $this->get(route($rute))->assertOk()->assertDontSee('class="nav-halaman"', false)->assertDontSee('<summary title="Analisis Trafik"', false)
+                ->assertSeeInOrder(['title="Analisis Trafik"', 'id="nav-trafik"', 'Pemantauan Jaringan', 'Traffic Monitoring', 'NMS Management', 'Screen', 'Alert'], false)->getContent();
+            $this->assertSame([route('trafik')], $sisi($isi));
+            preg_match_all('~<a href="([^"]+)"\s+aria-current="page"~', strstr(strstr($isi, 'id="nav-trafik"'), '</details>', true), $m);
             $this->assertSame([route($rute)], $m[1]);
         }
+        $this->get('/network-monitoring')->assertRedirect(route('trafik'));
 
+        // Hanya izin Pemantauan Jaringan: tanpa dropdown.
+        $this->actingAs($this->punyaHalaman(['pemantauan-jaringan']));
+        $isi = $this->get('/network-monitoring/pt/'.array_key_first(Judul::PT))->assertOk()->assertSee('class="nav-halaman"', false)->assertDontSee('id="nav-trafik"', false)->getContent();
+        $this->assertSame([route('pemantauan')], $sisi($isi));
+        $this->get('/traffic-analytics')->assertRedirect(route('pemantauan'));
+
+        // Keduanya: PT dan dropdown ada di semua halaman, sidebar tetap satu menu yang sama.
         $this->actingAs(User::factory()->administrator()->create());
-        $this->get('/hak-akses')->assertOk()->assertSee('Analisis Trafik - Traffic Monitoring, NMS Management, Screen, Alert');
+        foreach ([...array_map(route(...), $halaman), '/network-monitoring/pt/'.array_key_first(Judul::PT)] as $alamat) {
+            $isi = $this->get($alamat)->assertOk()->assertSeeInOrder(['class="nav-halaman"', ...array_values(Judul::PT), 'id="nav-trafik"'], false)->getContent();
+            $this->assertSame([route('pemantauan')], $sisi($isi));
+        }
+        $this->get('/hak-akses')->assertOk()->assertSeeInOrder(['Analisis Trafik - Pemantauan Jaringan', 'Analisis Trafik - Traffic Monitoring, NMS Management, Screen, Alert']);
     }
 
-    public function test_pengiriman_perangkat_dan_technical_support_report_segera_hadir(): void
+    public function test_pengiriman_perangkat_dan_technical_support_report_ada_di_sidebar(): void
     {
         $this->actingAs(User::factory()->administrator()->create());
-        $this->get('/dashboard')->assertSeeInOrder(['Operasional', 'Pengiriman Perangkat', 'Manajemen Laporan', 'Technical Support Report', 'Survey Report', 'Installation Report', 'Troubleshoot Report', 'Preventive Maintenance', 'Data Master']);
-        foreach (['device-delivery' => 'Pengiriman Perangkat'] as $slug => $nama) {
-            $this->get("/menu/{$slug}")->assertOk()->assertSee($nama.'</h1>', false)->assertSee('Coming soon');
-        }
+        $this->get('/dashboard')->assertSeeInOrder(['Operasional', 'Pengiriman Perangkat', 'Manajemen Laporan', 'Technical Support Report', 'Data Master'])->assertDontSee('Survey Report');
+        $this->get('/menu/device-delivery')->assertRedirect('/device-delivery');
     }
 
     public function test_masuk_tanpa_dashboard_dan_tanpa_halaman(): void
@@ -167,8 +264,8 @@ class HakAksesTest extends TestCase
         [$roleAdmin, $roleUser] = [$admin->role_id, $user->role_id];
         $this->actingAs($admin);
 
-        $this->put("/hak-akses/akun/{$user->id}", ['role_id' => $roleUser, 'khusus' => 1, 'halaman' => ['daily-report']])->assertSessionHas('sukses');
-        $this->assertSame(['daily-report'], $user->refresh()->halaman);
+        $this->put("/hak-akses/akun/{$user->id}", ['role_id' => $roleUser, 'khusus' => 1, 'halaman' => ['team-performance']])->assertSessionHas('sukses');
+        $this->assertSame(['team-performance'], $user->refresh()->halaman);
         $this->put("/hak-akses/akun/{$user->id}", ['role_id' => $roleUser, 'halaman' => ['dashboard']]);
         $this->assertNull($user->refresh()->halaman);
         $this->assertSame(app(MenuSamping::class)->kunci(), $user->halamanBoleh());

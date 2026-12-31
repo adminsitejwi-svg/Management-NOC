@@ -21,7 +21,7 @@
             @if ($galat) <b>{{ __('Gagal: :pesan', ['pesan' => $galat]) }}</b> @endif
         </span>
         @if ($admin)
-            <form method="post" action="{{ route($bagian === 'gdoc' ? 'link-gdoc.sinkron' : 'sinkron') }}">@csrf<button>{{ __('Sinkronkan sekarang') }}</button></form>
+            <form method="post" action="{{ route($bagian === 'gdoc' ? 'link-gdoc.sinkron' : 'sinkron') }}">@csrf<button class="tombol tombol-utama"><x-ikon nama="segar" />{{ __('Sinkronkan sekarang') }}</button></form>
         @endif
     </div>
 @endif
